@@ -1,0 +1,469 @@
+'use client';
+
+import React, { useRef, useState, useEffect, useCallback } from 'react';
+import { Camera, Play, Square, Activity, Sparkles, CheckCircle2, AlertCircle, Settings2 } from 'lucide-react';
+import { ScanStatus, StudentData } from '@/types/student';
+import { sound } from '@/lib/sound';
+
+interface LiveScreenCaptureProps {
+  onStudentDetected: (student: StudentData, rawImage: string) => void;
+  userApiKey?: string;
+  onRequireApiKey?: () => void;
+}
+
+export default function LiveScreenCapture({ onStudentDetected, userApiKey, onRequireApiKey }: LiveScreenCaptureProps) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const sampleCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fullCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const [stream, setStream] = useState<MediaStream | null>(null);
+  const [status, setStatus] = useState<ScanStatus>('idle');
+  const [statusMessage, setStatusMessage] = useState<string>('블루아카이브 화면 공유를 시작해주세요.');
+  
+  // 파라미터 제어
+  const [diffThreshold, setDiffThreshold] = useState<number>(10); // 움직임 감지 임계값 (0~100)
+  const [stabilizeDelay, setStabilizeDelay] = useState<number>(600); // 정지 유지 시간 (ms)
+  const [currentDiff, setCurrentDiff] = useState<number>(0);
+  const [showSettings, setShowSettings] = useState<boolean>(false);
+  const [recentCapture, setRecentCapture] = useState<string | null>(null);
+  const [isProcessing, setIsProcessing] = useState<boolean>(false);
+
+  // 내부 상태 추적용 Ref
+  const prevFrameDataRef = useRef<Uint8ClampedArray | null>(null);
+  const lastCapturedFrameDataRef = useRef<Uint8ClampedArray | null>(null);
+  const stableStartTimeRef = useRef<number | null>(null);
+  const hadMovementRef = useRef<boolean>(false);
+  const isLoopRunningRef = useRef<boolean>(false);
+
+  // 1. 화면 공유 스트림 시작
+  const startCapture = async () => {
+    try {
+      const mediaStream = await navigator.mediaDevices.getDisplayMedia({
+        video: {
+          displaySurface: 'window',
+          frameRate: { ideal: 30, max: 60 },
+        },
+        audio: false,
+      });
+
+      setStream(mediaStream);
+      setStatus('streaming');
+      setStatusMessage('화면 연결 완료! 학생 상세화면에서 [>] 버튼을 넘겨보세요.');
+
+      if (videoRef.current) {
+        videoRef.current.srcObject = mediaStream;
+        await videoRef.current.play();
+      }
+
+      // 사용자가 브라우저 UI에서 '공유 중지'를 눌렀을 때 처리
+      mediaStream.getVideoTracks()[0].onended = () => {
+        stopCapture();
+      };
+    } catch (err: unknown) {
+      console.error('화면 공유 실패:', err);
+      setStatus('error');
+      setStatusMessage('화면 공유가 취소되었거나 권한이 없습니다.');
+    }
+  };
+
+  // 화면 공유 중지
+  const stopCapture = useCallback(() => {
+    if (stream) {
+      stream.getTracks().forEach((track) => track.stop());
+      setStream(null);
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    isLoopRunningRef.current = false;
+    setStatus('idle');
+    setStatusMessage('화면 감지가 중지되었습니다.');
+    prevFrameDataRef.current = null;
+    lastCapturedFrameDataRef.current = null;
+    stableStartTimeRef.current = null;
+  }, [stream]);
+
+  // 2. 프레임 차이(Delta) 계산 함수 (160x90 초경량 샘플 캔버스 기반)
+  const calculateFrameDelta = (
+    currentData: Uint8ClampedArray,
+    prevData: Uint8ClampedArray
+  ): number => {
+    let diffSum = 0;
+    const len = currentData.length;
+    // 4바이트(RGBA) 중 RGB만 계산, 성능을 위해 4픽셀마다 샘플링
+    for (let i = 0; i < len; i += 16) {
+      const r = Math.abs(currentData[i] - prevData[i]);
+      const g = Math.abs(currentData[i + 1] - prevData[i + 1]);
+      const b = Math.abs(currentData[i + 2] - prevData[i + 2]);
+      diffSum += (r + g + b) / 3;
+    }
+    const sampleCount = len / 16;
+    return diffSum / sampleCount; // 0 ~ 255 스케일
+  };
+
+  // 3. 고해상도 캡처 및 서버 전송 실행
+  const triggerCapture = useCallback(async () => {
+    if (!videoRef.current || !fullCanvasRef.current || isProcessing) return;
+
+    if (!userApiKey) {
+      setStatus('error');
+      setStatusMessage('Gemini API 키가 필요합니다! 상단의 [AI 키 설정]을 눌러 키를 입력해주세요.');
+      if (onRequireApiKey) {
+        onRequireApiKey();
+      }
+      return;
+    }
+
+    const video = videoRef.current;
+    const canvas = fullCanvasRef.current;
+    canvas.width = video.videoWidth || 1280;
+    canvas.height = video.videoHeight || 720;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const base64Image = canvas.toDataURL('image/jpeg', 0.85);
+
+    setRecentCapture(base64Image);
+    setIsProcessing(true);
+    setStatus('analyzing');
+    setStatusMessage('정지 감지! 학생 데이터 분석 중...');
+    sound.playTick();
+
+    try {
+      const res = await fetch('/api/analyze-frame', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          image: base64Image,
+          userApiKey: userApiKey || undefined,
+        }),
+      });
+
+      const data = await res.json();
+      if (data.success && data.detectedStudent) {
+        sound.playSuccess();
+        setStatus('success');
+        setStatusMessage(`[${data.detectedStudent.name}] 인식 완료!`);
+        onStudentDetected(data.detectedStudent, base64Image);
+      } else {
+        setStatus('error');
+        setStatusMessage('인식 실패: ' + (data.error || '학생 정보를 읽을 수 없습니다.'));
+        if (data.needApiKey && onRequireApiKey) {
+          onRequireApiKey();
+        }
+      }
+    } catch (err: unknown) {
+      console.error('분석 요청 에러:', err);
+      setStatus('error');
+      setStatusMessage('서버 요청 중 오류가 발생했습니다.');
+    } finally {
+      setIsProcessing(false);
+      // 잠시 후 다시 스트리밍 대기 모드로
+      setTimeout(() => {
+        if (stream && stream.active) {
+          setStatus('streaming');
+          setStatusMessage('대기 중: 다음 학생 화면으로 넘겨주세요.');
+        }
+      }, 1500);
+    }
+  }, [isProcessing, onStudentDetected, stream, userApiKey, onRequireApiKey]);
+
+  // 4. 실시간 프레임 감지 루프
+  useEffect(() => {
+    if (!stream || !videoRef.current) return;
+
+    isLoopRunningRef.current = true;
+    const sampleCanvas = sampleCanvasRef.current;
+    if (!sampleCanvas) return;
+    const sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+    if (!sampleCtx) return;
+
+    const intervalId = setInterval(() => {
+      if (!isLoopRunningRef.current || !videoRef.current || isProcessing) return;
+      const video = videoRef.current;
+      if (video.readyState < 2) return; // HAVE_CURRENT_DATA 이상
+
+      // 160x90 크기로 다운샘플링하여 캔버스에 그리기
+      sampleCanvas.width = 160;
+      sampleCanvas.height = 90;
+      sampleCtx.drawImage(video, 0, 0, 160, 90);
+
+      const frameData = sampleCtx.getImageData(0, 0, 160, 90).data;
+
+      if (!prevFrameDataRef.current) {
+        prevFrameDataRef.current = new Uint8ClampedArray(frameData);
+        return;
+      }
+
+      // 프레임 차이 계산
+      const diff = calculateFrameDelta(frameData, prevFrameDataRef.current);
+      setCurrentDiff(Math.round(diff * 10) / 10);
+      prevFrameDataRef.current = new Uint8ClampedArray(frameData);
+
+      const now = performance.now();
+
+      // 화면이 움직이는 중 (스크롤 or 넘김 애니메이션)
+      if (diff > diffThreshold) {
+        hadMovementRef.current = true;
+        stableStartTimeRef.current = null;
+        if (status !== 'analyzing') {
+          setStatus('moving');
+          setStatusMessage('화면 넘김 감지 중...');
+        }
+      } else {
+        // 화면이 정지 상태임
+        if (hadMovementRef.current) {
+          // 화면이 움직였다가 방금 멈춘 경우
+          if (!stableStartTimeRef.current) {
+            stableStartTimeRef.current = now;
+            setStatus('stabilizing');
+            setStatusMessage('화면 멈춤 감지! 안정화 중...');
+          } else {
+            const elapsed = now - stableStartTimeRef.current;
+            if (elapsed >= stabilizeDelay) {
+              // 안정화 시간(예: 600ms) 경과 -> 중복 검사 후 캡처 트리거
+              hadMovementRef.current = false;
+              stableStartTimeRef.current = null;
+
+              // 직전 캡처했던 프레임과의 차이 확인 (완전 동일한 화면 중복 방지)
+              let duplicateDiff = 999;
+              if (lastCapturedFrameDataRef.current) {
+                duplicateDiff = calculateFrameDelta(frameData, lastCapturedFrameDataRef.current);
+              }
+
+              // 중복이 아니면 캡처 실행 (5 이상의 차이가 있어야 새 화면)
+              if (duplicateDiff > 5) {
+                lastCapturedFrameDataRef.current = new Uint8ClampedArray(frameData);
+                triggerCapture();
+              } else {
+                setStatus('streaming');
+                setStatusMessage('이미 인식된 동일한 화면입니다. 다음으로 넘겨주세요.');
+              }
+            }
+          }
+        }
+      }
+    }, 120); // 약 8fps로 감지 모니터링 (가볍고 빠름)
+
+    return () => {
+      clearInterval(intervalId);
+      isLoopRunningRef.current = false;
+    };
+  }, [stream, diffThreshold, stabilizeDelay, isProcessing, status, triggerCapture]);
+
+  return (
+    <div className="bg-slate-900/80 backdrop-blur-md border border-cyan-500/30 rounded-2xl p-5 shadow-2xl relative overflow-hidden">
+      {/* 백그라운드 블루아카 스타일 데코 라인 */}
+      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-600" />
+      <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+            <Camera className="w-5 h-5 animate-pulse" />
+          </div>
+          <div>
+            <h2 className="text-lg font-bold text-white flex items-center gap-2">
+              실시간 화면 자동 스캐너
+              <span className="text-xs px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800">
+                Auto-Detection
+              </span>
+            </h2>
+            <p className="text-xs text-slate-400">
+              게임 창을 공유해두고 상세창에서 넘기면(&gt;) 자동으로 감지하여 저장합니다.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowSettings(!showSettings)}
+            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm flex items-center gap-1.5 transition-colors"
+            title="감도 설정"
+          >
+            <Settings2 className="w-4 h-4" />
+            <span className="hidden sm:inline">설정</span>
+          </button>
+
+          {!stream ? (
+            <button
+              onClick={startCapture}
+              className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm flex items-center gap-2 shadow-lg shadow-cyan-500/25 transition-all transform hover:scale-[1.02]"
+            >
+              <Play className="w-4 h-4 fill-current" />
+              화면 공유 시작
+            </button>
+          ) : (
+            <button
+              onClick={stopCapture}
+              className="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-semibold text-sm flex items-center gap-2 transition-all"
+            >
+              <Square className="w-4 h-4 fill-current" />
+              공유 중지
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* 설정 서브패널 */}
+      {showSettings && (
+        <div className="mt-4 p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-xs text-slate-300 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <div className="flex justify-between mb-1">
+              <span>움직임 감지 임계값 (Threshold)</span>
+              <span className="font-mono text-cyan-400 font-bold">{diffThreshold}</span>
+            </div>
+            <input
+              type="range"
+              min="3"
+              max="30"
+              value={diffThreshold}
+              onChange={(e) => setDiffThreshold(Number(e.target.value))}
+              className="w-full accent-cyan-400 cursor-pointer"
+            />
+            <p className="text-[11px] text-slate-500 mt-1">
+              값이 낮을수록 작은 떨림에도 반응하고, 높을수록 큰 화면 전환에만 반응합니다.
+            </p>
+          </div>
+
+          <div>
+            <div className="flex justify-between mb-1">
+              <span>정지 안정화 대기 시간</span>
+              <span className="font-mono text-cyan-400 font-bold">{stabilizeDelay}ms</span>
+            </div>
+            <input
+              type="range"
+              min="300"
+              max="1500"
+              step="50"
+              value={stabilizeDelay}
+              onChange={(e) => setStabilizeDelay(Number(e.target.value))}
+              className="w-full accent-cyan-400 cursor-pointer"
+            />
+            <p className="text-[11px] text-slate-500 mt-1">
+              화면 전환 후 해당 시간 동안 멈춰 있어야 캡처를 수행합니다.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* 메인 뷰: 비디오 프리뷰 및 실시간 상태 게이지 */}
+      <div className="mt-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+        {/* 비디오 뷰어 */}
+        <div className="md:col-span-7 bg-black rounded-xl overflow-hidden aspect-video border border-slate-800 relative flex items-center justify-center group shadow-inner">
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            className={`w-full h-full object-contain ${!stream ? 'hidden' : 'block'}`}
+          />
+          {!stream && (
+            <div className="text-center p-6 text-slate-500 flex flex-col items-center gap-2">
+              <Camera className="w-10 h-10 stroke-[1.5] text-slate-600" />
+              <p className="text-sm">게임 화면(블루스택, LD, 창 모드)을 연결해주세요.</p>
+              <button
+                onClick={startCapture}
+                className="mt-2 text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-cyan-400 hover:bg-slate-700 transition"
+              >
+                화면 선택하기
+              </button>
+            </div>
+          )}
+
+          {/* 수동 캡처 버튼 (오버레이) */}
+          {stream && (
+            <button
+              onClick={triggerCapture}
+              disabled={isProcessing}
+              className="absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-black/70 hover:bg-cyan-600 text-white text-xs font-semibold backdrop-blur border border-white/20 flex items-center gap-1.5 shadow transition opacity-80 hover:opacity-100"
+            >
+              <Camera className="w-3.5 h-3.5" />
+              수동 찰칵
+            </button>
+          )}
+
+          {/* 스캔 라인 애니메이션 (화면 감지 중일 때) */}
+          {stream && (status === 'moving' || status === 'stabilizing' || status === 'analyzing') && (
+            <div className="absolute inset-0 pointer-events-none overflow-hidden">
+              <div className="w-full h-1 bg-cyan-400 shadow-[0_0_15px_#22d3ee] animate-pulse absolute top-1/2 -translate-y-1/2 opacity-75" />
+            </div>
+          )}
+        </div>
+
+        {/* 상태 모니터 & 최근 캡처 프리뷰 */}
+        <div className="md:col-span-5 flex flex-col gap-3 justify-between h-full">
+          {/* 상태 배지 카드 */}
+          <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
+                <Activity className="w-3.5 h-3.5 text-cyan-400" />
+                감지 상태
+              </span>
+              <span
+                className={`text-xs px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${
+                  status === 'streaming'
+                    ? 'bg-blue-900/60 text-blue-300 border border-blue-700'
+                    : status === 'moving'
+                    ? 'bg-amber-900/60 text-amber-300 border border-amber-700 animate-pulse'
+                    : status === 'stabilizing'
+                    ? 'bg-purple-900/60 text-purple-300 border border-purple-700'
+                    : status === 'analyzing'
+                    ? 'bg-cyan-900/60 text-cyan-300 border border-cyan-500 animate-bounce'
+                    : status === 'success'
+                    ? 'bg-emerald-900/60 text-emerald-300 border border-emerald-700'
+                    : 'bg-slate-800 text-slate-400'
+                }`}
+              >
+                {status}
+              </span>
+            </div>
+
+            <p className="text-sm font-medium text-slate-200 min-h-[40px] flex items-center">
+              {statusMessage}
+            </p>
+
+            {/* 실시간 움직임 게이지 바 */}
+            <div className="mt-3">
+              <div className="flex justify-between text-[11px] text-slate-400 mb-1 font-mono">
+                <span>프레임 변화율 (Delta)</span>
+                <span className={currentDiff > diffThreshold ? 'text-amber-400 font-bold' : 'text-slate-400'}>
+                  {currentDiff} / {diffThreshold}
+                </span>
+              </div>
+              <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div
+                  className={`h-full transition-all duration-100 ${
+                    currentDiff > diffThreshold ? 'bg-amber-400' : 'bg-cyan-400'
+                  }`}
+                  style={{ width: `${Math.min(100, (currentDiff / (diffThreshold * 2.5)) * 100)}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 최근 인식 프레임 썸네일 */}
+          <div className="p-3 rounded-xl bg-slate-950/40 border border-slate-800/80 flex items-center gap-3">
+            <div className="w-16 h-10 rounded bg-slate-900 border border-slate-700 overflow-hidden flex-shrink-0 flex items-center justify-center">
+              {recentCapture ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={recentCapture} alt="최근 캡처" className="w-full h-full object-cover" />
+              ) : (
+                <Sparkles className="w-4 h-4 text-slate-600" />
+              )}
+            </div>
+            <div className="text-xs flex-1">
+              <span className="text-slate-400 block font-semibold">최근 감지 프레임</span>
+              <span className="text-[11px] text-slate-500">
+                {recentCapture ? '인식 파이프라인 전송 완료' : '아직 캡처된 화면이 없습니다.'}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 숨겨진 캔버스 (차이 계산 및 고해상도 캡처용) */}
+      <canvas ref={sampleCanvasRef} className="hidden" />
+      <canvas ref={fullCanvasRef} className="hidden" />
+    </div>
+  );
+}
