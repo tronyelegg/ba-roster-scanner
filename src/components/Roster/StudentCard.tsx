@@ -2,14 +2,16 @@
 
 import React from 'react';
 import { StudentData } from '@/types/student';
-import { Star, Shield, Swords, Sparkles } from 'lucide-react';
+import { Star, Shield, Swords, Sparkles, Check } from 'lucide-react';
 
 interface StudentCardProps {
   student: StudentData;
   onClick: () => void;
+  selectionMode?: boolean;
+  isSelected?: boolean;
 }
 
-export default function StudentCard({ student, onClick }: StudentCardProps) {
+export default function StudentCard({ student, onClick, selectionMode = false, isSelected = false }: StudentCardProps) {
   // 공격 속성별 스타일
   const attackStyle = {
     Explosive: { bg: 'bg-rose-500/15', text: 'text-rose-400', border: 'border-rose-500/30', label: '폭발' },
@@ -33,8 +35,24 @@ export default function StudentCard({ student, onClick }: StudentCardProps) {
   return (
     <div
       onClick={onClick}
-      className="group relative bg-slate-900/90 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500/50 rounded-2xl p-4 transition-all duration-200 cursor-pointer shadow-lg hover:shadow-cyan-500/10 flex flex-col justify-between overflow-hidden"
+      className={`group relative bg-slate-900/90 hover:bg-slate-850 border rounded-2xl p-4 transition-all duration-200 cursor-pointer shadow-lg flex flex-col justify-between overflow-hidden ${
+        selectionMode && isSelected
+          ? 'border-rose-500 ring-2 ring-rose-500/40 bg-rose-950/20'
+          : 'border-slate-800 hover:border-cyan-500/50 hover:shadow-cyan-500/10'
+      }`}
     >
+      {/* 선택 모드 체크박스 */}
+      {selectionMode && (
+        <div
+          className={`absolute top-2.5 left-2.5 z-20 w-5 h-5 rounded-md flex items-center justify-center border transition ${
+            isSelected
+              ? 'bg-rose-500 border-rose-400 text-white shadow'
+              : 'bg-slate-950/90 border-slate-500 text-transparent hover:border-rose-400'
+          }`}
+        >
+          <Check className="w-3.5 h-3.5 stroke-[3]" />
+        </div>
+      )}
       {/* 상단: 썸네일, 이름, 속성, 레벨 */}
       <div>
         <div className="flex items-start gap-3">

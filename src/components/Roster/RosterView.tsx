@@ -18,7 +18,12 @@ import {
   Flame,
   Zap,
   Eye,
-  Radio
+  Radio,
+  CheckSquare,
+  Square,
+  FileCode2,
+  Check,
+  X
 } from 'lucide-react';
 import { STUDENT_PRESETS, createDefaultStudentData } from '@/data/students';
 
@@ -43,8 +48,10 @@ export default function RosterView({
   const [sortBy, setSortBy] = useState<'level' | 'weapon' | 'name' | 'recent'>('recent');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
 
-  // 모달 상태
+  // 모달 및 선택 모드 상태
   const [editingStudent, setEditingStudent] = useState<StudentData | null>(null);
+  const [selectionMode, setSelectionMode] = useState<boolean>(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   // 통계 계산
   const stats = useMemo(() => {
@@ -89,6 +96,47 @@ export default function RosterView({
     URL.revokeObjectURL(url);
   };
 
+  // XML 특수문자 이스케이프
+  const escapeXml = (str: string) =>
+    String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+
+  // XML 내보내기
+  const exportXml = () => {
+    const xmlItems = students
+      .map(
+        (s) => `  <Student id="${escapeXml(s.id)}" name="${escapeXml(s.name)}">
+    <Role>${escapeXml(s.role)}</Role>
+    <AttackType>${escapeXml(s.attackType)}</AttackType>
+    <DefenseType>${escapeXml(s.defenseType)}</DefenseType>
+    <School>${escapeXml(s.school)}</School>
+    <Level>${s.level}</Level>
+    <Star>${s.star}</Star>
+    <WeaponStar>${s.weaponStar}</WeaponStar>
+    <WeaponLevel>${s.weaponLevel}</WeaponLevel>
+    <Bond>${s.bond}</Bond>
+    <FavoriteItemTier>${s.favoriteItemTier}</FavoriteItemTier>
+    <Skills ex="${s.skills.ex}" basic="${s.skills.basic}" enhanced="${s.skills.enhanced}" sub="${s.skills.sub}" />
+    <Equipment slot1="${s.equipment[0]}" slot2="${s.equipment[1]}" slot3="${s.equipment[2]}" />
+    <UpdatedAt>${escapeXml(s.updatedAt)}</UpdatedAt>
+  </Student>`
+      )
+      .join('\n');
+
+    const xmlStr = `<?xml version="1.0" encoding="UTF-8"?>\n<BlueArchiveRoster exportedAt="${new Date().toISOString()}" totalCount="${students.length}">\n${xmlItems}\n</BlueArchiveRoster>`;
+    const blob = new Blob([xmlStr], { type: 'application/xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `blue_archive_roster_${new Date().toISOString().slice(0, 10)}.xml`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   // JSON 가져오기
   const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -108,10 +156,55 @@ export default function RosterView({
     reader.readAsText(file);
   };
 
-  // 샘플 프리셋 채우기 (빠른 테스트용)
+  // 샘플 프리셋 채우기 (기존 데이터 유지 + 없는 샘플만 병합)
   const loadSamplePreset = () => {
     const samples = STUDENT_PRESETS.slice(0, 8).map(createDefaultStudentData);
-    onBulkLoad(samples);
+    const existingIds = new Set(students.map((s) => s.id));
+    const newSamples = samples.filter((s) => !existingIds.has(s.id));
+    if (newSamples.length === 0) {
+      alert('이미 모든 테스트 샘플 학생이 목록에 포함되어 있습니다.');
+      return;
+    }
+    onBulkLoad([...students, ...newSamples]);
+  };
+
+  // 다중 선택 및 삭제 관련 함수
+  const toggleSelectStudent = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectionMode = () => {
+    setSelectionMode((prev) => !prev);
+    setSelectedIds(new Set());
+  };
+
+  const selectAllFiltered = () => {
+    setSelectedIds(new Set(filteredStudents.map((s) => s.id)));
+  };
+
+  const deselectAll = () => {
+    setSelectedIds(new Set());
+  };
+
+  const handleDeleteSelected = () => {
+    if (selectedIds.size === 0) return;
+    if (!confirm(`선택한 ${selectedIds.size}명의 학생 데이터를 삭제하시겠습니까?`)) return;
+    onBulkLoad(students.filter((s) => !selectedIds.has(s.id)));
+    setSelectedIds(new Set());
+    setSelectionMode(false);
+  };
+
+  const handleDeleteAll = () => {
+    if (students.length === 0) return;
+    if (!confirm(`등록된 모든 학생(${students.length}명) 데이터를 전부 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.`)) return;
+    onBulkLoad([]);
+    setSelectedIds(new Set());
+    setSelectionMode(false);
   };
 
   return (
@@ -167,7 +260,7 @@ export default function RosterView({
             <button
               onClick={loadSamplePreset}
               className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition"
-              title="테스트용 기본 학생 데이터 불러오기"
+              title="기존 데이터를 유지하며 테스트용 샘플 학생 추가"
             >
               <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
               샘플 로드
@@ -179,7 +272,16 @@ export default function RosterView({
               title="JSON 백업 다운로드"
             >
               <Download className="w-3.5 h-3.5" />
-              백업
+              JSON
+            </button>
+
+            <button
+              onClick={exportXml}
+              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition"
+              title="XML 형식으로 내보내기"
+            >
+              <FileCode2 className="w-3.5 h-3.5 text-emerald-400" />
+              XML
             </button>
 
             <label className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition">
@@ -187,6 +289,30 @@ export default function RosterView({
               복원
               <input type="file" accept=".json" onChange={handleImport} className="hidden" />
             </label>
+
+            <button
+              onClick={toggleSelectionMode}
+              className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition ${
+                selectionMode
+                  ? 'bg-rose-500/20 text-rose-300 border-rose-500/50'
+                  : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-transparent'
+              }`}
+              title="여러 학생을 체크하여 삭제"
+            >
+              <CheckSquare className="w-3.5 h-3.5" />
+              {selectionMode ? '선택 취소' : '선택 삭제'}
+            </button>
+
+            {students.length > 0 && (
+              <button
+                onClick={handleDeleteAll}
+                className="px-3 py-2 rounded-xl bg-rose-950/50 hover:bg-rose-900/60 text-rose-400 border border-rose-800/60 text-xs font-semibold flex items-center gap-1.5 transition"
+                title="등록된 모든 학생 삭제"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                전체 삭제
+              </button>
+            )}
 
             <div className="h-6 w-px bg-slate-800 mx-1 hidden sm:block" />
 
@@ -262,6 +388,48 @@ export default function RosterView({
         </div>
       </div>
 
+      {/* 다중 선택 모드 액션 바 */}
+      {selectionMode && (
+        <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-rose-950/30 border border-rose-500/40 animate-in fade-in duration-150">
+          <div className="flex items-center gap-2 text-xs text-rose-200 font-semibold">
+            <CheckSquare className="w-4 h-4 text-rose-400" />
+            <span>삭제할 학생을 클릭하여 선택하세요.</span>
+            <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-mono">
+              {selectedIds.size}명 선택됨
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={selectAllFiltered}
+              className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition"
+            >
+              현재 목록 전체 선택
+            </button>
+            <button
+              onClick={deselectAll}
+              className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition"
+            >
+              선택 해제
+            </button>
+            <button
+              onClick={handleDeleteSelected}
+              disabled={selectedIds.size === 0}
+              className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-1.5 transition shadow"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              선택 삭제 ({selectedIds.size})
+            </button>
+            <button
+              onClick={toggleSelectionMode}
+              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition"
+              title="선택 모드 닫기"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* 학생 목록 표시 영역 */}
       {filteredStudents.length === 0 ? (
         <div className="text-center py-16 bg-slate-900/40 border border-dashed border-slate-800 rounded-2xl">
@@ -277,7 +445,15 @@ export default function RosterView({
             <StudentCard
               key={student.id}
               student={student}
-              onClick={() => setEditingStudent(student)}
+              selectionMode={selectionMode}
+              isSelected={selectedIds.has(student.id)}
+              onClick={() => {
+                if (selectionMode) {
+                  toggleSelectStudent(student.id);
+                } else {
+                  setEditingStudent(student);
+                }
+              }}
             />
           ))}
         </div>
@@ -287,6 +463,7 @@ export default function RosterView({
           <table className="w-full text-left text-xs text-slate-300 border-collapse">
             <thead>
               <tr className="bg-slate-950/80 border-b border-slate-800 text-slate-400 uppercase font-semibold">
+                {selectionMode && <th className="py-3 px-3 w-10 text-center">선택</th>}
                 <th className="py-3 px-4">학생</th>
                 <th className="py-3 px-3">속성</th>
                 <th className="py-3 px-3">레벨</th>
@@ -301,9 +478,32 @@ export default function RosterView({
               {filteredStudents.map((student) => (
                 <tr
                   key={student.id}
-                  onClick={() => setEditingStudent(student)}
-                  className="hover:bg-slate-800/40 cursor-pointer transition"
+                  onClick={() => {
+                    if (selectionMode) {
+                      toggleSelectStudent(student.id);
+                    } else {
+                      setEditingStudent(student);
+                    }
+                  }}
+                  className={`cursor-pointer transition ${
+                    selectionMode && selectedIds.has(student.id)
+                      ? 'bg-rose-950/30 hover:bg-rose-950/40'
+                      : 'hover:bg-slate-800/40'
+                  }`}
                 >
+                  {selectionMode && (
+                    <td className="py-2.5 px-3 text-center">
+                      <div
+                        className={`w-4 h-4 mx-auto rounded flex items-center justify-center border ${
+                          selectedIds.has(student.id)
+                            ? 'bg-rose-500 border-rose-400 text-white'
+                            : 'bg-slate-950 border-slate-600 text-transparent'
+                        }`}
+                      >
+                        <Check className="w-3 h-3 stroke-[3]" />
+                      </div>
+                    </td>
+                  )}
                   <td className="py-2.5 px-4 font-sans font-bold text-white flex items-center gap-2.5">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
