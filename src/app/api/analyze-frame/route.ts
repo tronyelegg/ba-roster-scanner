@@ -9,11 +9,12 @@ const SYSTEM_PROMPT = `
 
 반환해야 할 JSON 형식:
 {
+  "isDetailScreen": boolean (매우 중요: 화면 우측에 '기본 정보' 탭과 4개의 스킬(EX/기본/강화/서브), 무기 칸, 장비 3칸이 모두 보이는 '단일 학생 상세 정보 화면'일 때만 true. 메인 로비, 학생 목록(여러 학생 카드가 나열된 화면), 카페, 전투, 가챠, 로딩 등 다른 화면이면 무조건 false),
   "name": "화면 좌측 하단 이름 (예: 사츠키(수영복), 미카, 호시노(수영복) 등 텍스트 그대로)",
   "level": 숫자 (화면 좌측 하단의 'Lv.80' 같은 학생 레벨 숫자 1~90),
   "star": 숫자 (기본 별 개수 1~5. 화면 좌측 하단 이름 옆 노란색 별 개수. 만약 별이 파란색/하늘색이면 5),
-  "weaponStar": 숫자 0, 1, 2, 3 (전용무기 별 개수. 우측 중앙 총기 칸 우측 하단의 하늘색 별 개수. 중요: 무기 레벨이 Lv.41~50이면 시스템상 무조건 3성입니다! Lv.31~40이면 최소 2성입니다! 별 3개가 겹쳐 작게 보일 수 있으니 무기 레벨 상한 규칙을 교차 확인하여 3성을 정확히 판단하세요),
-  "weaponLevel": 숫자 (무기 칸 상단에 적힌 레벨 예: 'Lv.50' -> 50, 'Lv.30' -> 30, 없으면 0),
+  "weaponStar": 숫자 0, 1, 2, 3 (전용무기 별 개수. 우측 중앙 총기 칸 우측 하단의 하늘색 별 모양 개수를 시각적으로 세세요. 중요: 진한 하늘색이든 연하거나 반투명하게 흐릿한 하늘색 별이든 별 모양이 총 3개 보이면 무조건 3성입니다! 2개만 보이면 2, 1개만 보이면 1, 없거나 미개방이면 0. 무기 레벨이 40 이하라도 별이 3개 보이면 반드시 3입니다!),
+  "weaponLevel": 숫자 (무기 칸 상단에 적힌 레벨 예: 'Lv.50' -> 50, 'Lv.40' -> 40, 없으면 0),
   "skills": {
     "ex": 숫자 또는 문자열 (EX 스킬 레벨: 'MAX'이면 5, 숫자면 1~5),
     "basic": 숫자 또는 문자열 (기본 스킬: 'MAX'이면 10, 'Lv.8'이면 8 등 1~10),
@@ -151,6 +152,16 @@ export async function POST(req: NextRequest) {
     }
 
     const parsed = successData;
+
+    // 단일 학생 상세 정보 화면이 아닌 경우 (메인 로비, 학생 목록 그리드 등) 저장 차단
+    if (parsed.isDetailScreen === false || !parsed.name || String(parsed.name).trim() === '') {
+      return NextResponse.json({
+        success: false,
+        ignored: true,
+        error: '학생 상세 정보 화면이 아니어서 건너뛰었습니다.',
+      });
+    }
+
     const preset = findPresetByName(parsed.name || '');
 
     // 속성 한글/영문 정규화
@@ -186,12 +197,13 @@ export async function POST(req: NextRequest) {
     const weaponLevel = typeof parsed.weaponLevel === 'number' ? parsed.weaponLevel : parseInt(String(parsed.weaponLevel || 0), 10);
     let weaponStar = typeof parsed.weaponStar === 'number' ? parsed.weaponStar : 0;
 
-    // 블루아카이브 전용무기 레벨 상한 규칙:
-    // 전무 1성: 최대 30 / 전무 2성: 최대 40 (Lv.31~40) / 전무 3성: 최대 50 (Lv.41~50)
+    // 블루아카이브 전용무기 레벨 상한 기반 교차 보정:
+    // - Lv.41 이상이면 시스템상 무조건 전무 3성 이상
+    // - (참고: 전무 3성이라도 강화가 덜 되어 Lv.40 이하일 수 있으므로 Lv.40 이하는 AI가 센 별 개수를 그대로 존중)
     if (weaponLevel >= 41) {
       weaponStar = Math.max(weaponStar, 3);
-    } else if (weaponLevel >= 31) {
-      weaponStar = Math.max(weaponStar, 2);
+    } else if (weaponLevel >= 31 && weaponStar === 0) {
+      weaponStar = 2;
     } else if (weaponLevel >= 1 && weaponStar === 0) {
       weaponStar = 1;
     }

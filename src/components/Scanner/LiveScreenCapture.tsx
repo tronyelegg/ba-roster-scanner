@@ -154,6 +154,9 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
         setStatus('success');
         setStatusMessage(`[${data.detectedStudent.name}] 인식 완료!`);
         onStudentDetected(data.detectedStudent, base64Image);
+      } else if (data.ignored) {
+        setStatus('streaming');
+        setStatusMessage('상세 정보 화면이 아니어서 건너뛰었습니다.');
       } else {
         setStatus('error');
         setStatusMessage('인식 실패: ' + (data.error || '학생 정보를 읽을 수 없습니다.'));
