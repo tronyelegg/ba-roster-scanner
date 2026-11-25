@@ -22,7 +22,7 @@ const SYSTEM_PROMPT = `
   },
   "equipment": [슬롯1, 슬롯2, 슬롯3] (우측 하단 장비 슬롯 1, 2, 3의 티어 숫자 예: [7, 7, 7]. 'T7'이면 7, EMPTY는 0),
   "bond": 숫자 (화면 좌측 하단 이름 바로 왼쪽의 하트 아이콘 안의 숫자, 예: 4),
-  "favoriteItemTier": 숫자 (중앙 '심장개화' 아이콘. 자물쇠면 0, 활성화 시 1 또는 2),
+  "favoriteItemTier": 숫자 0, 1, 2 중 하나 (학생 일러스트와 우측 정보창 사이 중앙의 '심장개화(애용품)' 원형 아이콘. 자물쇠 모양으로 잠겨있거나 '심장개화' 글자만 있으면 0, 고유 아이콘이 열려있고 T1 또는 1단계면 1, T2 또는 2단계면 2),
   "role": "Striker" 또는 "Special",
   "attackType": "폭발" 또는 "관통" 또는 "신비" 또는 "진동",
   "defenseType": "경장갑" 또는 "중장갑" 또는 "특수장갑" 또는 "탄력장갑"
@@ -45,6 +45,17 @@ function parseEquipTier(val: unknown): number {
   if (typeof val === 'string') {
     const match = val.match(/\d+/);
     if (match) return parseInt(match[0], 10);
+  }
+  return 0;
+}
+
+function parseItemTier(val: unknown): number {
+  if (typeof val === 'number') return Math.max(0, Math.min(2, val));
+  if (typeof val === 'string') {
+    const s = val.trim().toUpperCase();
+    if (s.includes('T2') || s.includes('2')) return 2;
+    if (s.includes('T1') || s.includes('1')) return 1;
+    return 0;
   }
   return 0;
 }
@@ -187,7 +198,7 @@ export async function POST(req: NextRequest) {
         skills,
         equipment,
         bond: typeof parsed.bond === 'number' ? parsed.bond : 4,
-        favoriteItemTier: typeof parsed.favoriteItemTier === 'number' ? parsed.favoriteItemTier : 0,
+        favoriteItemTier: parseItemTier(parsed.favoriteItemTier),
         thumbnailUrl: preset?.thumbnailUrl || 'https://schale.gg/images/student/icon/10099.webp',
         updatedAt: new Date().toISOString(),
       },
