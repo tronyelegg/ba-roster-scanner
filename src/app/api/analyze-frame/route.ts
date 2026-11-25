@@ -12,8 +12,8 @@ const SYSTEM_PROMPT = `
   "name": "화면 좌측 하단 이름 (예: 사츠키(수영복), 미카, 호시노(수영복) 등 텍스트 그대로)",
   "level": 숫자 (화면 좌측 하단의 'Lv.80' 같은 학생 레벨 숫자 1~90),
   "star": 숫자 (기본 별 개수 1~5. 화면 좌측 하단 이름 옆 노란색 별 개수. 만약 별이 파란색/하늘색이면 5),
-  "weaponStar": 숫자 (전용무기 별 개수. 우측 중앙 총기 칸의 하늘색 별 개수: 1, 2, 3 / 없거나 미개방이면 0),
-  "weaponLevel": 숫자 (무기 칸의 레벨 예: 'Lv.30' -> 30, 없으면 0),
+  "weaponStar": 숫자 0, 1, 2, 3 (전용무기 별 개수. 우측 중앙 총기 칸 우측 하단의 하늘색 별 개수. 중요: 무기 레벨이 Lv.41~50이면 시스템상 무조건 3성입니다! Lv.31~40이면 최소 2성입니다! 별 3개가 겹쳐 작게 보일 수 있으니 무기 레벨 상한 규칙을 교차 확인하여 3성을 정확히 판단하세요),
+  "weaponLevel": 숫자 (무기 칸 상단에 적힌 레벨 예: 'Lv.50' -> 50, 'Lv.30' -> 30, 없으면 0),
   "skills": {
     "ex": 숫자 또는 문자열 (EX 스킬 레벨: 'MAX'이면 5, 숫자면 1~5),
     "basic": 숫자 또는 문자열 (기본 스킬: 'MAX'이면 10, 'Lv.8'이면 8 등 1~10),
@@ -182,6 +182,20 @@ export async function POST(req: NextRequest) {
       parseEquipTier(rawEquip[2]),
     ];
 
+    // 전용무기 성급 및 레벨 정규화 & 게임 규칙 기반 교차 보정
+    const weaponLevel = typeof parsed.weaponLevel === 'number' ? parsed.weaponLevel : parseInt(String(parsed.weaponLevel || 0), 10);
+    let weaponStar = typeof parsed.weaponStar === 'number' ? parsed.weaponStar : 0;
+
+    // 블루아카이브 전용무기 레벨 상한 규칙:
+    // 전무 1성: 최대 30 / 전무 2성: 최대 40 (Lv.31~40) / 전무 3성: 최대 50 (Lv.41~50)
+    if (weaponLevel >= 41) {
+      weaponStar = Math.max(weaponStar, 3);
+    } else if (weaponLevel >= 31) {
+      weaponStar = Math.max(weaponStar, 2);
+    } else if (weaponLevel >= 1 && weaponStar === 0) {
+      weaponStar = 1;
+    }
+
     return NextResponse.json({
       success: true,
       detectedStudent: {
@@ -192,9 +206,9 @@ export async function POST(req: NextRequest) {
         defenseType,
         school: preset?.school || 'Gehenna',
         level: typeof parsed.level === 'number' ? parsed.level : parseInt(String(parsed.level || 80), 10),
-        star: typeof parsed.star === 'number' ? parsed.star : (parsed.weaponStar > 0 ? 5 : 4),
-        weaponStar: typeof parsed.weaponStar === 'number' ? parsed.weaponStar : 0,
-        weaponLevel: typeof parsed.weaponLevel === 'number' ? parsed.weaponLevel : 0,
+        star: typeof parsed.star === 'number' ? parsed.star : (weaponStar > 0 ? 5 : 4),
+        weaponStar,
+        weaponLevel,
         skills,
         equipment,
         bond: typeof parsed.bond === 'number' ? parsed.bond : 4,
