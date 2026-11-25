@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { Camera, Play, Square, Activity, Sparkles, CheckCircle2, AlertCircle, Settings2 } from 'lucide-react';
+import { Camera, Play, Square, Activity, Sparkles, CheckCircle2, AlertCircle, Settings2, ImagePlus } from 'lucide-react';
 import { ScanStatus, StudentData } from '@/types/student';
 import { sound } from '@/lib/sound';
 
@@ -180,6 +180,104 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
     }
   }, [isProcessing, onStudentDetected, stream, userApiKey, onRequireApiKey]);
 
+  // 이미지 파일을 가로 최대 1280px JPEG Base64로 리사이징
+  const resizeImageFile = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const targetWidth = Math.min(img.width, 1280);
+          const scale = targetWidth / img.width;
+          const targetHeight = Math.round(img.height * scale);
+          canvas.width = targetWidth;
+          canvas.height = targetHeight;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('Canvas context error'));
+            return;
+          }
+          ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+          resolve(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.onerror = reject;
+        img.src = e.target?.result as string;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  };
+
+  // 모바일/PC 스크린샷 다중 파일 업로드 분석
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    if (!userApiKey) {
+      setStatus('error');
+      setStatusMessage('Gemini API 키가 필요합니다! 상단의 [AI 키 설정]을 눌러 키를 입력해주세요.');
+      if (onRequireApiKey) onRequireApiKey();
+      e.target.value = '';
+      return;
+    }
+
+    const fileList = Array.from(files);
+    setIsProcessing(true);
+    setStatus('analyzing');
+
+    let successCount = 0;
+    let skippedCount = 0;
+
+    for (let i = 0; i < fileList.length; i++) {
+      const file = fileList[i];
+      setStatusMessage(`스크린샷 분석 중... (${i + 1} / ${fileList.length})`);
+
+      try {
+        const base64Image = await resizeImageFile(file);
+        setRecentCapture(base64Image);
+
+        const res = await fetch('/api/analyze-frame', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            image: base64Image,
+            userApiKey: userApiKey || undefined,
+          }),
+        });
+
+        const data = await res.json();
+        if (data.success && data.detectedStudent) {
+          successCount++;
+          sound.playTick();
+          onStudentDetected(data.detectedStudent, base64Image);
+        } else if (data.ignored) {
+          skippedCount++;
+        } else if (data.needApiKey && onRequireApiKey) {
+          onRequireApiKey();
+          break;
+        }
+      } catch (err) {
+        console.error('이미지 업로드 분석 실패:', err);
+      }
+    }
+
+    setIsProcessing(false);
+    e.target.value = '';
+
+    if (successCount > 0) {
+      sound.playSuccess();
+      setStatus('success');
+      setStatusMessage(
+        `업로드 분석 완료! 총 ${fileList.length}장 중 ${successCount}명 등록 완료` +
+          (skippedCount > 0 ? ` (${skippedCount}장 건너뜀)` : '')
+      );
+    } else {
+      setStatus('error');
+      setStatusMessage('학생 상세 정보 화면을 찾지 못했습니다. 스크린샷을 확인해주세요.');
+    }
+  };
+
   // 4. 실시간 프레임 감지 루프
   useEffect(() => {
     if (!stream || !videoRef.current) return;
@@ -285,7 +383,7 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap justify-end">
           <button
             onClick={() => setShowSettings(!showSettings)}
             className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm flex items-center gap-1.5 transition-colors"
@@ -294,6 +392,24 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
             <Settings2 className="w-4 h-4" />
             <span className="hidden sm:inline">설정</span>
           </button>
+
+          <label
+            className={`px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 font-semibold text-sm flex items-center gap-1.5 cursor-pointer transition-all ${
+              isProcessing ? 'opacity-50 pointer-events-none' : ''
+            }`}
+            title="모바일/PC 갤러리에서 여러 장의 스크린샷을 선택하여 일괄 분석"
+          >
+            <ImagePlus className="w-4 h-4" />
+            <span>사진 업로드</span>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleFileUpload}
+              disabled={isProcessing}
+              className="hidden"
+            />
+          </label>
 
           {!stream ? (
             <button
@@ -371,13 +487,27 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
           {!stream && (
             <div className="text-center p-6 text-slate-500 flex flex-col items-center gap-2">
               <Camera className="w-10 h-10 stroke-[1.5] text-slate-600" />
-              <p className="text-sm">게임 화면(블루스택, LD, 창 모드)을 연결해주세요.</p>
-              <button
-                onClick={startCapture}
-                className="mt-2 text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-cyan-400 hover:bg-slate-700 transition"
-              >
-                화면 선택하기
-              </button>
+              <p className="text-sm">PC는 화면 공유를, 모바일은 사진 업로드를 이용하세요.</p>
+              <div className="flex items-center gap-2 mt-2 flex-wrap justify-center">
+                <button
+                  onClick={startCapture}
+                  className="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-cyan-400 hover:bg-slate-700 transition font-semibold"
+                >
+                  화면 선택하기 (PC)
+                </button>
+                <label className="text-xs px-3 py-1.5 rounded-lg bg-emerald-950/60 text-emerald-300 border border-emerald-700/50 hover:bg-emerald-900/60 transition cursor-pointer font-semibold flex items-center gap-1">
+                  <ImagePlus className="w-3.5 h-3.5" />
+                  스크린샷 여러 장 선택 (모바일)
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleFileUpload}
+                    disabled={isProcessing}
+                    className="hidden"
+                  />
+                </label>
+              </div>
             </div>
           )}
 
