@@ -170,18 +170,30 @@ export default function StudentEditModal({
                 전용무기 2성
               </button>
             </div>
-            <div className="mt-2">
+            <div className="mt-2 grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => handleWeaponPreset(5, 3)}
-                className={`w-full py-2 rounded-lg border text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                className={`py-2 rounded-lg border text-xs font-bold transition flex items-center justify-center gap-1.5 ${
                   formData.weaponStar === 3
                     ? 'bg-sky-500/30 text-cyan-200 border-cyan-400 shadow-[0_0_12px_#38bdf840]'
                     : 'bg-slate-950 border-slate-800 text-slate-400 hover:bg-slate-800'
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                전용무기 3성 (완전 돌파)
+                전용무기 3성
+              </button>
+              <button
+                type="button"
+                onClick={() => handleWeaponPreset(5, 4)}
+                className={`py-2 rounded-lg border text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                  formData.weaponStar === 4
+                    ? 'bg-indigo-500/30 text-indigo-200 border-indigo-400 shadow-[0_0_12px_#818cf840]'
+                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:bg-slate-800'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                전용무기 4성 (완전 돌파)
               </button>
             </div>
           </div>

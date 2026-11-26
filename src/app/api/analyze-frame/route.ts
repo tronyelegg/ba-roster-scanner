@@ -13,17 +13,18 @@ const SYSTEM_PROMPT = `
   "name": "화면 좌측 하단 이름 (예: 사츠키(수영복), 미카, 호시노(수영복) 등 텍스트 그대로)",
   "level": 숫자 (화면 좌측 하단의 'Lv.80' 같은 학생 레벨 숫자 1~90),
   "star": 숫자 (기본 별 개수 1~5. 화면 좌측 하단 이름 옆 노란색 별 개수. 만약 별이 파란색/하늘색이면 5),
-  "weaponStar": 숫자 0, 1, 2, 3 (전용무기 별 개수. 우측 중앙 총기 칸 우측 하단의 하늘색 별 모양 개수를 시각적으로 세세요. 중요: 진한 하늘색이든 연하거나 반투명하게 흐릿한 하늘색 별이든 별 모양이 총 3개 보이면 무조건 3성입니다! 2개만 보이면 2, 1개만 보이면 1, 없거나 미개방이면 0. 무기 레벨이 40 이하라도 별이 3개 보이면 반드시 3입니다!),
-  "weaponLevel": 숫자 (무기 칸 상단에 적힌 레벨 예: 'Lv.50' -> 50, 'Lv.40' -> 40, 없으면 0),
+  "isWeaponLocked": boolean (우측 중앙 무기/총기 칸이 어둡게 비활성화되어 있고 중앙에 자물쇠 아이콘과 노란색 '★5'가 보이면 true! 무기가 잠금 해제되어 'Lv.30' 등 레벨과 총기가 밝게 보이면 false),
+  "weaponStar": 숫자 0, 1, 2, 3, 4 (전용무기 별 개수. 만약 isWeaponLocked가 true면 무조건 0! 해금된 경우 우측 중앙 총기 칸 우측 하단의 하늘색 별 모양 개수를 세세요. 중요: 진한 하늘색이든 연하고 흐릿한 하늘색 별이든 별 모양이 총 4개면 4, 3개면 3, 2개면 2, 1개면 1입니다),
+  "weaponLevel": 숫자 (isWeaponLocked가 true면 무조건 0! 해금된 경우 오직 '무기(총기) 박스' 내부 좌측 상단에 적힌 'Lv.XX' 숫자만 읽으세요! 그 아래쪽 장비 슬롯(모자/시계 등) 위에 적힌 'Lv.50', 'Lv.45' 같은 장비 레벨과 절대 혼동하지 마세요!),
   "skills": {
     "ex": 숫자 또는 문자열 (EX 스킬 레벨: 'MAX'이면 5, 숫자면 1~5),
     "basic": 숫자 또는 문자열 (기본 스킬: 'MAX'이면 10, 'Lv.8'이면 8 등 1~10),
     "enhanced": 숫자 또는 문자열 (강화 스킬: 'MAX'이면 10, 'Lv.8'이면 8 등 1~10),
     "sub": 숫자 또는 문자열 (서브 스킬: 'MAX'이면 10, 'Lv.8'이면 8 등 1~10)
   },
-  "equipment": [슬롯1, 슬롯2, 슬롯3] (우측 하단 장비 슬롯 1, 2, 3의 티어 숫자 예: [7, 7, 7]. 'T7'이면 7, EMPTY는 0),
-  "bond": 숫자 (화면 좌측 하단 이름 바로 왼쪽의 하트 아이콘 안의 숫자, 예: 4),
-  "favoriteItemTier": 숫자 0, 1, 2 중 하나 (학생 일러스트와 우측 정보창 사이 중앙의 '심장개화(애용품)' 원형 아이콘. 자물쇠 모양으로 잠겨있거나 '심장개화' 글자만 있으면 0, 고유 아이콘이 열려있고 T1 또는 1단계면 1, T2 또는 2단계면 2),
+  "equipment": [슬롯1, 슬롯2, 슬롯3] (우측 하단 장비 슬롯 4칸 중 왼쪽 1, 2, 3번째 칸의 티어 숫자 예: [6, 6, 5]. 'T6'이면 6, EMPTY는 0),
+  "bond": 숫자 (매우 중요: 화면 좌측 하단 학생 이름 바로 왼쪽의 분홍색 하트(♥) 아이콘 '내부'에 적힌 숫자만 읽으세요! 예: 리오 왼쪽 하트 '3', 히비키 왼쪽 하트 '23'. 그 아래 경험치 바의 '20/39385' 같은 숫자와 절대 혼동하지 마세요!),
+  "favoriteItemTier": 숫자 0, 1, 2 중 하나 (매우 중요: 우측 하단 장비 슬롯 4칸 중 '맨 오른쪽 4번째 슬롯'을 확인하세요! 4번째 칸에 'EMPTY'라고 적혀 있으면 0, 애용품 아이템이 장착되어 있고 좌측 하단에 'T1'이 적혀 있으면 1, 'T2'가 적혀 있으면 2입니다! 중앙의 '심장개화' 자물쇠와는 무관합니다!),
   "role": "Striker" 또는 "Special",
   "attackType": "폭발" 또는 "관통" 또는 "신비" 또는 "진동",
   "defenseType": "경장갑" 또는 "중장갑" 또는 "특수장갑" 또는 "탄력장갑"
@@ -194,19 +195,27 @@ export async function POST(req: NextRequest) {
     ];
 
     // 전용무기 성급 및 레벨 정규화 & 게임 규칙 기반 교차 보정
-    const weaponLevel = typeof parsed.weaponLevel === 'number' ? parsed.weaponLevel : parseInt(String(parsed.weaponLevel || 0), 10);
+    let weaponLevel = typeof parsed.weaponLevel === 'number' ? parsed.weaponLevel : parseInt(String(parsed.weaponLevel || 0), 10);
     let weaponStar = typeof parsed.weaponStar === 'number' ? parsed.weaponStar : 0;
 
-    // 블루아카이브 전용무기 레벨 상한 기반 교차 보정:
-    // - Lv.41 이상이면 시스템상 무조건 전무 3성 이상
-    // - (참고: 전무 3성이라도 강화가 덜 되어 Lv.40 이하일 수 있으므로 Lv.40 이하는 AI가 센 별 개수를 그대로 존중)
-    if (weaponLevel >= 41) {
-      weaponStar = Math.max(weaponStar, 3);
-    } else if (weaponLevel >= 31 && weaponStar === 0) {
-      weaponStar = 2;
-    } else if (weaponLevel >= 1 && weaponStar === 0) {
-      weaponStar = 1;
+    // 전용무기가 잠겨있는 경우 (자물쇠 아이콘 + ★5) 무조건 0으로 강제
+    if (parsed.isWeaponLocked === true || (typeof parsed.star === 'number' && parsed.star < 5)) {
+      weaponStar = 0;
+      weaponLevel = 0;
+    } else {
+      // 무기가 해금되어 있는데 별이 0으로 읽힌 경우에만 레벨 기반으로 최소 성급 보정
+      if (weaponStar === 0 && weaponLevel >= 1) {
+        if (weaponLevel >= 51) weaponStar = 4;
+        else if (weaponLevel >= 41) weaponStar = 3;
+        else if (weaponLevel >= 31) weaponStar = 2;
+        else weaponStar = 1;
+      }
+      weaponStar = Math.max(0, Math.min(4, weaponStar));
     }
+
+    // 호감도(인연 랭크) 정규화
+    const bondVal = typeof parsed.bond === 'number' ? parsed.bond : parseInt(String(parsed.bond || 1), 10);
+    const bond = Number.isNaN(bondVal) ? 1 : bondVal;
 
     return NextResponse.json({
       success: true,
@@ -223,7 +232,7 @@ export async function POST(req: NextRequest) {
         weaponLevel,
         skills,
         equipment,
-        bond: typeof parsed.bond === 'number' ? parsed.bond : 4,
+        bond,
         favoriteItemTier: parseItemTier(parsed.favoriteItemTier),
         thumbnailUrl: preset?.thumbnailUrl || 'https://schale.gg/images/student/icon/10099.webp',
         updatedAt: new Date().toISOString(),
