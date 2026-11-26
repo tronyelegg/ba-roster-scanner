@@ -1,9 +1,12 @@
 'use client';
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { Camera, Play, Square, Activity, Sparkles, CheckCircle2, AlertCircle, Settings2, ImagePlus } from 'lucide-react';
+import { Camera, Play, Square, Activity, Sparkles, Settings2, ImagePlus, RotateCcw } from 'lucide-react';
 import { ScanStatus, StudentData } from '@/types/student';
 import { sound } from '@/lib/sound';
+
+const ANALYZE_TIMEOUT_MS = 12000; // 12초 이상 응답이 없으면 자동 초기화
+const UPLOAD_TIMEOUT_MS = 15000;
 
 interface LiveScreenCaptureProps {
   onStudentDetected: (student: StudentData, rawImage: string) => void;
@@ -27,17 +30,105 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
   const [showSettings, setShowSettings] = useState<boolean>(false);
   const [recentCapture, setRecentCapture] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [analyzingElapsedSec, setAnalyzingElapsedSec] = useState<number>(0);
 
-  // 내부 상태 추적용 Ref
+  // 내부 상태 추적용 Ref (클로저 스테일 현상 및 타이머 꼬임 방지)
+  const streamRef = useRef<MediaStream | null>(null);
+  const statusRef = useRef<ScanStatus>('idle');
+  const isProcessingRef = useRef<boolean>(false);
+  const diffThresholdRef = useRef<number>(diffThreshold);
+  const stabilizeDelayRef = useRef<number>(stabilizeDelay);
   const prevFrameDataRef = useRef<Uint8ClampedArray | null>(null);
   const lastCapturedFrameDataRef = useRef<Uint8ClampedArray | null>(null);
   const stableStartTimeRef = useRef<number | null>(null);
   const hadMovementRef = useRef<boolean>(false);
   const isLoopRunningRef = useRef<boolean>(false);
+  const activeAbortControllerRef = useRef<AbortController | null>(null);
+  const captureGenerationRef = useRef<number>(0);
+
+  useEffect(() => {
+    diffThresholdRef.current = diffThreshold;
+  }, [diffThreshold]);
+
+  useEffect(() => {
+    stabilizeDelayRef.current = stabilizeDelay;
+  }, [stabilizeDelay]);
+
+  const updateStatus = useCallback((nextStatus: ScanStatus, nextMessage: string) => {
+    statusRef.current = nextStatus;
+    setStatus(nextStatus);
+    setStatusMessage(nextMessage);
+    if (nextStatus !== 'analyzing') {
+      setAnalyzingElapsedSec(0);
+    }
+  }, []);
+
+  const setProcessingState = useCallback((nextVal: boolean) => {
+    isProcessingRef.current = nextVal;
+    setIsProcessing(nextVal);
+    setAnalyzingElapsedSec(0);
+  }, []);
+
+  // 분석 중 경과 시간 표시 (타임아웃 카운트다운 인지용)
+  useEffect(() => {
+    if (!isProcessing || status !== 'analyzing') {
+      return;
+    }
+    const startedAt = Date.now();
+    const timer = setInterval(() => {
+      setAnalyzingElapsedSec(Math.floor((Date.now() - startedAt) / 1000));
+    }, 500);
+    return () => clearInterval(timer);
+  }, [isProcessing, status]);
+
+  // 분석/감지 파이프라인 강제 초기화 (타임아웃, 수동 리셋, 공유 중지 시 공용)
+  const resetPipelineState = useCallback(
+    (nextStatus?: ScanStatus, nextMessage?: string) => {
+      captureGenerationRef.current += 1;
+      if (activeAbortControllerRef.current) {
+        activeAbortControllerRef.current.abort();
+        activeAbortControllerRef.current = null;
+      }
+      setProcessingState(false);
+      hadMovementRef.current = false;
+      stableStartTimeRef.current = null;
+      lastCapturedFrameDataRef.current = null;
+
+      if (nextStatus && nextMessage) {
+        updateStatus(nextStatus, nextMessage);
+      }
+    },
+    [setProcessingState, updateStatus]
+  );
+
+  // 화면 공유 중지
+  const stopCapture = useCallback(() => {
+    resetPipelineState();
+    const activeStream = streamRef.current;
+    if (activeStream) {
+      activeStream.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      setStream(null);
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    isLoopRunningRef.current = false;
+    prevFrameDataRef.current = null;
+    updateStatus('idle', '화면 감지가 중지되었습니다.');
+  }, [resetPipelineState, updateStatus]);
 
   // 1. 화면 공유 스트림 시작
   const startCapture = async () => {
     try {
+      // 이전 세션의 잔여 요청/상태를 완전히 정리한 후 새 공유 시작
+      resetPipelineState();
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+      }
+      prevFrameDataRef.current = null;
+
       const mediaStream = await navigator.mediaDevices.getDisplayMedia({
         video: {
           displaySurface: 'window',
@@ -46,9 +137,9 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
         audio: false,
       });
 
+      streamRef.current = mediaStream;
       setStream(mediaStream);
-      setStatus('streaming');
-      setStatusMessage('화면 연결 완료! 학생 상세화면에서 [>] 버튼을 넘겨보세요.');
+      updateStatus('streaming', '화면 연결 완료! 학생 상세화면에서 [>] 버튼을 넘겨보세요.');
 
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
@@ -61,27 +152,22 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
       };
     } catch (err: unknown) {
       console.error('화면 공유 실패:', err);
-      setStatus('error');
-      setStatusMessage('화면 공유가 취소되었거나 권한이 없습니다.');
+      resetPipelineState('error', '화면 공유가 취소되었거나 권한이 없습니다.');
     }
   };
 
-  // 화면 공유 중지
-  const stopCapture = useCallback(() => {
-    if (stream) {
-      stream.getTracks().forEach((track) => track.stop());
-      setStream(null);
-    }
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-    isLoopRunningRef.current = false;
-    setStatus('idle');
-    setStatusMessage('화면 감지가 중지되었습니다.');
-    prevFrameDataRef.current = null;
-    lastCapturedFrameDataRef.current = null;
-    stableStartTimeRef.current = null;
-  }, [stream]);
+  // 언마운트 시 진행 중인 요청 및 스트림 정리
+  useEffect(() => {
+    return () => {
+      captureGenerationRef.current += 1;
+      if (activeAbortControllerRef.current) {
+        activeAbortControllerRef.current.abort();
+      }
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => track.stop());
+      }
+    };
+  }, []);
 
   // 2. 프레임 차이(Delta) 계산 함수 (160x90 초경량 샘플 캔버스 기반)
   const calculateFrameDelta = (
@@ -101,84 +187,160 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
     return diffSum / sampleCount; // 0 ~ 255 스케일
   };
 
-  // 3. 고해상도 캡처 및 서버 전송 실행
-  const triggerCapture = useCallback(async () => {
-    if (!videoRef.current || !fullCanvasRef.current || isProcessing) return;
+  // 3. 고해상도 캡처 및 서버 전송 실행 (타임아웃 및 자동 초기화 지원)
+  const triggerCapture = useCallback(
+    async (capturedSampleFrame?: Uint8ClampedArray) => {
+      if (!videoRef.current || !fullCanvasRef.current || isProcessingRef.current) return;
 
-    if (!userApiKey) {
-      setStatus('error');
-      setStatusMessage('Gemini API 키가 필요합니다! 상단의 [AI 키 설정]을 눌러 키를 입력해주세요.');
-      if (onRequireApiKey) {
-        onRequireApiKey();
-      }
-      return;
-    }
-
-    const video = videoRef.current;
-    const canvas = fullCanvasRef.current;
-    
-    // 비전 AI 최적화: 가로 1280px 기준으로 리사이징하여 전송 용량을 80% 줄이고 속도를 대폭 향상
-    const origWidth = video.videoWidth || 1280;
-    const origHeight = video.videoHeight || 720;
-    const targetWidth = Math.min(origWidth, 1280);
-    const scale = targetWidth / origWidth;
-    const targetHeight = Math.round(origHeight * scale);
-
-    canvas.width = targetWidth;
-    canvas.height = targetHeight;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
-    const base64Image = canvas.toDataURL('image/jpeg', 0.78);
-
-    setRecentCapture(base64Image);
-    setIsProcessing(true);
-    setStatus('analyzing');
-    setStatusMessage('정지 감지! 학생 데이터 분석 중...');
-    sound.playTick();
-
-    try {
-      const res = await fetch('/api/analyze-frame', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          image: base64Image,
-          userApiKey: userApiKey || undefined,
-        }),
-      });
-
-      const data = await res.json();
-      if (data.success && data.detectedStudent) {
-        sound.playSuccess();
-        setStatus('success');
-        setStatusMessage(`[${data.detectedStudent.name}] 인식 완료!`);
-        onStudentDetected(data.detectedStudent, base64Image);
-      } else if (data.ignored) {
-        setStatus('streaming');
-        setStatusMessage('상세 정보 화면이 아니어서 건너뛰었습니다.');
-      } else {
-        setStatus('error');
-        setStatusMessage('인식 실패: ' + (data.error || '학생 정보를 읽을 수 없습니다.'));
-        if (data.needApiKey && onRequireApiKey) {
+      if (!userApiKey) {
+        updateStatus('error', 'Gemini API 키가 필요합니다! 상단의 [AI 키 설정]을 눌러 키를 입력해주세요.');
+        if (onRequireApiKey) {
           onRequireApiKey();
         }
+        return;
       }
-    } catch (err: unknown) {
-      console.error('분석 요청 에러:', err);
-      setStatus('error');
-      setStatusMessage('서버 요청 중 오류가 발생했습니다.');
-    } finally {
-      setIsProcessing(false);
-      // 잠시 후 다시 스트리밍 대기 모드로 (쿨다운 단축으로 빠른 연타 넘김 지원)
-      setTimeout(() => {
-        if (stream && stream.active) {
-          setStatus('streaming');
-          setStatusMessage('대기 중: 다음 학생 화면으로 넘겨주세요.');
+
+      const video = videoRef.current;
+      const canvas = fullCanvasRef.current;
+
+      // 비전 AI 최적화: 가로 1280px 기준으로 리사이징하여 전송 용량을 80% 줄이고 속도를 대폭 향상
+      const origWidth = video.videoWidth || 1280;
+      const origHeight = video.videoHeight || 720;
+      const targetWidth = Math.min(origWidth, 1280);
+      const scale = targetWidth / origWidth;
+      const targetHeight = Math.round(origHeight * scale);
+
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
+      const base64Image = canvas.toDataURL('image/jpeg', 0.78);
+
+      const generation = ++captureGenerationRef.current;
+      if (activeAbortControllerRef.current) {
+        activeAbortControllerRef.current.abort();
+      }
+      const controller = new AbortController();
+      activeAbortControllerRef.current = controller;
+
+      let timedOut = false;
+      const timeoutId = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, ANALYZE_TIMEOUT_MS);
+
+      setRecentCapture(base64Image);
+      setProcessingState(true);
+      updateStatus('analyzing', '정지 감지! 학생 데이터 분석 중...');
+      sound.playTick();
+
+      let shouldReturnToStreamingSoon = false;
+
+      try {
+        const res = await fetch('/api/analyze-frame', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            image: base64Image,
+            userApiKey: userApiKey || undefined,
+          }),
+        });
+
+        if (captureGenerationRef.current !== generation) return;
+
+        const rawText = await res.text();
+        let data: {
+          success?: boolean;
+          ignored?: boolean;
+          needApiKey?: boolean;
+          error?: string;
+          detectedStudent?: StudentData;
+        } = {};
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch {
+          data = { success: false, error: `서버 응답 형식 오류 (${res.status})` };
         }
-      }, 350);
-    }
-  }, [isProcessing, onStudentDetected, stream, userApiKey, onRequireApiKey]);
+
+        if (captureGenerationRef.current !== generation) return;
+
+        if (data.success && data.detectedStudent) {
+          sound.playSuccess();
+          if (capturedSampleFrame) {
+            lastCapturedFrameDataRef.current = new Uint8ClampedArray(capturedSampleFrame);
+          }
+          updateStatus('success', `[${data.detectedStudent.name}] 인식 완료!`);
+          onStudentDetected(data.detectedStudent, base64Image);
+          shouldReturnToStreamingSoon = true;
+        } else if (data.ignored) {
+          if (capturedSampleFrame) {
+            lastCapturedFrameDataRef.current = new Uint8ClampedArray(capturedSampleFrame);
+          }
+          updateStatus('streaming', '상세 정보 화면이 아니어서 건너뛰었습니다.');
+          shouldReturnToStreamingSoon = true;
+        } else {
+          // 실패 시 동일 화면 중복 방지 캐시를 비워 재시도(수동 찰칵/화면 재진입) 가능하게 함
+          lastCapturedFrameDataRef.current = null;
+          hadMovementRef.current = false;
+          stableStartTimeRef.current = null;
+          updateStatus(
+            'error',
+            `인식 실패: ${data.error || '학생 정보를 읽을 수 없습니다.'} — [수동 찰칵]으로 다시 찍거나 화면을 넘겨주세요.`
+          );
+          if (data.needApiKey && onRequireApiKey) {
+            onRequireApiKey();
+          }
+        }
+      } catch (err: unknown) {
+        if (captureGenerationRef.current !== generation) return;
+
+        lastCapturedFrameDataRef.current = null;
+        hadMovementRef.current = false;
+        stableStartTimeRef.current = null;
+
+        if (timedOut) {
+          updateStatus(
+            'streaming',
+            '응답 시간 초과(12초)로 분석이 초기화되었습니다. [수동 찰칵]을 누르거나 화면을 넘겨주세요.'
+          );
+        } else if (err instanceof Error && err.name === 'AbortError') {
+          // 사용자가 직접 초기화 또는 공유 중지를 눌렀으므로 조용히 종료
+          return;
+        } else {
+          console.error('분석 요청 에러:', err);
+          updateStatus(
+            'error',
+            '서버 요청 중 오류가 발생했습니다. [수동 찰칵]으로 다시 찍거나 화면을 넘겨주세요.'
+          );
+        }
+      } finally {
+        clearTimeout(timeoutId);
+        if (activeAbortControllerRef.current === controller) {
+          activeAbortControllerRef.current = null;
+        }
+        if (captureGenerationRef.current === generation) {
+          setProcessingState(false);
+          if (shouldReturnToStreamingSoon) {
+            setTimeout(() => {
+              if (
+                captureGenerationRef.current === generation &&
+                streamRef.current?.active &&
+                !isProcessingRef.current &&
+                statusRef.current !== 'moving' &&
+                statusRef.current !== 'stabilizing'
+              ) {
+                updateStatus('streaming', '대기 중: 다음 학생 화면으로 넘겨주세요.');
+              }
+            }, 450);
+          }
+        }
+      }
+    },
+    [onStudentDetected, userApiKey, onRequireApiKey, setProcessingState, updateStatus]
+  );
 
   // 이미지 파일을 가로 최대 1280px JPEG Base64로 리사이징
   const resizeImageFile = (file: File): Promise<string> => {
@@ -215,70 +377,84 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
     if (!files || files.length === 0) return;
 
     if (!userApiKey) {
-      setStatus('error');
-      setStatusMessage('Gemini API 키가 필요합니다! 상단의 [AI 키 설정]을 눌러 키를 입력해주세요.');
+      updateStatus('error', 'Gemini API 키가 필요합니다! 상단의 [AI 키 설정]을 눌러 키를 입력해주세요.');
       if (onRequireApiKey) onRequireApiKey();
       e.target.value = '';
       return;
     }
 
     const fileList = Array.from(files);
-    setIsProcessing(true);
-    setStatus('analyzing');
+    const generation = ++captureGenerationRef.current;
+    setProcessingState(true);
+    updateStatus('analyzing', `스크린샷 분석 중... (0 / ${fileList.length})`);
 
     let successCount = 0;
     let skippedCount = 0;
 
-    for (let i = 0; i < fileList.length; i++) {
-      const file = fileList[i];
-      setStatusMessage(`스크린샷 분석 중... (${i + 1} / ${fileList.length})`);
+    try {
+      for (let i = 0; i < fileList.length; i++) {
+        if (captureGenerationRef.current !== generation) break;
 
-      try {
-        const base64Image = await resizeImageFile(file);
-        setRecentCapture(base64Image);
+        const file = fileList[i];
+        updateStatus('analyzing', `스크린샷 분석 중... (${i + 1} / ${fileList.length})`);
 
-        const res = await fetch('/api/analyze-frame', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            image: base64Image,
-            userApiKey: userApiKey || undefined,
-          }),
-        });
+        const controller = new AbortController();
+        activeAbortControllerRef.current = controller;
+        const timeoutId = setTimeout(() => controller.abort(), UPLOAD_TIMEOUT_MS);
 
-        const data = await res.json();
-        if (data.success && data.detectedStudent) {
-          successCount++;
-          sound.playTick();
-          onStudentDetected(data.detectedStudent, base64Image);
-        } else if (data.ignored) {
-          skippedCount++;
-        } else if (data.needApiKey && onRequireApiKey) {
-          onRequireApiKey();
-          break;
+        try {
+          const base64Image = await resizeImageFile(file);
+          setRecentCapture(base64Image);
+
+          const res = await fetch('/api/analyze-frame', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              image: base64Image,
+              userApiKey: userApiKey || undefined,
+            }),
+          });
+
+          const data = await res.json();
+          if (data.success && data.detectedStudent) {
+            successCount++;
+            sound.playTick();
+            onStudentDetected(data.detectedStudent, base64Image);
+          } else if (data.ignored) {
+            skippedCount++;
+          } else if (data.needApiKey && onRequireApiKey) {
+            onRequireApiKey();
+            break;
+          }
+        } catch (err) {
+          console.error('이미지 업로드 분석 실패:', err);
+        } finally {
+          clearTimeout(timeoutId);
+          if (activeAbortControllerRef.current === controller) {
+            activeAbortControllerRef.current = null;
+          }
         }
-      } catch (err) {
-        console.error('이미지 업로드 분석 실패:', err);
       }
-    }
-
-    setIsProcessing(false);
-    e.target.value = '';
-
-    if (successCount > 0) {
-      sound.playSuccess();
-      setStatus('success');
-      setStatusMessage(
-        `업로드 분석 완료! 총 ${fileList.length}장 중 ${successCount}명 등록 완료` +
-          (skippedCount > 0 ? ` (${skippedCount}장 건너뜀)` : '')
-      );
-    } else {
-      setStatus('error');
-      setStatusMessage('학생 상세 정보 화면을 찾지 못했습니다. 스크린샷을 확인해주세요.');
+    } finally {
+      e.target.value = '';
+      if (captureGenerationRef.current === generation) {
+        setProcessingState(false);
+        if (successCount > 0) {
+          sound.playSuccess();
+          updateStatus(
+            'success',
+            `업로드 분석 완료! 총 ${fileList.length}장 중 ${successCount}명 등록 완료` +
+              (skippedCount > 0 ? ` (${skippedCount}장 건너뜀)` : '')
+          );
+        } else {
+          updateStatus('error', '학생 상세 정보 화면을 찾지 못했습니다. 스크린샷을 확인해주세요.');
+        }
+      }
     }
   };
 
-  // 4. 실시간 프레임 감지 루프
+  // 4. 실시간 프레임 감지 루프 (스트림 변경 시에만 생성하여 안정화 타이머 유지)
   useEffect(() => {
     if (!stream || !videoRef.current) return;
 
@@ -289,7 +465,7 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
     if (!sampleCtx) return;
 
     const intervalId = setInterval(() => {
-      if (!isLoopRunningRef.current || !videoRef.current || isProcessing) return;
+      if (!isLoopRunningRef.current || !videoRef.current || isProcessingRef.current) return;
       const video = videoRef.current;
       if (video.readyState < 2) return; // HAVE_CURRENT_DATA 이상
 
@@ -313,12 +489,11 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
       const now = performance.now();
 
       // 화면이 움직이는 중 (스크롤 or 넘김 애니메이션)
-      if (diff > diffThreshold) {
+      if (diff > diffThresholdRef.current) {
         hadMovementRef.current = true;
         stableStartTimeRef.current = null;
-        if (status !== 'analyzing') {
-          setStatus('moving');
-          setStatusMessage('화면 넘김 감지 중...');
+        if (statusRef.current !== 'analyzing' && statusRef.current !== 'moving') {
+          updateStatus('moving', '화면 넘김 감지 중...');
         }
       } else {
         // 화면이 정지 상태임
@@ -326,12 +501,11 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
           // 화면이 움직였다가 방금 멈춘 경우
           if (!stableStartTimeRef.current) {
             stableStartTimeRef.current = now;
-            setStatus('stabilizing');
-            setStatusMessage('화면 멈춤 감지! 안정화 중...');
+            updateStatus('stabilizing', '화면 멈춤 감지! 안정화 중...');
           } else {
             const elapsed = now - stableStartTimeRef.current;
-            if (elapsed >= stabilizeDelay) {
-              // 안정화 시간(예: 600ms) 경과 -> 중복 검사 후 캡처 트리거
+            if (elapsed >= stabilizeDelayRef.current) {
+              // 안정화 시간 경과 -> 중복 검사 후 캡처 트리거
               hadMovementRef.current = false;
               stableStartTimeRef.current = null;
 
@@ -343,11 +517,9 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
 
               // 중복이 아니면 캡처 실행 (5 이상의 차이가 있어야 새 화면)
               if (duplicateDiff > 5) {
-                lastCapturedFrameDataRef.current = new Uint8ClampedArray(frameData);
-                triggerCapture();
+                triggerCapture(frameData);
               } else {
-                setStatus('streaming');
-                setStatusMessage('이미 인식된 동일한 화면입니다. 다음으로 넘겨주세요.');
+                updateStatus('streaming', '이미 인식된 동일한 화면입니다. 다음으로 넘겨주세요.');
               }
             }
           }
@@ -359,7 +531,7 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
       clearInterval(intervalId);
       isLoopRunningRef.current = false;
     };
-  }, [stream, diffThreshold, stabilizeDelay, isProcessing, status, triggerCapture]);
+  }, [stream, triggerCapture, updateStatus]);
 
   return (
     <div className="bg-slate-900/80 backdrop-blur-md border border-cyan-500/30 rounded-2xl p-5 shadow-2xl relative overflow-hidden">
@@ -511,16 +683,35 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
             </div>
           )}
 
-          {/* 수동 캡처 버튼 (오버레이) */}
+          {/* 수동 캡처 / 강제 초기화 버튼 (오버레이) */}
           {stream && (
-            <button
-              onClick={triggerCapture}
-              disabled={isProcessing}
-              className="absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-black/70 hover:bg-cyan-600 text-white text-xs font-semibold backdrop-blur border border-white/20 flex items-center gap-1.5 shadow transition opacity-80 hover:opacity-100"
-            >
-              <Camera className="w-3.5 h-3.5" />
-              수동 찰칵
-            </button>
+            <div className="absolute bottom-3 right-3 flex items-center gap-2">
+              {isProcessing && (
+                <button
+                  onClick={() =>
+                    resetPipelineState(
+                      'streaming',
+                      '분석을 수동 초기화했습니다. [수동 찰칵]을 누르거나 화면을 넘겨주세요.'
+                    )
+                  }
+                  className="px-3 py-1.5 rounded-lg bg-rose-950/85 hover:bg-rose-800 text-rose-200 text-xs font-semibold backdrop-blur border border-rose-500/40 flex items-center gap-1.5 shadow transition"
+                  title="응답이 지연될 때 분석 상태를 즉시 초기화합니다"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  초기화
+                </button>
+              )}
+              <button
+                onClick={() => triggerCapture()}
+                disabled={isProcessing}
+                className={`px-3 py-1.5 rounded-lg bg-black/70 hover:bg-cyan-600 text-white text-xs font-semibold backdrop-blur border border-white/20 flex items-center gap-1.5 shadow transition ${
+                  isProcessing ? 'opacity-40 cursor-not-allowed' : 'opacity-85 hover:opacity-100'
+                }`}
+              >
+                <Camera className="w-3.5 h-3.5" />
+                수동 찰칵
+              </button>
+            </div>
           )}
 
           {/* 스캔 라인 애니메이션 (화면 감지 중일 때) */}
@@ -552,6 +743,8 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
                     ? 'bg-cyan-900/60 text-cyan-300 border border-cyan-500 animate-bounce'
                     : status === 'success'
                     ? 'bg-emerald-900/60 text-emerald-300 border border-emerald-700'
+                    : status === 'error'
+                    ? 'bg-rose-900/60 text-rose-300 border border-rose-700'
                     : 'bg-slate-800 text-slate-400'
                 }`}
               >
@@ -559,9 +752,13 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
               </span>
             </div>
 
-            <p className="text-sm font-medium text-slate-200 min-h-[40px] flex items-center">
-              {statusMessage}
-            </p>
+            <div className="text-sm font-medium text-slate-200 min-h-[40px] flex items-center justify-between gap-2">
+              <span className="break-words">
+                {status === 'analyzing' && analyzingElapsedSec > 0
+                  ? `${statusMessage} (${analyzingElapsedSec}초 / 최대 ${Math.round(ANALYZE_TIMEOUT_MS / 1000)}초)`
+                  : statusMessage}
+              </span>
+            </div>
 
             {/* 실시간 움직임 게이지 바 */}
             <div className="mt-3">
