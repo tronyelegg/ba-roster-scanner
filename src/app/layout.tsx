@@ -1,20 +1,23 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Montserrat, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+const montserrat = Montserrat({
+  variable: '--font-ba-display',
   subsets: ['latin'],
+  weight: ['700', '800', '900'],
+  style: ['normal', 'italic'],
 });
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const jetbrainsMono = JetBrains_Mono({
+  variable: '--font-ba-mono',
   subsets: ['latin'],
+  weight: ['600', '700', '800'],
 });
 
 export const metadata: Metadata = {
-  title: '블루아카이브 육성 스캐너 (BA Roster Scanner)',
-  description: '화면 공유를 통해 블루아카이브 인게임 육성 상태를 자동으로 스캔하고 정리하는 웹 애플리케이션',
+  title: 'S.C.H.A.L.E. 학생 기록부 · 블루아카이브 육성 스캐너',
+  description: '블루아카이브 인게임 학생 육성 상태를 실시간으로 스캔하고 아카이빙하는 샬레 집무실 단말기',
 };
 
 export default function RootLayout({
@@ -23,8 +26,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ko" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}>
-      <body className="min-h-full flex flex-col bg-slate-950 text-slate-100">{children}</body>
+    <html lang="ko" className={`${montserrat.variable} ${jetbrainsMono.variable} h-full antialiased`}>
+      <head>
+        <link
+          rel="stylesheet"
+          as="style"
+          crossOrigin="anonymous"
+          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+        />
+      </head>
+      <body className="min-h-full flex flex-col text-[#1E2D40] selection:bg-[#128AFA] selection:text-white">
+        {children}
+      </body>
     </html>
   );
 }

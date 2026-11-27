@@ -548,23 +548,22 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
   }, [stream, triggerCapture, updateStatus]);
 
   return (
-    <div className="bg-slate-900/80 backdrop-blur-md border border-cyan-500/30 rounded-2xl p-5 shadow-2xl relative overflow-hidden">
-      {/* 백그라운드 블루아카 스타일 데코 라인 */}
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-600" />
-      <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+    <div className="ba-panel rounded-3xl overflow-hidden relative">
+      {/* 인게임 '능력치 / 관측 단말' 네이비 상단 헤더 바 */}
+      <div className="ba-navy-bar px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-            <Camera className="w-5 h-5 animate-pulse" />
+          <div className="w-9 h-9 rounded-xl bg-[#3AC8FF]/20 text-[#59D4FF] border border-[#3AC8FF]/40 flex items-center justify-center">
+            <Camera className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              실시간 화면 자동 스캐너
-              <span className="text-xs px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800">
-                Auto-Detection
+            <h2 className="text-base font-extrabold text-white flex items-center gap-2">
+              실시간 관측 스캐너
+              <span className="transform -skew-x-10 px-2 py-0.5 rounded bg-[#FFE033] text-[#1A2B3C] text-[10px] font-ba-display italic font-black">
+                <span className="inline-block skew-x-10">AUTO SCAN</span>
               </span>
             </h2>
-            <p className="text-xs text-slate-400">
-              게임 창을 공유해두고 상세창에서 넘기면(&gt;) 자동으로 감지하여 저장합니다.
+            <p className="text-[11px] text-[#B8D4EE]">
+              게임 화면을 연결한 뒤 상세창에서 화살표(&gt;)를 넘기면 자동으로 기록·음성 재생됩니다.
             </p>
           </div>
         </div>
@@ -572,44 +571,48 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
         <div className="flex items-center gap-2 flex-wrap justify-end">
           <button
             onClick={cycleSoundMode}
-            className={`px-2.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition-colors ${
+            className={`ba-skew-sub px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${
               soundMode === 'voice'
-                ? 'bg-cyan-950/70 hover:bg-cyan-900/70 text-cyan-300 border-cyan-700/60'
+                ? 'border-[#3AC8FF]! text-[#0B77E0]!'
                 : soundMode === 'sfx'
-                ? 'bg-slate-800 hover:bg-slate-700 text-amber-300 border-slate-700'
-                : 'bg-slate-900 hover:bg-slate-800 text-slate-500 border-slate-800'
+                ? 'text-[#B45309]!'
+                : 'text-[#64748B]!'
             }`}
             title="클릭하여 전환: 캐릭터 획득 보이스 ➜ 기본 효과음 ➜ 음소거"
           >
-            {soundMode === 'voice' ? (
-              <Volume2 className="w-4 h-4 text-cyan-400" />
-            ) : soundMode === 'sfx' ? (
-              <Volume1 className="w-4 h-4 text-amber-400" />
-            ) : (
-              <VolumeX className="w-4 h-4 text-slate-500" />
-            )}
-            <span className="hidden sm:inline">
-              {soundMode === 'voice' ? '획득 보이스' : soundMode === 'sfx' ? '효과음만' : '음소거'}
+            <span className="ba-unskew inline-flex items-center gap-1.5">
+              {soundMode === 'voice' ? (
+                <Volume2 className="w-3.5 h-3.5 text-[#128AFA]" />
+              ) : soundMode === 'sfx' ? (
+                <Volume1 className="w-3.5 h-3.5 text-[#D97706]" />
+              ) : (
+                <VolumeX className="w-3.5 h-3.5 text-[#64748B]" />
+              )}
+              <span>{soundMode === 'voice' ? '획득 보이스' : soundMode === 'sfx' ? '효과음만' : '음소거'}</span>
             </span>
           </button>
 
           <button
             onClick={() => setShowSettings(!showSettings)}
-            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm flex items-center gap-1.5 transition-colors"
+            className="ba-skew-sub px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer"
             title="감도 및 볼륨 설정"
           >
-            <Settings2 className="w-4 h-4" />
-            <span className="hidden sm:inline">설정</span>
+            <span className="ba-unskew inline-flex items-center gap-1">
+              <Settings2 className="w-3.5 h-3.5 text-[#486581]" />
+              <span className="hidden sm:inline">설정</span>
+            </span>
           </button>
 
           <label
-            className={`px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 font-semibold text-sm flex items-center gap-1.5 cursor-pointer transition-all ${
+            className={`ba-skew-sub px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer border-[#6EE7B7]! text-[#047857]! ${
               isProcessing ? 'opacity-50 pointer-events-none' : ''
             }`}
             title="모바일/PC 갤러리에서 여러 장의 스크린샷을 선택하여 일괄 분석"
           >
-            <ImagePlus className="w-4 h-4" />
-            <span>사진 업로드</span>
+            <span className="ba-unskew inline-flex items-center gap-1.5">
+              <ImagePlus className="w-3.5 h-3.5 text-[#059669]" />
+              <span>사진 업로드</span>
+            </span>
             <input
               type="file"
               accept="image/*"
@@ -623,237 +626,261 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
           {!stream ? (
             <button
               onClick={startCapture}
-              className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm flex items-center gap-2 shadow-lg shadow-cyan-500/25 transition-all transform hover:scale-[1.02]"
+              className="relative ba-skew-btn px-4 py-1.5 rounded-lg text-xs font-black cursor-pointer"
             >
-              <Play className="w-4 h-4 fill-current" />
-              화면 공유 시작
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#FFE033] border border-white" />
+              <span className="ba-unskew inline-flex items-center gap-1.5">
+                <Play className="w-3.5 h-3.5 fill-current" />
+                화면 공유 시작
+              </span>
             </button>
           ) : (
             <button
               onClick={stopCapture}
-              className="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-semibold text-sm flex items-center gap-2 transition-all"
+              className="transform -skew-x-10 px-4 py-1.5 rounded-lg bg-[#FF4D6D] hover:bg-[#E63958] text-white border border-white font-extrabold text-xs shadow-sm transition cursor-pointer"
             >
-              <Square className="w-4 h-4 fill-current" />
-              공유 중지
+              <span className="ba-unskew inline-flex items-center gap-1.5">
+                <Square className="w-3.5 h-3.5 fill-current" />
+                공유 중지
+              </span>
             </button>
           )}
         </div>
       </div>
 
-      {/* 설정 서브패널 */}
-      {showSettings && (
-        <div className="mt-4 p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-xs text-slate-300 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <div className="flex justify-between mb-1">
-              <span>움직임 감지 임계값 (Threshold)</span>
-              <span className="font-mono text-cyan-400 font-bold">{diffThreshold}</span>
+      <div className="p-5">
+        {/* 설정 서브패널 */}
+        {showSettings && (
+          <div className="mb-4 p-4 rounded-2xl bg-[#F2F7FC] border border-[#D4E4F4] text-xs text-[#334E68] grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <div className="flex justify-between mb-1 font-bold">
+                <span>움직임 감지 임계값</span>
+                <span className="font-mono text-[#128AFA] font-black">{diffThreshold}</span>
+              </div>
+              <input
+                type="range"
+                min="3"
+                max="30"
+                value={diffThreshold}
+                onChange={(e) => setDiffThreshold(Number(e.target.value))}
+                className="w-full accent-[#128AFA] cursor-pointer"
+              />
+              <p className="text-[11px] text-[#627D98] mt-1">
+                값이 낮을수록 작은 화면 변화에도 반응합니다.
+              </p>
             </div>
-            <input
-              type="range"
-              min="3"
-              max="30"
-              value={diffThreshold}
-              onChange={(e) => setDiffThreshold(Number(e.target.value))}
-              className="w-full accent-cyan-400 cursor-pointer"
-            />
-            <p className="text-[11px] text-slate-500 mt-1">
-              값이 낮을수록 작은 떨림에도 반응하고, 높을수록 큰 화면 전환에만 반응합니다.
-            </p>
-          </div>
 
-          <div>
-            <div className="flex justify-between mb-1">
-              <span>정지 안정화 대기 시간</span>
-              <span className="font-mono text-cyan-400 font-bold">{stabilizeDelay}ms</span>
+            <div>
+              <div className="flex justify-between mb-1 font-bold">
+                <span>정지 안정화 대기 시간</span>
+                <span className="font-mono text-[#128AFA] font-black">{stabilizeDelay}ms</span>
+              </div>
+              <input
+                type="range"
+                min="300"
+                max="1500"
+                step="50"
+                value={stabilizeDelay}
+                onChange={(e) => setStabilizeDelay(Number(e.target.value))}
+                className="w-full accent-[#128AFA] cursor-pointer"
+              />
+              <p className="text-[11px] text-[#627D98] mt-1">
+                화면 전환 후 멈춰 있어야 캡처를 수행합니다.
+              </p>
             </div>
-            <input
-              type="range"
-              min="300"
-              max="1500"
-              step="50"
-              value={stabilizeDelay}
-              onChange={(e) => setStabilizeDelay(Number(e.target.value))}
-              className="w-full accent-cyan-400 cursor-pointer"
-            />
-            <p className="text-[11px] text-slate-500 mt-1">
-              화면 전환 후 해당 시간 동안 멈춰 있어야 캡처를 수행합니다.
-            </p>
-          </div>
 
-          <div>
-            <div className="flex justify-between mb-1">
-              <span>획득 보이스 / 효과음 볼륨</span>
-              <span className="font-mono text-cyan-400 font-bold">{soundVolume}%</span>
+            <div>
+              <div className="flex justify-between mb-1 font-bold">
+                <span>보이스 / 효과음 볼륨</span>
+                <span className="font-mono text-[#128AFA] font-black">{soundVolume}%</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                step="5"
+                value={soundVolume}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  setSoundVolume(v);
+                  sound.setVolume(v / 100);
+                }}
+                className="w-full accent-[#128AFA] cursor-pointer"
+              />
+              <p className="text-[11px] text-[#627D98] mt-1">
+                스캔 완료 시 재생되는 학생 획득 대사 음량을 조절합니다.
+              </p>
             </div>
-            <input
-              type="range"
-              min="0"
-              max="100"
-              step="5"
-              value={soundVolume}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                setSoundVolume(v);
-                sound.setVolume(v / 100);
-              }}
-              className="w-full accent-cyan-400 cursor-pointer"
-            />
-            <p className="text-[11px] text-slate-500 mt-1">
-              인식 완료 시 재생되는 학생 획득 대사 음량을 조절합니다.
-            </p>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* 메인 뷰: 비디오 프리뷰 및 실시간 상태 게이지 */}
-      <div className="mt-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-        {/* 비디오 뷰어 */}
-        <div className="md:col-span-7 bg-black rounded-xl overflow-hidden aspect-video border border-slate-800 relative flex items-center justify-center group shadow-inner">
-          <video
-            ref={videoRef}
-            autoPlay
-            playsInline
-            muted
-            className={`w-full h-full object-contain ${!stream ? 'hidden' : 'block'}`}
-          />
-          {!stream && (
-            <div className="text-center p-6 text-slate-500 flex flex-col items-center gap-2">
-              <Camera className="w-10 h-10 stroke-[1.5] text-slate-600" />
-              <p className="text-sm">PC는 화면 공유를, 모바일은 사진 업로드를 이용하세요.</p>
-              <div className="flex items-center gap-2 mt-2 flex-wrap justify-center">
+        {/* 메인 뷰: 전술 관측 뷰파인더 및 상태 리포트 */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+          {/* 비디오 뷰파인더 */}
+          <div className="md:col-span-7 bg-[#152334] rounded-2xl overflow-hidden aspect-video border-2 border-[#C7DCF0] relative flex items-center justify-center group shadow-inner">
+            {/* 뷰파인더 코너 HUD 장식 */}
+            <div className="pointer-events-none absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-[#3AC8FF]/70 z-10" />
+            <div className="pointer-events-none absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-[#3AC8FF]/70 z-10" />
+            <div className="pointer-events-none absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-[#3AC8FF]/70 z-10" />
+            <div className="pointer-events-none absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-[#3AC8FF]/70 z-10" />
+
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              className={`w-full h-full object-contain ${!stream ? 'hidden' : 'block'}`}
+            />
+            {!stream && (
+              <div className="relative text-center p-6 text-[#B8D4EE] flex flex-col items-center gap-2.5 z-10">
+                <div className="w-13 h-13 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-[#56D0FF]">
+                  <Camera className="w-7 h-7 stroke-[1.75]" />
+                </div>
+                <p className="text-sm font-bold text-white">관측할 블루아카이브 화면을 연결해주세요</p>
+                <p className="text-xs text-[#9AB8D6]">PC는 실시간 화면 공유, 모바일은 스크린샷 일괄 업로드를 지원합니다.</p>
+                <div className="flex items-center gap-2.5 mt-1.5 flex-wrap justify-center">
+                  <button
+                    onClick={startCapture}
+                    className="ba-skew-btn px-4 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer"
+                  >
+                    <span className="ba-unskew inline-block">게임 창 연결 (PC)</span>
+                  </button>
+                  <label className="ba-skew-sub px-4 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">
+                    <span className="ba-unskew inline-flex items-center gap-1">
+                      <ImagePlus className="w-3.5 h-3.5 text-[#059669]" />
+                      스크린샷 여러 장 선택
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleFileUpload}
+                      disabled={isProcessing}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+            )}
+
+            {/* 수동 캡처 / 강제 초기화 버튼 (오버레이) */}
+            {stream && (
+              <div className="absolute bottom-3.5 right-4 flex items-center gap-2 z-20">
+                {isProcessing && (
+                  <button
+                    onClick={() =>
+                      resetPipelineState(
+                        'streaming',
+                        '분석을 수동 초기화했습니다. [수동 찰칵]을 누르거나 화면을 넘겨주세요.'
+                      )
+                    }
+                    className="px-3 py-1.5 rounded-xl bg-[#FF4D6D] hover:bg-[#E63958] text-white text-xs font-extrabold border border-white flex items-center gap-1.5 shadow-md transition cursor-pointer"
+                    title="응답이 지연될 때 분석 상태를 즉시 초기화합니다"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    초기화
+                  </button>
+                )}
                 <button
-                  onClick={startCapture}
-                  className="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-cyan-400 hover:bg-slate-700 transition font-semibold"
+                  onClick={() => triggerCapture()}
+                  disabled={isProcessing}
+                  className={`ba-skew-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${
+                    isProcessing ? 'opacity-40 cursor-not-allowed' : ''
+                  }`}
                 >
-                  화면 선택하기 (PC)
+                  <span className="ba-unskew inline-flex items-center gap-1.5">
+                    <Camera className="w-3.5 h-3.5" />
+                    수동 찰칵
+                  </span>
                 </button>
-                <label className="text-xs px-3 py-1.5 rounded-lg bg-emerald-950/60 text-emerald-300 border border-emerald-700/50 hover:bg-emerald-900/60 transition cursor-pointer font-semibold flex items-center gap-1">
-                  <ImagePlus className="w-3.5 h-3.5" />
-                  스크린샷 여러 장 선택 (모바일)
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={handleFileUpload}
-                    disabled={isProcessing}
-                    className="hidden"
+              </div>
+            )}
+
+            {/* 스캔 라인 애니메이션 */}
+            {stream && (status === 'moving' || status === 'stabilizing' || status === 'analyzing') && (
+              <div className="absolute inset-0 pointer-events-none overflow-hidden">
+                <div className="w-full h-1 bg-[#3AC8FF] shadow-[0_0_18px_#3AC8FF] animate-pulse absolute top-1/2 -translate-y-1/2 opacity-85" />
+              </div>
+            )}
+          </div>
+
+          {/* 우측 상태 모니터 & 최근 캡처 프리뷰 */}
+          <div className="md:col-span-5 flex flex-col gap-3 justify-between">
+            {/* 상태 리포트 카드 */}
+            <div className="p-4 rounded-2xl bg-white border border-[#D4E4F4] shadow-2xs flex-1 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className="text-xs font-extrabold text-[#486581] flex items-center gap-1.5">
+                    <Activity className="w-4 h-4 text-[#128AFA]" />
+                    S.C.H.A.L.E. 관측 상태
+                  </span>
+                  <span
+                    className={`transform -skew-x-10 text-[11px] px-2.5 py-0.5 rounded font-ba-display italic font-black uppercase tracking-wider ${
+                      status === 'streaming'
+                        ? 'bg-[#E1F3FF] text-[#0877BD] border border-[#8AD6FF]'
+                        : status === 'moving'
+                        ? 'bg-[#FFF3BF] text-[#B45309] border border-[#FCD34D] animate-pulse'
+                        : status === 'stabilizing'
+                        ? 'bg-[#EDE9FE] text-[#6D28D9] border border-[#C4B5FD]'
+                        : status === 'analyzing'
+                        ? 'bg-[#128AFA] text-white border border-[#128AFA] animate-bounce'
+                        : status === 'success'
+                        ? 'bg-[#D1FAE5] text-[#047857] border border-[#6EE7B7]'
+                        : status === 'error'
+                        ? 'bg-[#FFE4E8] text-[#E11D48] border border-[#FDA4AF]'
+                        : 'bg-[#F1F5F9] text-[#64748B] border border-[#CBD5E1]'
+                    }`}
+                  >
+                    <span className="inline-block skew-x-10">{status}</span>
+                  </span>
+                </div>
+
+                <div className="text-sm font-bold text-[#1E2D40] min-h-[44px] flex items-center bg-[#F5F9FD] border border-[#E3EEF8] rounded-xl px-3 py-2">
+                  <span className="break-words leading-snug">
+                    {status === 'analyzing' && analyzingElapsedSec > 0
+                      ? `${statusMessage} (${analyzingElapsedSec}초 / 최대 ${Math.round(ANALYZE_TIMEOUT_MS / 1000)}초)`
+                      : statusMessage}
+                  </span>
+                </div>
+              </div>
+
+              {/* 실시간 움직임 게이지 바 */}
+              <div className="mt-3 pt-2">
+                <div className="flex justify-between text-[11px] text-[#627D98] mb-1 font-mono font-bold">
+                  <span className="font-sans">화면 변화 감지율 (Delta)</span>
+                  <span className={currentDiff > diffThreshold ? 'text-[#D97706] font-black' : 'text-[#128AFA]'}>
+                    {currentDiff} / {diffThreshold}
+                  </span>
+                </div>
+                <div className="w-full h-2.5 rounded-full bg-[#E6EFF8] overflow-hidden p-0.5">
+                  <div
+                    className={`h-full rounded-full transition-all duration-100 ${
+                      currentDiff > diffThreshold
+                        ? 'bg-gradient-to-r from-[#FBBF24] to-[#F59E0B]'
+                        : 'bg-gradient-to-r from-[#3AC8FF] to-[#128AFA]'
+                    }`}
+                    style={{ width: `${Math.min(100, (currentDiff / (diffThreshold * 2.5)) * 100)}%` }}
                   />
-                </label>
+                </div>
               </div>
             </div>
-          )}
 
-          {/* 수동 캡처 / 강제 초기화 버튼 (오버레이) */}
-          {stream && (
-            <div className="absolute bottom-3 right-3 flex items-center gap-2">
-              {isProcessing && (
-                <button
-                  onClick={() =>
-                    resetPipelineState(
-                      'streaming',
-                      '분석을 수동 초기화했습니다. [수동 찰칵]을 누르거나 화면을 넘겨주세요.'
-                    )
-                  }
-                  className="px-3 py-1.5 rounded-lg bg-rose-950/85 hover:bg-rose-800 text-rose-200 text-xs font-semibold backdrop-blur border border-rose-500/40 flex items-center gap-1.5 shadow transition"
-                  title="응답이 지연될 때 분석 상태를 즉시 초기화합니다"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  초기화
-                </button>
-              )}
-              <button
-                onClick={() => triggerCapture()}
-                disabled={isProcessing}
-                className={`px-3 py-1.5 rounded-lg bg-black/70 hover:bg-cyan-600 text-white text-xs font-semibold backdrop-blur border border-white/20 flex items-center gap-1.5 shadow transition ${
-                  isProcessing ? 'opacity-40 cursor-not-allowed' : 'opacity-85 hover:opacity-100'
-                }`}
-              >
-                <Camera className="w-3.5 h-3.5" />
-                수동 찰칵
-              </button>
-            </div>
-          )}
-
-          {/* 스캔 라인 애니메이션 (화면 감지 중일 때) */}
-          {stream && (status === 'moving' || status === 'stabilizing' || status === 'analyzing') && (
-            <div className="absolute inset-0 pointer-events-none overflow-hidden">
-              <div className="w-full h-1 bg-cyan-400 shadow-[0_0_15px_#22d3ee] animate-pulse absolute top-1/2 -translate-y-1/2 opacity-75" />
-            </div>
-          )}
-        </div>
-
-        {/* 상태 모니터 & 최근 캡처 프리뷰 */}
-        <div className="md:col-span-5 flex flex-col gap-3 justify-between h-full">
-          {/* 상태 배지 카드 */}
-          <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5 text-cyan-400" />
-                감지 상태
-              </span>
-              <span
-                className={`text-xs px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${
-                  status === 'streaming'
-                    ? 'bg-blue-900/60 text-blue-300 border border-blue-700'
-                    : status === 'moving'
-                    ? 'bg-amber-900/60 text-amber-300 border border-amber-700 animate-pulse'
-                    : status === 'stabilizing'
-                    ? 'bg-purple-900/60 text-purple-300 border border-purple-700'
-                    : status === 'analyzing'
-                    ? 'bg-cyan-900/60 text-cyan-300 border border-cyan-500 animate-bounce'
-                    : status === 'success'
-                    ? 'bg-emerald-900/60 text-emerald-300 border border-emerald-700'
-                    : status === 'error'
-                    ? 'bg-rose-900/60 text-rose-300 border border-rose-700'
-                    : 'bg-slate-800 text-slate-400'
-                }`}
-              >
-                {status}
-              </span>
-            </div>
-
-            <div className="text-sm font-medium text-slate-200 min-h-[40px] flex items-center justify-between gap-2">
-              <span className="break-words">
-                {status === 'analyzing' && analyzingElapsedSec > 0
-                  ? `${statusMessage} (${analyzingElapsedSec}초 / 최대 ${Math.round(ANALYZE_TIMEOUT_MS / 1000)}초)`
-                  : statusMessage}
-              </span>
-            </div>
-
-            {/* 실시간 움직임 게이지 바 */}
-            <div className="mt-3">
-              <div className="flex justify-between text-[11px] text-slate-400 mb-1 font-mono">
-                <span>프레임 변화율 (Delta)</span>
-                <span className={currentDiff > diffThreshold ? 'text-amber-400 font-bold' : 'text-slate-400'}>
-                  {currentDiff} / {diffThreshold}
+            {/* 최근 인식 프레임 썸네일 */}
+            <div className="p-3 rounded-2xl bg-white border border-[#D4E4F4] flex items-center gap-3 shadow-2xs">
+              <div className="w-18 h-11 rounded-lg bg-[#EBF3FA] border border-[#CBDCEB] overflow-hidden flex-shrink-0 flex items-center justify-center">
+                {recentCapture ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={recentCapture} alt="최근 캡처" className="w-full h-full object-cover" />
+                ) : (
+                  <Sparkles className="w-4 h-4 text-[#94AFC9]" />
+                )}
+              </div>
+              <div className="text-xs flex-1 min-w-0">
+                <span className="text-[#1E2D40] block font-extrabold">최근 관측 스냅샷</span>
+                <span className="text-[11px] text-[#627D98] truncate block">
+                  {recentCapture ? '샬레 AI 분석 파이프라인 전송 완료' : '아직 촬영된 인게임 프레임이 없습니다.'}
                 </span>
               </div>
-              <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                <div
-                  className={`h-full transition-all duration-100 ${
-                    currentDiff > diffThreshold ? 'bg-amber-400' : 'bg-cyan-400'
-                  }`}
-                  style={{ width: `${Math.min(100, (currentDiff / (diffThreshold * 2.5)) * 100)}%` }}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* 최근 인식 프레임 썸네일 */}
-          <div className="p-3 rounded-xl bg-slate-950/40 border border-slate-800/80 flex items-center gap-3">
-            <div className="w-16 h-10 rounded bg-slate-900 border border-slate-700 overflow-hidden flex-shrink-0 flex items-center justify-center">
-              {recentCapture ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={recentCapture} alt="최근 캡처" className="w-full h-full object-cover" />
-              ) : (
-                <Sparkles className="w-4 h-4 text-slate-600" />
-              )}
-            </div>
-            <div className="text-xs flex-1">
-              <span className="text-slate-400 block font-semibold">최근 감지 프레임</span>
-              <span className="text-[11px] text-slate-500">
-                {recentCapture ? '인식 파이프라인 전송 완료' : '아직 캡처된 화면이 없습니다.'}
-              </span>
             </div>
           </div>
         </div>

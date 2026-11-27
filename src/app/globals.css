@@ -1,26 +1,126 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ba-sky: #128afa;
+  --ba-cyan: #3ac8ff;
+  --ba-navy: #1e2d40;
+  --ba-navy-deep: #162231;
+  --ba-yellow: #ffe033;
+  --ba-pink: #ff6ea9;
+  --ba-striker: #e54545;
+  --ba-special: #0095ff;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+  --font-mono: var(--font-ba-mono), monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+  background-color: #ebf3fa;
+  color: #1e2d40;
+}
+
+.font-ba-display {
+  font-family: var(--font-ba-display), "Pretendard Variable", sans-serif;
+}
+
+/* 키보토스 샬레 단말기 배경: 청량한 하프톤 도트 + 사선 그리드 */
+.ba-kivotos-bg {
+  background-color: #eaf2f9;
+  background-image:
+    radial-gradient(rgba(18, 138, 250, 0.11) 1.25px, transparent 1.25px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(226, 240, 252, 0.78) 50%, rgba(235, 245, 255, 0.9) 100%);
+  background-size: 20px 20px, 100% 100%;
+}
+
+/* 사선 스트라이프 데코 바 */
+.ba-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(18, 138, 250, 0.14),
+    rgba(18, 138, 250, 0.14) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+/* 인게임 평행사변형 시그니처 스카이 버튼 */
+.ba-skew-btn {
+  transform: skewX(-10deg);
+  background: linear-gradient(180deg, #56d0ff 0%, #1da4ff 100%);
+  color: #16283d;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 3px 0 #1479c9, 0 6px 14px rgba(18, 138, 250, 0.22);
+  transition: all 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ba-skew-btn:hover {
+  background: linear-gradient(180deg, #74daff 0%, #2cb0ff 100%);
+  transform: skewX(-10deg) translateY(-1.5px);
+  box-shadow: 0 4px 0 #1479c9, 0 10px 18px rgba(18, 138, 250, 0.3);
+}
+.ba-skew-btn:active {
+  transform: skewX(-10deg) translateY(1px);
+  box-shadow: 0 1.5px 0 #1479c9;
+}
+.ba-unskew {
+  transform: skewX(10deg);
+}
+
+/* 인게임 서브 화이트 평행사변형 버튼 */
+.ba-skew-sub {
+  transform: skewX(-10deg);
+  background: rgba(255, 255, 255, 0.92);
+  color: #24374e;
+  border: 1.5px solid #cbdceb;
+  box-shadow: 0 2px 0 #b8cde0;
+  transition: all 0.15s ease;
+}
+.ba-skew-sub:hover {
+  background: #ffffff;
+  border-color: #3ac8ff;
+  color: #0e7be0;
+  transform: skewX(-10deg) translateY(-1px);
+}
+
+/* 인게임 프로스티드 화이트 패널 */
+.ba-panel {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 10px 30px -8px rgba(24, 59, 96, 0.1),
+    0 2px 6px rgba(24, 59, 96, 0.05);
+}
+
+/* 인게임 '능력치' 네이비 섹션 헤더 바 */
+.ba-navy-bar {
+  background: linear-gradient(90deg, #1f344d 0%, #2c4766 100%);
+  color: #ffffff;
+  position: relative;
+}
+.ba-navy-bar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: #3ac8ff;
+}
+
+/* 인게임 MAX 시그니처 골드/이탤릭 배지 */
+.ba-max-pill {
+  background: linear-gradient(90deg, #ffe359 0%, #ffba26 100%);
+  color: #243342;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  box-shadow: 0 1px 3px rgba(217, 130, 0, 0.25);
+}
+
+/* 카드 상단 일러스트 사선 마스크 */
+.ba-card-art-clip {
+  clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%);
 }

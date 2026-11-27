@@ -40,19 +40,44 @@ export const SCHOOL_KO: Record<School, string> = {
   Other: '기타',
 };
 
-export const ATTACK_BADGE_STYLE: Record<AttackType, { bg: string; text: string; border: string; label: string }> = {
-  Explosive: { bg: 'bg-rose-500/15', text: 'text-rose-400', border: 'border-rose-500/30', label: '폭발' },
-  Piercing: { bg: 'bg-amber-500/15', text: 'text-amber-400', border: 'border-amber-500/30', label: '관통' },
-  Mystic: { bg: 'bg-sky-500/15', text: 'text-sky-400', border: 'border-sky-500/30', label: '신비' },
-  Sonic: { bg: 'bg-purple-500/15', text: 'text-purple-400', border: 'border-purple-500/30', label: '진동' },
+// 인게임 블루아카이브 공식 속성 배지 컬러 (솔리드 & 고가독성)
+export const ATTACK_BADGE_STYLE: Record<AttackType, { bg: string; text: string; border: string; solid: string; label: string }> = {
+  Explosive: {
+    bg: 'bg-[#A62626]',
+    text: 'text-white',
+    border: 'border-[#8C1D1D]',
+    solid: '#A62626',
+    label: '폭발',
+  },
+  Piercing: {
+    bg: 'bg-[#C28B16]',
+    text: 'text-white',
+    border: 'border-[#9E6F0E]',
+    solid: '#C28B16',
+    label: '관통',
+  },
+  Mystic: {
+    bg: 'bg-[#216FA8]',
+    text: 'text-white',
+    border: 'border-[#195685]',
+    solid: '#216FA8',
+    label: '신비',
+  },
+  Sonic: {
+    bg: 'bg-[#7F3BA3]',
+    text: 'text-white',
+    border: 'border-[#642B85]',
+    solid: '#7F3BA3',
+    label: '진동',
+  },
 };
 
 export const DEFENSE_BADGE_STYLE: Record<DefenseType, { bg: string; text: string; border: string; label: string }> = {
-  Light: { bg: 'bg-red-500/10', text: 'text-red-300', border: 'border-red-500/25', label: '경장갑' },
-  Heavy: { bg: 'bg-yellow-500/10', text: 'text-yellow-300', border: 'border-yellow-500/25', label: '중장갑' },
-  Special: { bg: 'bg-blue-500/10', text: 'text-blue-300', border: 'border-blue-500/25', label: '특수장갑' },
-  Elastic: { bg: 'bg-fuchsia-500/10', text: 'text-fuchsia-300', border: 'border-fuchsia-500/25', label: '탄력장갑' },
-  Composite: { bg: 'bg-teal-500/15', text: 'text-teal-300', border: 'border-teal-500/30', label: '복합장갑' },
+  Light: { bg: 'bg-[#9E2A2B]', text: 'text-white', border: 'border-[#7D2021]', label: '경장갑' },
+  Heavy: { bg: 'bg-[#B88418]', text: 'text-white', border: 'border-[#946910]', label: '중장갑' },
+  Special: { bg: 'bg-[#226B9E]', text: 'text-white', border: 'border-[#19527A]', label: '특수장갑' },
+  Elastic: { bg: 'bg-[#7A3B9E]', text: 'text-white', border: 'border-[#5E2B7D]', label: '탄력장갑' },
+  Composite: { bg: 'bg-[#256D6A]', text: 'text-white', border: 'border-[#1B5250]', label: '복합장갑' },
 };
 
 export function formatSkillValue(val: number, isEx: boolean): string {

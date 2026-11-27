@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import LiveScreenCapture from '@/components/Scanner/LiveScreenCapture';
 import RosterView from '@/components/Roster/RosterView';
 import { StudentData } from '@/types/student';
 import { repairStudentList, findPresetByName } from '@/data/students';
 import { sound } from '@/lib/sound';
-import { Key, HelpCircle, Info, CheckCircle2, Volume2 } from 'lucide-react';
+import { SCHOOL_KO } from '@/lib/labels';
+import { Key, HelpCircle, Info, CheckCircle2, Volume2, Sparkles } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 const STORAGE_KEY = 'ba_roster_students_v1';
@@ -19,12 +20,12 @@ export default function Home() {
   const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
   const [toastInfo, setToastInfo] = useState<{
     name: string;
+    collectionUrl?: string;
     thumbnailUrl?: string;
     voiceText?: string;
   } | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // 로컬 스토리지 불러오기 (기존 잘못된 ID 매칭 및 구 도메인 썸네일 자동 복구)
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -45,7 +46,6 @@ export default function Home() {
     }
   }, []);
 
-  // 로컬 스토리지 자동 저장
   const saveStudents = (newStudents: StudentData[]) => {
     setStudents(newStudents);
     try {
@@ -55,20 +55,52 @@ export default function Home() {
     }
   };
 
-  // 학생 인식 시 추가 or 업데이트
+  // 상단 히어로 배너에 세울 대표 학생(가장 최근 스캔된 학생, 없으면 기본 '미카')
+  const featuredInfo = useMemo(() => {
+    const latest = students[0];
+    if (latest) {
+      const p = findPresetByName(latest.name) || findPresetByName(latest.id);
+      if (p) {
+        return {
+          name: p.name,
+          enName: p.enName,
+          schoolKo: SCHOOL_KO[p.school] || '키보토스',
+          lobbyUrl: p.lobbyUrl || '/ba/hero_default.webp',
+          portraitUrl: p.portraitUrl || p.collectionUrl || '/ba/arona_stand.webp',
+          schoolIconUrl: p.schoolIconUrl,
+          voiceUrl: p.voiceUrl,
+          remoteVoiceUrl: p.remoteVoiceUrl,
+          voiceText: p.voiceText,
+          badge: `최근 기록 · Lv.${latest.level}`,
+        };
+      }
+    }
+    const defaultMika = findPresetByName('미카');
+    return {
+      name: defaultMika?.name || '미카',
+      enName: defaultMika?.enName || 'Mika',
+      schoolKo: '트리니티 종합학원',
+      lobbyUrl: '/ba/hero_default.webp',
+      portraitUrl: '/ba/arona_stand.webp',
+      schoolIconUrl: '/ba/schools/Trinity.png',
+      voiceUrl: defaultMika?.voiceUrl,
+      remoteVoiceUrl: defaultMika?.remoteVoiceUrl,
+      voiceText: defaultMika?.voiceText || '선생님, 오늘도 샬레 업무 준비 완료야☆',
+      badge: 'S.C.H.A.L.E. SECRETARY',
+    };
+  }, [students]);
+
   const handleStudentDetected = (detected: StudentData) => {
     setStudents((prev) => {
-      // 기존에 동일한 ID나 이름이 있는지 확인
       const index = prev.findIndex(
         (s) => s.id === detected.id || s.name.toLowerCase() === detected.name.toLowerCase()
       );
       let updatedList: StudentData[];
       if (index >= 0) {
-        // 기존 학생 정보 덮어씌우기 (업데이트)
-        updatedList = [...prev];
-        updatedList[index] = { ...prev[index], ...detected, updatedAt: new Date().toISOString() };
+        const updatedItem = { ...prev[index], ...detected, updatedAt: new Date().toISOString() };
+        const rest = prev.filter((_, idx) => idx !== index);
+        updatedList = [updatedItem, ...rest];
       } else {
-        // 신규 학생 추가
         updatedList = [detected, ...prev];
       }
       try {
@@ -79,47 +111,43 @@ export default function Home() {
       return updatedList;
     });
 
-    // 캐릭터 획득 보이스 재생 (자체 내장 MP3 우선 -> SchaleDB 원격 폴백 -> 효과음 폴백)
     const preset = findPresetByName(detected.name) || findPresetByName(detected.id);
     sound.playCharacterVoice(preset?.voiceUrl, preset?.remoteVoiceUrl);
 
-    // 토스트(획득 대사 자막 포함) 및 컨페티 효과
     setToastInfo({
       name: detected.name,
+      collectionUrl: preset?.collectionUrl,
       thumbnailUrl: detected.thumbnailUrl || preset?.thumbnailUrl,
       voiceText: preset?.voiceText,
     });
     confetti({
-      particleCount: 30,
-      spread: 60,
-      origin: { y: 0.8 },
+      particleCount: 35,
+      spread: 65,
+      colors: ['#128AFA', '#3AC8FF', '#FFE033', '#FF6EA9'],
+      origin: { y: 0.82 },
     });
     if (toastTimerRef.current) {
       clearTimeout(toastTimerRef.current);
     }
     toastTimerRef.current = setTimeout(() => {
       setToastInfo(null);
-    }, 5000);
+    }, 5200);
   };
 
-  // 학생 수동 수정
   const handleUpdateStudent = (updated: StudentData) => {
     const next = students.map((s) => (s.id === updated.id ? updated : s));
     saveStudents(next);
   };
 
-  // 학생 삭제
   const handleDeleteStudent = (id: string) => {
     const next = students.filter((s) => s.id !== id);
     saveStudents(next);
   };
 
-  // 학생 신규 등록
   const handleAddStudent = (student: StudentData) => {
     saveStudents([student, ...students]);
   };
 
-  // 전체 교체 (가져오기)
   const handleBulkLoad = (loaded: StudentData[]) => {
     saveStudents(loaded);
   };
@@ -131,54 +159,155 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-cyan-500 selection:text-slate-950">
-      {/* 글로벌 네비게이션 헤더 */}
-      <header className="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+    <div className="min-h-screen ba-kivotos-bg text-[#1E2D40] flex flex-col relative overflow-x-hidden">
+      {/* 배경 상단 키보토스 메모리얼 스카이 글로우 */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 h-[420px] overflow-hidden z-0">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={featuredInfo.lobbyUrl}
+          alt=""
+          referrerPolicy="no-referrer"
+          onError={(e) => {
+            (e.target as HTMLImageElement).src = '/ba/hero_default.webp';
+          }}
+          className="w-full h-full object-cover opacity-[0.16] blur-md scale-105 transition-all duration-700"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-[#EAF2F9]/80 to-[#EAF2F9]" />
+      </div>
+
+      {/* 인게임 상단 바 감성 S.C.H.A.L.E. 네비게이션 */}
+      <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-white shadow-[0_4px_20px_rgba(24,59,96,0.06)]">
+        <div className="h-1 w-full bg-gradient-to-r from-[#128AFA] via-[#3AC8FF] to-[#8CE3FF]" />
+        <div className="max-w-7xl mx-auto px-4 h-15 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 font-black text-slate-950 text-base">
-              BA
+            {/* 샬레 헤일로 서클 심볼 */}
+            <div className="relative w-10 h-10 rounded-full bg-[#243B56] flex items-center justify-center shadow-md border-2 border-white">
+              <svg viewBox="0 0 36 36" className="w-6 h-6 text-[#3AC8FF]" fill="none">
+                <circle cx="18" cy="18" r="11" stroke="currentColor" strokeWidth="2.5" />
+                <path d="M18 3V33M3 18H33" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+                <circle cx="18" cy="18" r="3" fill="#FFE033" />
+              </svg>
             </div>
-            <div>
-              <h1 className="font-extrabold text-base tracking-tight text-white flex items-center gap-2">
-                블루아카이브 육성 스캐너
-                <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800">
-                  v1.0
-                </span>
-              </h1>
-              <p className="text-[11px] text-slate-400">
-                인게임 화면 자동 인식 & 육성 대시보드
-              </p>
+            <div className="flex items-baseline gap-2.5">
+              <h1 className="font-extrabold text-lg sm:text-xl tracking-tight text-[#1E2D40]">학생 기록부</h1>
+              <span className="hidden sm:inline text-[#9BB5CE] font-light text-lg">/</span>
+              <span className="hidden sm:inline font-ba-display italic font-black text-xs tracking-wider text-[#128AFA]">
+                S.C.H.A.L.E. ARCHIVE DESK
+              </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button
               onClick={() => setIsGuideOpen(true)}
-              className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold flex items-center gap-1.5 border border-slate-800 transition"
+              className="ba-skew-sub px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer"
             >
-              <HelpCircle className="w-3.5 h-3.5 text-cyan-400" />
-              <span className="hidden sm:inline">사용 방법</span>
+              <span className="ba-unskew inline-flex items-center gap-1.5">
+                <HelpCircle className="w-3.5 h-3.5 text-[#128AFA]" />
+                <span className="hidden sm:inline">사용 가이드</span>
+              </span>
             </button>
 
             <button
               onClick={() => setIsApiKeyModalOpen(true)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition ${
-                userApiKey
-                  ? 'bg-emerald-950/40 text-emerald-300 border-emerald-700/60'
-                  : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800'
+              className={`relative px-4 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${
+                userApiKey ? 'ba-skew-sub border-[#3AC8FF]!' : 'ba-skew-btn'
               }`}
             >
-              <Key className="w-3.5 h-3.5 text-cyan-400" />
-              <span>{userApiKey ? 'Vision AI 연결됨' : 'AI 키 설정'}</span>
+              {/* 인게임 우측 상단 시그니처 노란 포인트 도트 */}
+              {!userApiKey && (
+                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#FFE033] border border-white shadow-xs" />
+              )}
+              <span className="ba-unskew inline-flex items-center gap-1.5">
+                <Key className={`w-3.5 h-3.5 ${userApiKey ? 'text-[#128AFA]' : 'text-[#16283D]'}`} />
+                <span>{userApiKey ? 'AI 단말 연결됨' : 'AI 키 설정'}</span>
+              </span>
             </button>
           </div>
         </div>
       </header>
 
       {/* 메인 콘텐츠 컨테이너 */}
-      <main className="max-w-7xl mx-auto px-4 py-6 flex-1 space-y-6 w-full">
-        {/* 상단: 실시간 화면 캡처 및 자동 감지 섹션 */}
+      <main className="relative z-10 max-w-7xl mx-auto px-4 py-6 flex-1 space-y-7 w-full">
+        {/* 아티스틱 샬레 쇼케이스 배너 (공식 메모리얼 & 스탠딩 일러스트 결합) */}
+        <section className="relative rounded-3xl overflow-hidden border-2 border-white shadow-[0_16px_40px_-12px_rgba(18,68,120,0.18)] bg-gradient-to-r from-[#1B2F47] via-[#244060] to-[#2E5782] text-white min-h-[176px] flex items-center">
+          {/* 우측 와이드 공식 메모리얼 일러스트 */}
+          <div className="absolute inset-y-0 right-0 w-full md:w-[62%] overflow-hidden pointer-events-none">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={featuredInfo.lobbyUrl}
+              alt=""
+              referrerPolicy="no-referrer"
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = '/ba/hero_default.webp';
+              }}
+              className="w-full h-full object-cover object-center opacity-55 scale-102 transition-all duration-700"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#1B2F47] via-[#244060]/85 to-transparent" />
+          </div>
+
+          {/* 우측 학원 공식 엠블럼 워터마크 & 전신 스탠딩 아트워크 */}
+          {featuredInfo.schoolIconUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={featuredInfo.schoolIconUrl}
+              alt=""
+              onError={(e) => {
+                (e.target as HTMLImageElement).style.display = 'none';
+              }}
+              className="hidden sm:block absolute right-52 -bottom-6 w-40 h-40 object-contain opacity-15 pointer-events-none"
+            />
+          )}
+
+          <div className="hidden sm:flex absolute right-4 bottom-0 h-[196px] w-48 items-end justify-center pointer-events-none">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={featuredInfo.portraitUrl}
+              alt={featuredInfo.name}
+              referrerPolicy="no-referrer"
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = '/ba/arona_stand.webp';
+              }}
+              className="h-[190px] w-auto object-contain object-bottom drop-shadow-[0_8px_18px_rgba(0,0,0,0.4)]"
+            />
+          </div>
+
+          {/* 좌측 타이틀 & 당번 학생 대사 */}
+          <div className="relative z-10 p-6 sm:px-8 sm:py-6 max-w-2xl space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="transform -skew-x-10 px-2.5 py-0.5 rounded bg-[#3AC8FF] text-[#122438] text-[11px] font-ba-display italic font-black">
+                <span className="inline-block skew-x-10">{featuredInfo.badge}</span>
+              </span>
+              <span className="text-xs font-bold text-[#9BD8FF]">
+                {featuredInfo.schoolKo} · {featuredInfo.name} ({featuredInfo.enName})
+              </span>
+            </div>
+
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-snug">
+              샬레 학생 육성 관측 시스템
+              <span className="ml-2 text-sm font-ba-display italic font-extrabold text-[#FFE033]">
+                KIVOTOS ROSTER OS
+              </span>
+            </h2>
+
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <p className="text-xs text-white/90 bg-white/12 backdrop-blur-md border border-white/20 rounded-xl px-3.5 py-2 leading-relaxed max-w-lg">
+                &ldquo;{featuredInfo.voiceText}&rdquo;
+              </p>
+              {featuredInfo.voiceUrl && (
+                <button
+                  onClick={() => sound.playCharacterVoice(featuredInfo.voiceUrl, featuredInfo.remoteVoiceUrl, true)}
+                  className="p-2 rounded-full bg-[#3AC8FF]/25 hover:bg-[#3AC8FF]/45 border border-[#7CE0FF]/50 text-white transition cursor-pointer"
+                  title="당번 학생 보이스 재생"
+                >
+                  <Volume2 className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* 상단: 실시간 화면 캡처 및 자동 감지 단말 */}
         <section>
           <LiveScreenCapture
             onStudentDetected={handleStudentDetected}
@@ -187,15 +316,16 @@ export default function Home() {
           />
         </section>
 
-        {/* 하단: 육성 대시보드 및 도감 섹션 */}
+        {/* 하단: 학생 육성 현황판 */}
         <section>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              학생 육성 현황판
-              <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-normal font-mono">
-                {students.length}명 보유
+          <div className="flex items-center justify-between mb-3.5 px-1">
+            <div className="flex items-center gap-2.5">
+              <div className="w-1.5 h-6 rounded-full bg-[#128AFA]" />
+              <h2 className="text-lg sm:text-xl font-black text-[#1E2D40] tracking-tight">학생 육성 명부</h2>
+              <span className="transform -skew-x-10 px-2.5 py-0.5 rounded bg-[#1E3148] text-white text-xs font-ba-display italic font-extrabold">
+                <span className="inline-block skew-x-10">{students.length} STUDENTS</span>
               </span>
-            </h2>
+            </div>
           </div>
 
           <RosterView
@@ -208,121 +338,127 @@ export default function Home() {
         </section>
       </main>
 
-      {/* 토스트 알림 (캐릭터 초상화 + 획득 대사 자막 표시) */}
+      {/* 모모톡(MomoTalk) 스타일 스캔 완료 토스트 알림 */}
       {toastInfo && (
-        <div className="fixed bottom-6 right-6 z-50 max-w-sm bg-slate-900/95 backdrop-blur-md border border-cyan-500/50 text-white px-4 py-3.5 rounded-2xl shadow-2xl flex items-start gap-3 animate-in slide-in-from-bottom duration-200">
-          {toastInfo.thumbnailUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={toastInfo.thumbnailUrl}
-              alt={toastInfo.name}
-              referrerPolicy="no-referrer"
-              className="w-11 h-11 rounded-xl object-cover border border-cyan-400/60 flex-shrink-0"
-            />
-          ) : (
-            <CheckCircle2 className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
-          )}
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-cyan-400 flex-shrink-0" />
-              <span className="text-xs font-bold text-cyan-300 truncate">
-                [{toastInfo.name}] 육성 상태 저장 완료!
-              </span>
-            </div>
-            {toastInfo.voiceText && (
-              <p className="text-[11px] text-slate-300 mt-1.5 leading-relaxed italic flex items-start gap-1">
-                <Volume2 className="w-3.5 h-3.5 text-cyan-400/80 flex-shrink-0 mt-0.5" />
-                <span>&ldquo;{toastInfo.voiceText}&rdquo;</span>
-              </p>
+        <div className="fixed bottom-6 right-6 z-50 w-[340px] sm:w-[370px] rounded-2xl overflow-hidden bg-white border-2 border-white shadow-[0_18px_40px_rgba(20,45,76,0.28)] animate-in slide-in-from-bottom duration-200">
+          {/* 모모톡 시그니처 코랄 핑크 헤더 바 */}
+          <div className="bg-gradient-to-r from-[#FF6EA9] to-[#FF8BB8] px-3.5 py-1.5 flex items-center justify-between text-white">
+            <span className="text-[11px] font-ba-display italic font-black tracking-wide flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5" />
+              MomoTalk · ROSTER UPDATED
+            </span>
+            <CheckCircle2 className="w-4 h-4 text-white" />
+          </div>
+          <div className="p-3.5 flex items-start gap-3 bg-[#F8FBFF]">
+            {(toastInfo.collectionUrl || toastInfo.thumbnailUrl) && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={toastInfo.collectionUrl || toastInfo.thumbnailUrl}
+                alt={toastInfo.name}
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  const t = e.target as HTMLImageElement;
+                  if (toastInfo.thumbnailUrl && t.src !== toastInfo.thumbnailUrl) {
+                    t.src = toastInfo.thumbnailUrl;
+                  }
+                }}
+                className="w-13 h-13 rounded-xl object-cover object-top border-2 border-[#FF8BB8]/50 flex-shrink-0 bg-white shadow-xs"
+              />
             )}
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-extrabold text-[#1E2D40]">
+                [{toastInfo.name}] 육성 기록이 갱신되었습니다!
+              </div>
+              {toastInfo.voiceText && (
+                <div className="mt-1.5 relative bg-white border border-[#DCEAF7] rounded-xl px-2.5 py-1.5 text-[11px] text-[#334E68] leading-relaxed shadow-2xs">
+                  &ldquo;{toastInfo.voiceText}&rdquo;
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}
 
       {/* 사용 가이드 모달 */}
       {isGuideOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-4 text-xs text-slate-300">
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Info className="w-5 h-5 text-cyan-400" />
-              자동 화면 감지 사용 가이드
-            </h3>
-            <ol className="list-decimal pl-4 space-y-2 text-slate-300 leading-relaxed">
-              <li>
-                모니터 한쪽에 <strong>앱플레이어(LD플레이어/블루스택 등)</strong>로 블루아카이브를 실행합니다.
-              </li>
-              <li>
-                인게임에서 <strong>학생 &gt; 상세 정보 화면</strong>(스킬, 장비, 레벨이 다 보이는 화면)으로 진입합니다.
-              </li>
-              <li>
-                웹 상단의 <strong>[화면 공유 시작]</strong> 버튼을 누르고 게임 창을 선택합니다.
-              </li>
-              <li>
-                게임 내에서 <strong>`&gt;` (다음 학생 버튼)</strong>을 1초 간격으로 넘깁니다.
-              </li>
-              <li>
-                프로그램이 <strong>화면 넘김과 정지를 자동으로 감지</strong>하여 찰칵 소리와 함께 학생 정보를 등록합니다!
-              </li>
-            </ol>
-            <div className="p-3 rounded-xl bg-cyan-950/40 border border-cyan-800/40 text-cyan-300">
-              💡 <strong>팁</strong>: 기본적으로 데모 모드로도 체험할 수 있으며, Gemini API 키를 등록하면 실제 스크린샷 텍스트와 성급/스킬을 99% 이상 정밀하게 인식합니다.
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#112031]/60 backdrop-blur-sm animate-in fade-in duration-150">
+          <div className="bg-white border-2 border-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl">
+            <div className="ba-navy-bar px-5 py-3.5 flex items-center gap-2">
+              <Info className="w-4 h-4 text-[#3AC8FF]" />
+              <h3 className="text-sm font-extrabold text-white">샬레 관측 단말 사용 가이드</h3>
             </div>
-            <button
-              onClick={() => setIsGuideOpen(false)}
-              className="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold transition"
-            >
-              확인했습니다
-            </button>
+            <div className="p-5 space-y-4 text-xs text-[#334E68]">
+              <ol className="list-decimal pl-4 space-y-2 leading-relaxed font-medium">
+                <li>
+                  <strong>블루아카이브(PC 클라이언트 / 앱플레이어)</strong>에서 <strong>학생 &gt; 상세 정보 화면</strong>으로 진입합니다. (한국어·영어 설정 모두 자동 한글 변환 지원!)
+                </li>
+                <li>
+                  우측 상단의 <strong>[AI 키 설정]</strong>에 Google AI Studio 무료 키를 1회 등록합니다.
+                </li>
+                <li>
+                  <strong>[화면 공유 시작]</strong>을 눌러 게임 창을 연결한 뒤, 인게임 우측의 <strong>`&gt;` 화살표</strong>를 넘기면 학생의 획득 대사와 함께 육성 정보가 자동 기록됩니다!
+                </li>
+                <li>
+                  모바일에서는 <strong>[사진 업로드]</strong>로 스크린샷 여러 장을 한 번에 등록할 수 있습니다.
+                </li>
+              </ol>
+              <button
+                onClick={() => setIsGuideOpen(false)}
+                className="w-full py-2.5 rounded-xl bg-[#128AFA] hover:bg-[#0E77DB] text-white font-extrabold transition cursor-pointer shadow-md"
+              >
+                확인했습니다
+              </button>
+            </div>
           </div>
         </div>
       )}
 
       {/* Gemini API 키 입력 모달 */}
       {isApiKeyModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-4 text-xs text-slate-300">
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Key className="w-5 h-5 text-cyan-400" />
-              Google Gemini Vision API 키 설정
-            </h3>
-            <p className="text-slate-400 leading-relaxed">
-              Google AI Studio(aistudio.google.com)에서 발급받은 무료 Gemini API 키를 입력하시면,
-              인게임 화면을 초정밀 분석하여 레벨, 스킬(EX/기/강/서), 장비 티어를 완벽하게 파싱합니다.
-              (키는 서버에 저장되지 않고 본인 브라우저에만 보관됩니다)
-            </p>
-            <input
-              type="password"
-              placeholder="AIzaSy..."
-              defaultValue={userApiKey}
-              id="apiKeyInput"
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-mono focus:outline-none focus:border-cyan-500"
-            />
-            <div className="flex gap-2 justify-end">
-              <button
-                onClick={() => setIsApiKeyModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-semibold transition"
-              >
-                닫기
-              </button>
-              <button
-                onClick={() => {
-                  const val = (document.getElementById('apiKeyInput') as HTMLInputElement)?.value;
-                  handleSaveApiKey(val || '');
-                }}
-                className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold transition shadow-lg shadow-cyan-500/20"
-              >
-                저장하기
-              </button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#112031]/60 backdrop-blur-sm animate-in fade-in duration-150">
+          <div className="bg-white border-2 border-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl">
+            <div className="ba-navy-bar px-5 py-3.5 flex items-center gap-2">
+              <Key className="w-4 h-4 text-[#FFE033]" />
+              <h3 className="text-sm font-extrabold text-white">Google Gemini Vision API 키 설정</h3>
+            </div>
+            <div className="p-5 space-y-4 text-xs text-[#334E68]">
+              <p className="leading-relaxed">
+                Google AI Studio(aistudio.google.com)에서 무료로 발급받은 API 키를 입력하시면 학생의 레벨·전용무기·스킬·능력개방·애용품을 정밀 분석합니다. (브라우저 로컬에만 안전하게 저장됩니다)
+              </p>
+              <input
+                type="password"
+                placeholder="AIzaSy... 또는 AQ...."
+                defaultValue={userApiKey}
+                id="apiKeyInput"
+                className="w-full bg-[#F2F7FC] border border-[#CBDCEB] rounded-xl px-3.5 py-2.5 text-[#1E2D40] font-mono focus:outline-none focus:border-[#128AFA]"
+              />
+              <div className="flex gap-2 justify-end pt-1">
+                <button
+                  onClick={() => setIsApiKeyModalOpen(false)}
+                  className="ba-skew-sub px-4 py-2 rounded-lg font-extrabold cursor-pointer"
+                >
+                  <span className="ba-unskew inline-block">닫기</span>
+                </button>
+                <button
+                  onClick={() => {
+                    const val = (document.getElementById('apiKeyInput') as HTMLInputElement)?.value;
+                    handleSaveApiKey(val || '');
+                  }}
+                  className="ba-skew-btn px-5 py-2 rounded-lg font-extrabold cursor-pointer"
+                >
+                  <span className="ba-unskew inline-block">저장하기</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
       )}
 
       {/* 푸터 */}
-      <footer className="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
-        <p>Blue Archive Roster Scanner · 화면 공유(Screen Capture API) & Vision AI 기반</p>
-        <p className="text-[11px] text-slate-600 mt-1">
-          블루아카이브 에셋 및 상표권은 NEXON Games 및 Yostar에 귀속됩니다.
+      <footer className="relative z-10 border-t border-[#D5E4F2] bg-white/60 backdrop-blur py-6 text-center text-xs text-[#627D98] mt-8">
+        <p className="font-bold text-[#334E68]">S.C.H.A.L.E. Tactical Roster Archive · Fan-made Utility</p>
+        <p className="text-[11px] text-[#829AB1] mt-1">
+          Blue Archive의 모든 게임 에셋, 캐릭터 일러스트 및 음성 저작권은 NEXON Games &amp; Yostar에 귀속됩니다.
         </p>
       </footer>
     </div>

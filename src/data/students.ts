@@ -15,6 +15,11 @@ export interface StudentPreset {
   voiceUrl?: string;
   remoteVoiceUrl?: string;
   voiceText?: string;
+  collectionUrl?: string;
+  portraitUrl?: string;
+  lobbyUrl?: string;
+  weaponImgUrl?: string;
+  schoolIconUrl?: string;
   thumbnailUrl: string;
 }
 
