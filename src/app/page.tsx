@@ -210,17 +210,14 @@ export default function Home() {
 
             <button
               onClick={() => setIsApiKeyModalOpen(true)}
-              className={`relative px-4 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${
-                userApiKey ? 'ba-skew-sub border-[#3AC8FF]!' : 'ba-skew-btn'
+              className={`relative px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${
+                userApiKey ? 'ba-skew-btn' : 'ba-skew-sub border-[#8BD8FF]!'
               }`}
+              title="기본으로 무료 공용 AI가 작동합니다. 트래픽 초과 시 개인 무료 키를 입력할 수 있습니다."
             >
-              {/* 인게임 우측 상단 시그니처 노란 포인트 도트 */}
-              {!userApiKey && (
-                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#FFE033] border border-white shadow-xs" />
-              )}
               <span className="ba-unskew inline-flex items-center gap-1.5">
-                <Key className={`w-3.5 h-3.5 ${userApiKey ? 'text-[#128AFA]' : 'text-[#16283D]'}`} />
-                <span>{userApiKey ? 'AI 단말 연결됨' : 'AI 키 설정'}</span>
+                <Key className={`w-3.5 h-3.5 ${userApiKey ? 'text-[#16283D]' : 'text-[#128AFA]'}`} />
+                <span>{userApiKey ? '개인 키 사용 중' : '공용 AI (키 설정)'}</span>
               </span>
             </button>
           </div>
@@ -393,13 +390,13 @@ export default function Home() {
                   <strong>블루아카이브(PC 클라이언트 / 앱플레이어)</strong>에서 <strong>학생 &gt; 상세 정보 화면</strong>으로 진입합니다. (한국어·영어 설정 모두 자동 한글 변환 지원!)
                 </li>
                 <li>
-                  우측 상단의 <strong>[AI 키 설정]</strong>에 Google AI Studio 무료 키를 1회 등록합니다.
+                  <strong>별도 API 키 발급 없이 바로 시작</strong>할 수 있습니다! (서버 공용 AI가 기본 연결되어 있습니다)
                 </li>
                 <li>
                   <strong>[화면 공유 시작]</strong>을 눌러 게임 창을 연결한 뒤, 인게임 우측의 <strong>`&gt;` 화살표</strong>를 넘기면 학생의 획득 대사와 함께 육성 정보가 자동 기록됩니다!
                 </li>
                 <li>
-                  모바일에서는 <strong>[사진 업로드]</strong>로 스크린샷 여러 장을 한 번에 등록할 수 있습니다.
+                  모바일에서는 <strong>[사진 업로드]</strong>로 스크린샷 여러 장을 한 번에 등록할 수 있으며, 공용 무료 한도 초과 시에만 선택적으로 개인 무료 키를 입력하시면 됩니다.
                 </li>
               </ol>
               <button
@@ -413,41 +410,56 @@ export default function Home() {
         </div>
       )}
 
-      {/* Gemini API 키 입력 모달 */}
+      {/* Gemini API 키 입력 모달 (선택 사항) */}
       {isApiKeyModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#112031]/60 backdrop-blur-sm animate-in fade-in duration-150">
           <div className="bg-white border-2 border-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl">
             <div className="ba-navy-bar px-5 py-3.5 flex items-center gap-2">
               <Key className="w-4 h-4 text-[#FFE033]" />
-              <h3 className="text-sm font-extrabold text-white">Google Gemini Vision API 키 설정</h3>
+              <h3 className="text-sm font-extrabold text-white">AI 스캔 모드 및 개인 키 설정 (선택)</h3>
             </div>
             <div className="p-5 space-y-4 text-xs text-[#334E68]">
-              <p className="leading-relaxed">
-                Google AI Studio(aistudio.google.com)에서 무료로 발급받은 API 키를 입력하시면 학생의 레벨·전용무기·스킬·능력개방·애용품을 정밀 분석합니다. (브라우저 로컬에만 안전하게 저장됩니다)
+              <div className="p-3 rounded-xl bg-[#EEF7FF] border border-[#BEE1FF] text-[#184E77] leading-relaxed font-medium">
+                현재 <strong>무료 공용 AI 서버</strong>가 기본 활성화되어 있어, 입력칸을 비워두셔도 누구나 바로 스캔할 수 있습니다!
+              </div>
+              <p className="leading-relaxed text-[#486581]">
+                접속자가 몰려 공용 한도가 일시 소진되었거나 일일 한도(450회) 이상 대량 스캔이 필요하신 경우에만, Google AI Studio(aistudio.google.com)에서 무료 발급받은 개인 API 키를 등록해주세요. (브라우저 로컬에만 저장됩니다)
               </p>
               <input
                 type="password"
-                placeholder="AIzaSy... 또는 AQ...."
+                placeholder="비워두면 공용 AI 모드 사용 (개인 키: AIzaSy... 또는 AQ....)"
                 defaultValue={userApiKey}
                 id="apiKeyInput"
                 className="w-full bg-[#F2F7FC] border border-[#CBDCEB] rounded-xl px-3.5 py-2.5 text-[#1E2D40] font-mono focus:outline-none focus:border-[#128AFA]"
               />
-              <div className="flex gap-2 justify-end pt-1">
-                <button
-                  onClick={() => setIsApiKeyModalOpen(false)}
-                  className="ba-skew-sub px-4 py-2 rounded-lg font-extrabold cursor-pointer"
-                >
-                  <span className="ba-unskew inline-block">닫기</span>
-                </button>
-                <button
-                  onClick={() => {
-                    const val = (document.getElementById('apiKeyInput') as HTMLInputElement)?.value;
-                    handleSaveApiKey(val || '');
-                  }}
-                  className="ba-skew-btn px-5 py-2 rounded-lg font-extrabold cursor-pointer"
-                >
-                  <span className="ba-unskew inline-block">저장하기</span>
-                </button>
+              <div className="flex flex-wrap gap-2 justify-between items-center pt-1">
+                {userApiKey ? (
+                  <button
+                    onClick={() => handleSaveApiKey('')}
+                    className="text-[11px] font-bold text-[#E11D48] hover:underline cursor-pointer"
+                  >
+                    개인 키 지우기 (공용 모드로 전환)
+                  </button>
+                ) : (
+                  <span />
+                )}
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setIsApiKeyModalOpen(false)}
+                    className="ba-skew-sub px-4 py-2 rounded-lg font-extrabold cursor-pointer"
+                  >
+                    <span className="ba-unskew inline-block">닫기</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      const val = (document.getElementById('apiKeyInput') as HTMLInputElement)?.value;
+                      handleSaveApiKey((val || '').trim());
+                    }}
+                    className="ba-skew-btn px-5 py-2 rounded-lg font-extrabold cursor-pointer"
+                  >
+                    <span className="ba-unskew inline-block">저장하기</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>

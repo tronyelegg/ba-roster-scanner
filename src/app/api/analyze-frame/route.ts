@@ -96,6 +96,67 @@ function parseTalentLevel(val: unknown): number {
   return 0;
 }
 
+// 공용 서버 키 사용 시 악용 방지용 IP별 메모리 속도 제한 (개인 키 입력 시 무제한)
+interface IpUsageRecord {
+  minuteCount: number;
+  minuteResetAt: number;
+  dailyCount: number;
+  dailyResetAt: number;
+}
+
+const ipUsageMap = new Map<string, IpUsageRecord>();
+let roundRobinCounter = 0;
+
+function checkAndRecordIpUsage(ip: string): {
+  allowed: boolean;
+  reason?: 'minute' | 'daily';
+  dailyLimit: number;
+  record?: IpUsageRecord;
+} {
+  const now = Date.now();
+  const minuteLimit = Number(process.env.MINUTE_SCAN_LIMIT_PER_IP || 45);
+  const dailyLimit = Number(process.env.DAILY_SCAN_LIMIT_PER_IP || 450);
+
+  if (ipUsageMap.size > 2000) {
+    for (const [k, v] of ipUsageMap.entries()) {
+      if (now > v.dailyResetAt) {
+        ipUsageMap.delete(k);
+      }
+    }
+  }
+
+  let rec = ipUsageMap.get(ip);
+  if (!rec) {
+    rec = {
+      minuteCount: 0,
+      minuteResetAt: now + 60_000,
+      dailyCount: 0,
+      dailyResetAt: now + 86_400_000,
+    };
+    ipUsageMap.set(ip, rec);
+  } else {
+    if (now > rec.minuteResetAt) {
+      rec.minuteCount = 0;
+      rec.minuteResetAt = now + 60_000;
+    }
+    if (now > rec.dailyResetAt) {
+      rec.dailyCount = 0;
+      rec.dailyResetAt = now + 86_400_000;
+    }
+  }
+
+  if (rec.dailyCount >= dailyLimit) {
+    return { allowed: false, reason: 'daily', dailyLimit };
+  }
+  if (rec.minuteCount >= minuteLimit) {
+    return { allowed: false, reason: 'minute', dailyLimit };
+  }
+
+  rec.minuteCount += 1;
+  rec.dailyCount += 1;
+  return { allowed: true, dailyLimit, record: rec };
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -105,76 +166,181 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: '이미지 데이터가 누락되었습니다.' }, { status: 400 });
     }
 
-    const apiKey = (userApiKey || process.env.GEMINI_API_KEY || '').trim();
+    const personalKey = typeof userApiKey === 'string' ? userApiKey.trim() : '';
+    const isUsingPersonalKey = personalKey.length > 0;
 
-    if (!apiKey) {
+    // 쉼표(,) 또는 줄바꿈으로 여러 개의 공용 API 키를 등록하면 자동 라운드로빈 분산 및 페일오버 수행
+    const rawServerKeys = process.env.GEMINI_API_KEYS || process.env.GEMINI_API_KEY || '';
+    const serverKeyPool = rawServerKeys
+      .split(/[,;\r\n]+/)
+      .map((k) => k.trim())
+      .filter(Boolean);
+
+    const activeKeyPool = isUsingPersonalKey ? [personalKey] : serverKeyPool;
+
+    if (activeKeyPool.length === 0) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Gemini API 키가 등록되지 않았습니다. 우측 상단의 [AI 키 설정]에서 API 키를 입력해주세요.',
+          error: '서버 공용 API 키가 아직 설정되지 않았습니다. 우측 상단의 [개인 키 설정]에서 무료 API 키를 입력해주세요.',
           needApiKey: true,
         },
         { status: 401 }
       );
     }
 
+    // 공용 키 사용 시에만 IP당 속도/일일 한도 체크 (개인 키 보유자는 무제한)
+    let trackedRecord: IpUsageRecord | undefined;
+    if (!isUsingPersonalKey) {
+      const forwarded = req.headers.get('x-forwarded-for');
+      const clientIp =
+        (forwarded ? forwarded.split(',')[0].trim() : req.headers.get('x-real-ip')?.trim()) || 'anonymous';
+      const rateCheck = checkAndRecordIpUsage(clientIp);
+
+      if (!rateCheck.allowed) {
+        if (rateCheck.reason === 'daily') {
+          return NextResponse.json(
+            {
+              success: false,
+              quotaExceeded: true,
+              needApiKey: true,
+              error: `오늘의 무료 공용 스캔 한도(${rateCheck.dailyLimit}회)를 모두 사용하셨습니다. 우측 상단 [개인 키 설정]에 무료 키를 등록하시면 제한 없이 계속 스캔하실 수 있습니다.`,
+            },
+            { status: 429 }
+          );
+        }
+        return NextResponse.json(
+          {
+            success: false,
+            rateLimited: true,
+            error: '스캔 요청이 너무 빠릅니다. 약 10초 후 다시 시도해주세요.',
+          },
+          { status: 429 }
+        );
+      }
+      trackedRecord = rateCheck.record;
+    }
+
+    const startIdx = roundRobinCounter++ % activeKeyPool.length;
+    const orderedKeys = activeKeyPool.map((_, idx) => activeKeyPool[(startIdx + idx) % activeKeyPool.length]);
+
     const base64Data = image.replace(/^data:image\/\w+;base64,/, '');
 
     const candidateModels = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-flash-latest'];
+    const deadKeys = new Set<string>();
     let lastError = '';
+    let sawQuotaExhausted = false;
+    let sawInvalidKey = false;
     let successData = null;
 
-    for (const model of candidateModels) {
-      try {
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-goog-api-key': apiKey,
-            },
-            body: JSON.stringify({
-              contents: [
-                {
-                  parts: [
-                    { text: SYSTEM_PROMPT },
-                    {
-                      inline_data: {
-                        mime_type: 'image/jpeg',
-                        data: base64Data,
-                      },
-                    },
-                  ],
-                },
-              ],
-              generationConfig: {
-                temperature: 0.1,
-                response_mime_type: 'application/json',
+    outerLoop: for (const model of candidateModels) {
+      for (const apiKey of orderedKeys) {
+        if (deadKeys.has(apiKey)) continue;
+
+        try {
+          const response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-goog-api-key': apiKey,
               },
-            }),
+              body: JSON.stringify({
+                contents: [
+                  {
+                    parts: [
+                      { text: SYSTEM_PROMPT },
+                      {
+                        inline_data: {
+                          mime_type: 'image/jpeg',
+                          data: base64Data,
+                        },
+                      },
+                    ],
+                  },
+                ],
+                generationConfig: {
+                  temperature: 0.1,
+                  response_mime_type: 'application/json',
+                },
+              }),
+            }
+          );
+
+          if (!response.ok) {
+            const errText = await response.text();
+            console.warn(`Model ${model} failed (${response.status}):`, errText);
+            lastError = `Gemini API 호출 실패 (${response.status})`;
+
+            if (
+              response.status === 429 ||
+              errText.includes('RESOURCE_EXHAUSTED') ||
+              errText.toLowerCase().includes('quota')
+            ) {
+              sawQuotaExhausted = true;
+              continue; // 다음 공용 키(또는 다음 후보 모델)로 즉시 우회
+            }
+
+            if (
+              response.status === 401 ||
+              (response.status === 400 && errText.includes('API_KEY_INVALID'))
+            ) {
+              sawInvalidKey = true;
+              deadKeys.add(apiKey);
+              continue;
+            }
+
+            // 404 등 해당 모델 미지원 시 안쪽 키 루프를 빠져나가 다음 모델 시도
+            if (response.status === 404) {
+              break;
+            }
+            continue;
           }
-        );
 
-        if (!response.ok) {
-          const errText = await response.text();
-          console.warn(`Model ${model} failed (${response.status}):`, errText);
-          lastError = `Gemini API 호출 실패 (${response.status}): ${errText}`;
-          continue;
+          const data = await response.json();
+          const rawContent = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (rawContent) {
+            successData = JSON.parse(rawContent.trim());
+            break outerLoop;
+          }
+        } catch (err: unknown) {
+          lastError = err instanceof Error ? err.message : String(err);
         }
-
-        const data = await response.json();
-        const rawContent = data.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (rawContent) {
-          successData = JSON.parse(rawContent.trim());
-          break;
-        }
-      } catch (err: unknown) {
-        lastError = err instanceof Error ? err.message : String(err);
       }
     }
 
     if (!successData) {
+      if (trackedRecord && trackedRecord.dailyCount > 0) {
+        trackedRecord.dailyCount -= 1;
+      }
+
+      if (isUsingPersonalKey && sawInvalidKey) {
+        return NextResponse.json(
+          {
+            success: false,
+            needApiKey: true,
+            error:
+              '입력하신 개인 API 키가 유효하지 않습니다. [개인 키 설정]에서 다시 확인하시거나 비워서 공용 AI 모드로 전환해주세요.',
+          },
+          { status: 401 }
+        );
+      }
+
+      if (sawQuotaExhausted) {
+        return NextResponse.json(
+          {
+            success: false,
+            quotaExceeded: true,
+            needApiKey: !isUsingPersonalKey,
+            error: isUsingPersonalKey
+              ? '개인 API 키의 무료 호출 한도(429)가 일시 초과되었습니다. 잠시 후 다시 시도해주세요.'
+              : '현재 이용자가 많아 공용 무료 AI 한도가 일시 소진되었습니다. 우측 상단 [개인 키 설정]에 무료 키를 등록하시면 대기 없이 즉시 이용 가능합니다.',
+          },
+          { status: 429 }
+        );
+      }
+
       return NextResponse.json(
         {
           success: false,

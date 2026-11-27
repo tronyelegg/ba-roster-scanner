@@ -205,14 +205,6 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
     async (capturedSampleFrame?: Uint8ClampedArray) => {
       if (!videoRef.current || !fullCanvasRef.current || isProcessingRef.current) return;
 
-      if (!userApiKey) {
-        updateStatus('error', 'Gemini API 키가 필요합니다! 상단의 [AI 키 설정]을 눌러 키를 입력해주세요.');
-        if (onRequireApiKey) {
-          onRequireApiKey();
-        }
-        return;
-      }
-
       const video = videoRef.current;
       const canvas = fullCanvasRef.current;
 
@@ -388,13 +380,6 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    if (!userApiKey) {
-      updateStatus('error', 'Gemini API 키가 필요합니다! 상단의 [AI 키 설정]을 눌러 키를 입력해주세요.');
-      if (onRequireApiKey) onRequireApiKey();
-      e.target.value = '';
-      return;
-    }
-
     const fileList = Array.from(files);
     const generation = ++captureGenerationRef.current;
     setProcessingState(true);
@@ -402,6 +387,7 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
 
     let successCount = 0;
     let skippedCount = 0;
+    let lastErrorMsg = '';
 
     try {
       for (let i = 0; i < fileList.length; i++) {
@@ -435,9 +421,12 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
             onStudentDetected(data.detectedStudent, base64Image);
           } else if (data.ignored) {
             skippedCount++;
-          } else if (data.needApiKey && onRequireApiKey) {
-            onRequireApiKey();
-            break;
+          } else {
+            if (data.error) lastErrorMsg = data.error;
+            if (data.needApiKey && onRequireApiKey) {
+              onRequireApiKey();
+              break;
+            }
           }
         } catch (err) {
           console.error('이미지 업로드 분석 실패:', err);
@@ -462,7 +451,10 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
               (skippedCount > 0 ? ` (${skippedCount}장 건너뜀)` : '')
           );
         } else {
-          updateStatus('error', '학생 상세 정보 화면을 찾지 못했습니다. 스크린샷을 확인해주세요.');
+          updateStatus(
+            'error',
+            lastErrorMsg || '학생 상세 정보 화면을 찾지 못했습니다. 스크린샷을 확인해주세요.'
+          );
         }
       }
     }
