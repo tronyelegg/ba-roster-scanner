@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { Camera, Play, Square, Activity, Sparkles, Settings2, ImagePlus, RotateCcw } from 'lucide-react';
+import { Camera, Play, Square, Activity, Sparkles, Settings2, ImagePlus, RotateCcw, Volume2, Volume1, VolumeX } from 'lucide-react';
 import { ScanStatus, StudentData } from '@/types/student';
-import { sound } from '@/lib/sound';
+import { sound, SoundMode } from '@/lib/sound';
 
 const ANALYZE_TIMEOUT_MS = 12000; // 12초 이상 응답이 없으면 자동 초기화
 const UPLOAD_TIMEOUT_MS = 15000;
@@ -31,6 +31,19 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
   const [recentCapture, setRecentCapture] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [analyzingElapsedSec, setAnalyzingElapsedSec] = useState<number>(0);
+  const [soundMode, setSoundMode] = useState<SoundMode>('voice');
+  const [soundVolume, setSoundVolume] = useState<number>(75);
+
+  useEffect(() => {
+    setSoundMode(sound.getMode());
+    setSoundVolume(Math.round(sound.getVolume() * 100));
+  }, []);
+
+  const cycleSoundMode = () => {
+    const next: SoundMode = soundMode === 'voice' ? 'sfx' : soundMode === 'sfx' ? 'mute' : 'voice';
+    sound.setMode(next);
+    setSoundMode(next);
+  };
 
   // 내부 상태 추적용 Ref (클로저 스테일 현상 및 타이머 꼬임 방지)
   const streamRef = useRef<MediaStream | null>(null);
@@ -268,7 +281,6 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
         if (captureGenerationRef.current !== generation) return;
 
         if (data.success && data.detectedStudent) {
-          sound.playSuccess();
           if (capturedSampleFrame) {
             lastCapturedFrameDataRef.current = new Uint8ClampedArray(capturedSampleFrame);
           }
@@ -441,7 +453,9 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
       if (captureGenerationRef.current === generation) {
         setProcessingState(false);
         if (successCount > 0) {
-          sound.playSuccess();
+          if (sound.getMode() === 'sfx') {
+            sound.playSuccess();
+          }
           updateStatus(
             'success',
             `업로드 분석 완료! 총 ${fileList.length}장 중 ${successCount}명 등록 완료` +
@@ -557,9 +571,32 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
 
         <div className="flex items-center gap-2 flex-wrap justify-end">
           <button
+            onClick={cycleSoundMode}
+            className={`px-2.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition-colors ${
+              soundMode === 'voice'
+                ? 'bg-cyan-950/70 hover:bg-cyan-900/70 text-cyan-300 border-cyan-700/60'
+                : soundMode === 'sfx'
+                ? 'bg-slate-800 hover:bg-slate-700 text-amber-300 border-slate-700'
+                : 'bg-slate-900 hover:bg-slate-800 text-slate-500 border-slate-800'
+            }`}
+            title="클릭하여 전환: 캐릭터 획득 보이스 ➜ 기본 효과음 ➜ 음소거"
+          >
+            {soundMode === 'voice' ? (
+              <Volume2 className="w-4 h-4 text-cyan-400" />
+            ) : soundMode === 'sfx' ? (
+              <Volume1 className="w-4 h-4 text-amber-400" />
+            ) : (
+              <VolumeX className="w-4 h-4 text-slate-500" />
+            )}
+            <span className="hidden sm:inline">
+              {soundMode === 'voice' ? '획득 보이스' : soundMode === 'sfx' ? '효과음만' : '음소거'}
+            </span>
+          </button>
+
+          <button
             onClick={() => setShowSettings(!showSettings)}
             className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm flex items-center gap-1.5 transition-colors"
-            title="감도 설정"
+            title="감도 및 볼륨 설정"
           >
             <Settings2 className="w-4 h-4" />
             <span className="hidden sm:inline">설정</span>
@@ -605,7 +642,7 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
 
       {/* 설정 서브패널 */}
       {showSettings && (
-        <div className="mt-4 p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-xs text-slate-300 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="mt-4 p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-xs text-slate-300 grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <div className="flex justify-between mb-1">
               <span>움직임 감지 임계값 (Threshold)</span>
@@ -640,6 +677,29 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
             />
             <p className="text-[11px] text-slate-500 mt-1">
               화면 전환 후 해당 시간 동안 멈춰 있어야 캡처를 수행합니다.
+            </p>
+          </div>
+
+          <div>
+            <div className="flex justify-between mb-1">
+              <span>획득 보이스 / 효과음 볼륨</span>
+              <span className="font-mono text-cyan-400 font-bold">{soundVolume}%</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              value={soundVolume}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                setSoundVolume(v);
+                sound.setVolume(v / 100);
+              }}
+              className="w-full accent-cyan-400 cursor-pointer"
+            />
+            <p className="text-[11px] text-slate-500 mt-1">
+              인식 완료 시 재생되는 학생 획득 대사 음량을 조절합니다.
             </p>
           </div>
         </div>

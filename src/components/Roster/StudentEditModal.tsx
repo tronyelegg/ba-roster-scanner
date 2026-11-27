@@ -2,7 +2,9 @@
 
 import React, { useState } from 'react';
 import { StudentData } from '@/types/student';
-import { X, Trash2, Check, Sparkles, Star } from 'lucide-react';
+import { X, Trash2, Check, Sparkles, Volume2 } from 'lucide-react';
+import { findPresetByName } from '@/data/students';
+import { sound } from '@/lib/sound';
 
 interface StudentEditModalProps {
   student: StudentData;
@@ -25,6 +27,8 @@ export default function StudentEditModal({
   });
 
   if (!isOpen) return null;
+
+  const preset = findPresetByName(formData.name) || findPresetByName(formData.id);
 
   const handleSkillPreset = (ex: number, basic: number, enhanced: number, sub: number) => {
     setFormData((prev) => ({
@@ -72,9 +76,20 @@ export default function StudentEditModal({
                 <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-normal">
                   상태 수정
                 </span>
+                {preset?.voiceUrl && (
+                  <button
+                    type="button"
+                    onClick={() => sound.playCharacterVoice(preset.voiceUrl, preset.remoteVoiceUrl, true)}
+                    className="px-2 py-0.5 rounded-md bg-cyan-950/70 hover:bg-cyan-900 text-cyan-300 border border-cyan-700/60 text-[11px] font-semibold flex items-center gap-1 transition"
+                    title={preset.voiceText || '획득 대사 듣기'}
+                  >
+                    <Volume2 className="w-3 h-3" />
+                    대사 듣기
+                  </button>
+                )}
               </h2>
-              <span className="text-xs text-slate-400">
-                인식된 육성 정보를 수동으로 보정합니다.
+              <span className="text-xs text-slate-400 line-clamp-1">
+                {preset?.voiceText ? `“${preset.voiceText}”` : '인식된 육성 정보를 수동으로 보정합니다.'}
               </span>
             </div>
           </div>

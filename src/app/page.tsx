@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import LiveScreenCapture from '@/components/Scanner/LiveScreenCapture';
 import RosterView from '@/components/Roster/RosterView';
 import { StudentData } from '@/types/student';
-import { repairStudentList } from '@/data/students';
-import { Key, HelpCircle, Shield, Info, Sparkles, CheckCircle2 } from 'lucide-react';
+import { repairStudentList, findPresetByName } from '@/data/students';
+import { sound } from '@/lib/sound';
+import { Key, HelpCircle, Info, CheckCircle2, Volume2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 const STORAGE_KEY = 'ba_roster_students_v1';
@@ -16,7 +17,12 @@ export default function Home() {
   const [userApiKey, setUserApiKey] = useState<string>('');
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState<boolean>(false);
   const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastInfo, setToastInfo] = useState<{
+    name: string;
+    thumbnailUrl?: string;
+    voiceText?: string;
+  } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // 로컬 스토리지 불러오기 (기존 잘못된 ID 매칭 및 구 도메인 썸네일 자동 복구)
   useEffect(() => {
@@ -73,16 +79,27 @@ export default function Home() {
       return updatedList;
     });
 
-    // 토스트 및 컨페티 효과
-    setToastMessage(`🎉 [${detected.name}] 육성 상태가 저장되었습니다!`);
+    // 캐릭터 획득 보이스 재생 (자체 내장 MP3 우선 -> SchaleDB 원격 폴백 -> 효과음 폴백)
+    const preset = findPresetByName(detected.name) || findPresetByName(detected.id);
+    sound.playCharacterVoice(preset?.voiceUrl, preset?.remoteVoiceUrl);
+
+    // 토스트(획득 대사 자막 포함) 및 컨페티 효과
+    setToastInfo({
+      name: detected.name,
+      thumbnailUrl: detected.thumbnailUrl || preset?.thumbnailUrl,
+      voiceText: preset?.voiceText,
+    });
     confetti({
       particleCount: 30,
       spread: 60,
       origin: { y: 0.8 },
     });
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 3500);
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = setTimeout(() => {
+      setToastInfo(null);
+    }, 5000);
   };
 
   // 학생 수동 수정
@@ -191,11 +208,34 @@ export default function Home() {
         </section>
       </main>
 
-      {/* 토스트 알림 */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 border border-cyan-500/50 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 animate-in slide-in-from-bottom duration-200">
-          <CheckCircle2 className="w-5 h-5 text-cyan-400 flex-shrink-0" />
-          <span className="text-xs font-semibold">{toastMessage}</span>
+      {/* 토스트 알림 (캐릭터 초상화 + 획득 대사 자막 표시) */}
+      {toastInfo && (
+        <div className="fixed bottom-6 right-6 z-50 max-w-sm bg-slate-900/95 backdrop-blur-md border border-cyan-500/50 text-white px-4 py-3.5 rounded-2xl shadow-2xl flex items-start gap-3 animate-in slide-in-from-bottom duration-200">
+          {toastInfo.thumbnailUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={toastInfo.thumbnailUrl}
+              alt={toastInfo.name}
+              referrerPolicy="no-referrer"
+              className="w-11 h-11 rounded-xl object-cover border border-cyan-400/60 flex-shrink-0"
+            />
+          ) : (
+            <CheckCircle2 className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
+          )}
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-cyan-400 flex-shrink-0" />
+              <span className="text-xs font-bold text-cyan-300 truncate">
+                [{toastInfo.name}] 육성 상태 저장 완료!
+              </span>
+            </div>
+            {toastInfo.voiceText && (
+              <p className="text-[11px] text-slate-300 mt-1.5 leading-relaxed italic flex items-start gap-1">
+                <Volume2 className="w-3.5 h-3.5 text-cyan-400/80 flex-shrink-0 mt-0.5" />
+                <span>&ldquo;{toastInfo.voiceText}&rdquo;</span>
+              </p>
+            )}
+          </div>
         </div>
       )}
 

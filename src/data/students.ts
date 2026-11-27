@@ -12,6 +12,9 @@ export interface StudentPreset {
   school: School;
   baseTerrain?: [string, string, string];
   ue3Terrain?: [string, string, string];
+  voiceUrl?: string;
+  remoteVoiceUrl?: string;
+  voiceText?: string;
   thumbnailUrl: string;
 }
 
