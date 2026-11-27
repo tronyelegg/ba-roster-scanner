@@ -2,7 +2,15 @@
 
 import React from 'react';
 import { StudentData } from '@/types/student';
-import { Star, Shield, Swords, Sparkles, Check } from 'lucide-react';
+import { Sparkles, Check } from 'lucide-react';
+import {
+  ATTACK_BADGE_STYLE,
+  DEFENSE_BADGE_STYLE,
+  ROLE_KO,
+  SCHOOL_KO,
+  formatSkillValue,
+  formatEquipmentSummary,
+} from '@/lib/labels';
 
 interface StudentCardProps {
   student: StudentData;
@@ -11,26 +19,30 @@ interface StudentCardProps {
   isSelected?: boolean;
 }
 
-export default function StudentCard({ student, onClick, selectionMode = false, isSelected = false }: StudentCardProps) {
-  // 공격 속성별 스타일
-  const attackStyle = {
-    Explosive: { bg: 'bg-rose-500/15', text: 'text-rose-400', border: 'border-rose-500/30', label: '폭발' },
-    Piercing: { bg: 'bg-amber-500/15', text: 'text-amber-400', border: 'border-amber-500/30', label: '관통' },
-    Mystic: { bg: 'bg-blue-500/15', text: 'text-blue-400', border: 'border-blue-500/30', label: '신비' },
-    Sonic: { bg: 'bg-purple-500/15', text: 'text-purple-400', border: 'border-purple-500/30', label: '진동' },
-  }[student.attackType] || { bg: 'bg-slate-700', text: 'text-slate-300', border: 'border-slate-600', label: '기타' };
-
-  // 스킬 레벨 표시 (최대치 M 표기)
-  const formatSkill = (val: number, isEx: boolean) => {
-    if (isEx && val === 5) return 'M';
-    if (!isEx && val === 10) return 'M';
-    return val.toString();
+export default function StudentCard({
+  student,
+  onClick,
+  selectionMode = false,
+  isSelected = false,
+}: StudentCardProps) {
+  const attackStyle = ATTACK_BADGE_STYLE[student.attackType] || {
+    bg: 'bg-slate-700',
+    text: 'text-slate-300',
+    border: 'border-slate-600',
+    label: '기타',
+  };
+  const defenseStyle = DEFENSE_BADGE_STYLE[student.defenseType] || {
+    bg: 'bg-slate-800',
+    text: 'text-slate-300',
+    border: 'border-slate-700',
+    label: '기타',
   };
 
-  const isMMMM = student.skills.ex === 5 && 
-                 student.skills.basic === 10 && 
-                 student.skills.enhanced === 10 && 
-                 student.skills.sub === 10;
+  const isMMMM =
+    student.skills.ex === 5 &&
+    student.skills.basic === 10 &&
+    student.skills.enhanced === 10 &&
+    student.skills.sub === 10;
 
   return (
     <div
@@ -53,6 +65,7 @@ export default function StudentCard({ student, onClick, selectionMode = false, i
           <Check className="w-3.5 h-3.5 stroke-[3]" />
         </div>
       )}
+
       {/* 상단: 썸네일, 이름, 속성, 레벨 */}
       <div>
         <div className="flex items-start gap-3">
@@ -71,92 +84,107 @@ export default function StudentCard({ student, onClick, selectionMode = false, i
                 loading="lazy"
               />
             </div>
-            {/* 전용무기 성급 뱃지 (파란색 전무 별) */}
-            {student.weaponStar > 0 ? (
-              <div className="absolute -bottom-1.5 -right-1 px-1.5 py-0.2 rounded-md bg-sky-950 text-cyan-300 border border-cyan-400 text-[10px] font-black tracking-tight shadow">
+            {/* 전용무기 / 기본 성급 뱃지 */}
+            {student.weaponStar >= 4 ? (
+              <div className="absolute -bottom-1.5 -right-1 px-1.5 py-0.5 rounded-md bg-indigo-950 text-indigo-200 border border-indigo-400 text-[10px] font-black tracking-tight shadow">
+                전4
+              </div>
+            ) : student.weaponStar > 0 ? (
+              <div className="absolute -bottom-1.5 -right-1 px-1.5 py-0.5 rounded-md bg-sky-950 text-cyan-300 border border-cyan-400 text-[10px] font-black tracking-tight shadow">
                 전{student.weaponStar}
               </div>
             ) : (
-              <div className="absolute -bottom-1.5 -right-1 px-1.5 py-0.2 rounded-md bg-amber-950 text-amber-300 border border-amber-500 text-[10px] font-bold shadow">
+              <div className="absolute -bottom-1.5 -right-1 px-1.5 py-0.5 rounded-md bg-amber-950 text-amber-300 border border-amber-500 text-[10px] font-bold shadow">
                 {student.star}★
               </div>
             )}
           </div>
 
-          {/* 학생 기본정보 */}
+          {/* 우측 텍스트 메타 */}
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-1">
-              <h3 className="font-bold text-slate-100 text-sm truncate group-hover:text-cyan-300 transition-colors">
+              <h3 className="font-bold text-white text-base truncate group-hover:text-cyan-300 transition-colors">
                 {student.name}
               </h3>
-              <span className="text-xs font-mono font-bold text-cyan-400 bg-cyan-950/60 px-1.5 py-0.5 rounded border border-cyan-800/50">
+              <span className="text-xs font-mono font-bold text-cyan-400 bg-cyan-950/80 px-2 py-0.5 rounded-md border border-cyan-800/60 flex-shrink-0">
                 Lv.{student.level}
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+            <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5">
+              <span>{SCHOOL_KO[student.school] || '기타'}</span>
+              <span className="text-slate-600">·</span>
+              <span className={student.role === 'Striker' ? 'text-rose-300/90 font-semibold' : 'text-sky-300/90 font-semibold'}>
+                {ROLE_KO[student.role]}
+              </span>
+            </div>
+
+            {/* 공격/방어 속성 & 인연 배지 */}
+            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded font-bold border ${attackStyle.bg} ${attackStyle.text} ${attackStyle.border}`}
+                className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${attackStyle.bg} ${attackStyle.text} ${attackStyle.border}`}
               >
                 {attackStyle.label}
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-slate-800 text-slate-400 border border-slate-700">
-                {student.role}
+              <span
+                className={`text-[10px] font-medium px-1.5 py-0.5 rounded border ${defenseStyle.bg} ${defenseStyle.text} ${defenseStyle.border}`}
+              >
+                {defenseStyle.label}
               </span>
-              {student.bond > 0 && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold bg-pink-950/40 text-pink-300 border border-pink-800/40">
-                  ♥ {student.bond}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* 중단: 스킬 레벨 요약 (MMMM 등) */}
-        <div className="mt-3.5 bg-slate-950/70 rounded-xl p-2.5 border border-slate-800/80">
-          <div className="flex items-center justify-between text-xs mb-1">
-            <span className="text-[11px] text-slate-400 font-semibold flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-cyan-400" />
-              스킬
-            </span>
-            {isMMMM && (
-              <span className="text-[10px] font-black text-amber-400 tracking-wider bg-amber-950/80 px-1.5 py-0.2 rounded border border-amber-600/50 animate-pulse">
-                PERFECT MMMM
+              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-pink-950/40 text-pink-300 border border-pink-800/40">
+                ♥ {student.bond}
               </span>
-            )}
-          </div>
-          <div className="grid grid-cols-4 gap-1 text-center font-mono font-bold text-xs">
-            <div className={`py-1 rounded ${student.skills.ex === 5 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-300'}`}>
-              <span className="block text-[9px] text-slate-500 font-normal">EX</span>
-              {formatSkill(student.skills.ex, true)}
-            </div>
-            <div className={`py-1 rounded ${student.skills.basic === 10 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-300'}`}>
-              <span className="block text-[9px] text-slate-500 font-normal">기본</span>
-              {formatSkill(student.skills.basic, false)}
-            </div>
-            <div className={`py-1 rounded ${student.skills.enhanced === 10 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-300'}`}>
-              <span className="block text-[9px] text-slate-500 font-normal">강화</span>
-              {formatSkill(student.skills.enhanced, false)}
-            </div>
-            <div className={`py-1 rounded ${student.skills.sub === 10 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-300'}`}>
-              <span className="block text-[9px] text-slate-500 font-normal">서브</span>
-              {formatSkill(student.skills.sub, false)}
             </div>
           </div>
         </div>
       </div>
 
-      {/* 하단: 장비 티어 및 애용품 */}
-      <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-        <div className="flex items-center gap-1 font-mono">
-          <span className="text-[11px] text-slate-500">장비:</span>
-          <span className="text-slate-200 font-semibold">
-            T{student.equipment[0]} · T{student.equipment[1]} · T{student.equipment[2]}
+      {/* 중앙: 스킬 레벨 박스 */}
+      <div className="mt-4 pt-3 border-t border-slate-800/80">
+        <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+          <span className="flex items-center gap-1 font-medium">
+            <Sparkles className="w-3 h-3 text-cyan-400" />
+            스킬
           </span>
+          {isMMMM && (
+            <span className="text-[10px] font-black text-amber-300 bg-amber-500/10 px-1.5 rounded border border-amber-500/30">
+              퍼펙트 (MMMM)
+            </span>
+          )}
         </div>
 
+        <div className="grid grid-cols-4 gap-1.5 text-center">
+          {[
+            { label: 'EX', val: formatSkillValue(student.skills.ex, true), isMax: student.skills.ex === 5 },
+            { label: '기본', val: formatSkillValue(student.skills.basic, false), isMax: student.skills.basic === 10 },
+            { label: '강화', val: formatSkillValue(student.skills.enhanced, false), isMax: student.skills.enhanced === 10 },
+            { label: '서브', val: formatSkillValue(student.skills.sub, false), isMax: student.skills.sub === 10 },
+          ].map((sk, idx) => (
+            <div
+              key={idx}
+              className={`py-1 rounded-lg border ${
+                sk.isMax
+                  ? 'bg-amber-500/10 border-amber-500/40 text-amber-300 font-black'
+                  : 'bg-slate-950/60 border-slate-800 text-slate-200 font-semibold'
+              }`}
+            >
+              <div className="text-[9px] text-slate-500 leading-none mb-0.5">{sk.label}</div>
+              <div className="text-xs font-mono">{sk.val}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 하단: 장비 티어 & 애용품 */}
+      <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+        <div className="flex items-center gap-1">
+          <span className="text-slate-500 font-sans">장비:</span>
+          <span className={student.equipment.every((e) => e === 0) ? 'text-slate-500 font-sans' : 'text-slate-300 font-semibold'}>
+            {formatEquipmentSummary(student.equipment)}
+          </span>
+        </div>
         {student.favoriteItemTier > 0 && (
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-950/60 text-indigo-300 border border-indigo-700/50 font-bold">
+          <span className="px-1.5 py-0.5 rounded bg-indigo-950/70 text-indigo-300 border border-indigo-700/50 text-[10px] font-sans font-semibold">
             애용품 T{student.favoriteItemTier}
           </span>
         )}

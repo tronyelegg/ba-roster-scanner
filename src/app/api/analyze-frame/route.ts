@@ -23,7 +23,8 @@ const SYSTEM_PROMPT = `
     "enhanced": 숫자 또는 문자열 (강화 스킬 / Enhanced Skill 하단: 'MAX'이면 10, 'Lv.8'이면 8 등 1~10),
     "sub": 숫자 또는 문자열 (서브 스킬 / Sub Skill 하단: 'MAX'이면 10, 'Lv.8'이면 8 등 1~10)
   },
-  "equipment": ["슬롯1라벨", "슬롯2라벨", "슬롯3라벨"] (반드시 문자열 배열로 반환! 우측 하단 장비 슬롯 4칸 중 왼쪽 1, 2, 3번째 칸 각각의 좌측 하단 동그라미 뱃지에 적힌 'T' 텍스트를 그대로 적으세요! 예: ["T6", "T6", "T5"] 또는 ["T4", "T3", "T3"]. 만약 좌측 하단에 'T숫자' 동그라미 뱃지가 아예 없는 회색 미장착 실루엣이거나 자물쇠('Lv.10', 'Lv.20')로 잠겨 있으면 반드시 "NONE"으로 적으세요! 예: ["NONE", "NONE", "NONE"]),
+  "slot1Equipped": boolean (매우 중요: 우측 하단 1번 장비 슬롯의 '우측 상단 모서리'에 검은색 배경 + 흰 글씨 알파벳 'E' 배지가 있고 좌측 상단에 'Lv.XX' 장비 레벨이 적혀 있을 때만 true! 만약 우측 상단에 노란색/주황색 동그란 점만 있거나 'E' 배지가 없다면, 설령 가운데에 야구모자·장갑·신발 그림이 그려져 있더라도 미장착 슬롯 가이드이므로 무조건 false!),
+  "equipment": ["슬롯1라벨", "슬롯2라벨", "슬롯3라벨"] (반드시 문자열 배열! slot1Equipped가 false면 슬롯1은 무조건 "NONE"! 장착된 슬롯('E' 배지가 있는 슬롯)만 좌측 하단 동그라미 안의 'T1'~'T10' 텍스트를 적고, 미장착이거나 자물쇠('Lv.10', 'Lv.20')로 잠긴 슬롯은 반드시 "NONE"으로 적으세요! 예: ["T6", "T6", "T5"] 또는 미장착 시 ["NONE", "NONE", "NONE"]),
   "bond": 숫자 (매우 중요: 화면 좌측 하단 학생 이름 바로 왼쪽의 분홍색 하트(♥) 아이콘 '내부'에 적힌 숫자만 읽으세요! 예: 20, 18, 19, 3. 그 아래 경험치 바 '12/35475', '0/10'의 숫자와 절대 혼동 금지!),
   "favoriteItemTier": 숫자 0, 1, 2 (우측 하단 장비 슬롯 4칸 중 '맨 오른쪽 4번째 슬롯'을 확인하세요! 'EMPTY'라고 적혀 있으면 0, 애용품이 장착되어 있고 좌측 하단에 'T1'이 적혀 있으면 1, 'T2'가 적혀 있으면 2),
   "role": "Striker" 또는 "Special" (STRIKER 또는 SPECIAL),
@@ -192,11 +193,13 @@ export async function POST(req: NextRequest) {
       sub: parseSkillLevel(parsed.skills?.sub, false),
     };
 
+    const studentLevel = typeof parsed.level === 'number' ? parsed.level : parseInt(String(parsed.level || 1), 10);
+
     const rawEquip = Array.isArray(parsed.equipment) ? parsed.equipment : [0, 0, 0];
     const equipment: [number, number, number] = [
-      parseEquipTier(rawEquip[0]),
-      parseEquipTier(rawEquip[1]),
-      parseEquipTier(rawEquip[2]),
+      parsed.slot1Equipped === false ? 0 : parseEquipTier(rawEquip[0]),
+      studentLevel < 10 ? 0 : parseEquipTier(rawEquip[1]),
+      studentLevel < 20 ? 0 : parseEquipTier(rawEquip[2]),
     ];
 
     let weaponLevel = typeof parsed.weaponLevel === 'number' ? parsed.weaponLevel : parseInt(String(parsed.weaponLevel || 0), 10);
@@ -243,7 +246,7 @@ export async function POST(req: NextRequest) {
         attackType,
         defenseType,
         school: preset ? preset.school : 'Other',
-        level: typeof parsed.level === 'number' ? parsed.level : parseInt(String(parsed.level || 1), 10),
+        level: studentLevel,
         star: weaponStar > 0 ? 5 : (typeof parsed.star === 'number' ? parsed.star : 3),
         weaponStar,
         weaponLevel,

@@ -14,6 +14,11 @@ export type School =
   | 'Arius' 
   | 'SRT' 
   | 'Kronos'
+  | 'Highlander'
+  | 'WildHunt'
+  | 'Odyssey'
+  | 'Tokiwadai'
+  | 'Sakugawa'
   | 'Other';
 
 export interface StudentSkills {

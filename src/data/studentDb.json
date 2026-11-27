@@ -876,7 +876,7 @@
     "role": "Striker",
     "attackType": "Piercing",
     "defenseType": "Heavy",
-    "school": "Other",
+    "school": "Tokiwadai",
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10079.webp"
   },
   {
@@ -887,7 +887,7 @@
     "role": "Striker",
     "attackType": "Explosive",
     "defenseType": "Heavy",
-    "school": "Other",
+    "school": "Tokiwadai",
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10080.webp"
   },
   {
@@ -1283,7 +1283,7 @@
     "role": "Striker",
     "attackType": "Sonic",
     "defenseType": "Light",
-    "school": "Other",
+    "school": "Highlander",
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10117.webp"
   },
   {
@@ -1294,7 +1294,7 @@
     "role": "Striker",
     "attackType": "Sonic",
     "defenseType": "Light",
-    "school": "Other",
+    "school": "Highlander",
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10118.webp"
   },
   {
@@ -1371,7 +1371,7 @@
     "role": "Striker",
     "attackType": "Sonic",
     "defenseType": "Special",
-    "school": "Other",
+    "school": "WildHunt",
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10125.webp"
   },
   {
@@ -1382,7 +1382,7 @@
     "role": "Striker",
     "attackType": "Mystic",
     "defenseType": "Heavy",
-    "school": "Other",
+    "school": "WildHunt",
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10126.webp"
   },
   {
@@ -1393,7 +1393,7 @@
     "role": "Striker",
     "attackType": "Sonic",
     "defenseType": "Elastic",
-    "school": "Other",
+    "school": "WildHunt",
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10127.webp"
   },
   {
@@ -1404,7 +1404,7 @@
     "role": "Striker",
     "attackType": "Sonic",
     "defenseType": "Special",
-    "school": "Other",
+    "school": "WildHunt",
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10128.webp"
   },
   {
@@ -1514,7 +1514,7 @@
     "role": "Striker",
     "attackType": "Explosive",
     "defenseType": "Light",
-    "school": "Other",
+    "school": "WildHunt",
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10138.webp"
   },
   {
@@ -1635,7 +1635,7 @@
     "role": "Striker",
     "attackType": "Mystic",
     "defenseType": "Special",
-    "school": "Other",
+    "school": "Odyssey",
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10149.webp"
   },
   {
@@ -1646,7 +1646,7 @@
     "role": "Striker",
     "attackType": "Explosive",
     "defenseType": "Special",
-    "school": "Other",
+    "school": "Odyssey",
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10150.webp"
   },
   {
@@ -1668,7 +1668,7 @@
     "role": "Striker",
     "attackType": "Piercing",
     "defenseType": "Special",
-    "school": "Other",
+    "school": "WildHunt",
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10152.webp"
   },
   {
@@ -1690,7 +1690,7 @@
     "role": "Striker",
     "attackType": "Sonic",
     "defenseType": "Special",
-    "school": "Other",
+    "school": "WildHunt",
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10154.webp"
   },
   {
@@ -2053,7 +2053,7 @@
     "role": "Striker",
     "attackType": "Sonic",
     "defenseType": "Light",
-    "school": "Other",
+    "school": "Highlander",
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16017.webp"
   },
   {
@@ -2647,7 +2647,7 @@
     "role": "Special",
     "attackType": "Mystic",
     "defenseType": "Special",
-    "school": "Other",
+    "school": "WildHunt",
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20050.webp"
   },
   {
@@ -2801,7 +2801,7 @@
     "role": "Special",
     "attackType": "Piercing",
     "defenseType": "Special",
-    "school": "Other",
+    "school": "WildHunt",
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20064.webp"
   },
   {
@@ -3032,7 +3032,7 @@
     "role": "Special",
     "attackType": "Piercing",
     "defenseType": "Special",
-    "school": "Other",
+    "school": "Sakugawa",
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26011.webp"
   },
   {

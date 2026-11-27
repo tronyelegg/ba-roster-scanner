@@ -123,78 +123,41 @@ export default function StudentEditModal({
 
           {/* 성급 및 전용무기 */}
           <div>
-            <label className="block text-xs font-semibold text-slate-400 mb-1">성급 / 고유무기</label>
-            <div className="grid grid-cols-4 gap-2 text-xs font-bold text-center">
-              <button
-                type="button"
-                onClick={() => handleWeaponPreset(3, 0)}
-                className={`py-2 rounded-lg border transition ${
-                  formData.weaponStar === 0 && formData.star === 3
-                    ? 'bg-amber-500/20 text-amber-300 border-amber-500'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:bg-slate-800'
-                }`}
-              >
-                3성
-              </button>
-              <button
-                type="button"
-                onClick={() => handleWeaponPreset(5, 0)}
-                className={`py-2 rounded-lg border transition ${
-                  formData.weaponStar === 0 && formData.star === 5
-                    ? 'bg-amber-500/20 text-amber-300 border-amber-500'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:bg-slate-800'
-                }`}
-              >
-                5성
-              </button>
-              <button
-                type="button"
-                onClick={() => handleWeaponPreset(5, 1)}
-                className={`py-2 rounded-lg border transition ${
-                  formData.weaponStar === 1
-                    ? 'bg-sky-500/20 text-cyan-300 border-cyan-400'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:bg-slate-800'
-                }`}
-              >
-                전용무기 1성
-              </button>
-              <button
-                type="button"
-                onClick={() => handleWeaponPreset(5, 2)}
-                className={`py-2 rounded-lg border transition ${
-                  formData.weaponStar === 2
-                    ? 'bg-sky-500/20 text-cyan-300 border-cyan-400'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:bg-slate-800'
-                }`}
-              >
-                전용무기 2성
-              </button>
+            <label className="block text-xs font-semibold text-slate-400 mb-1.5">기본 성급 / 전용무기</label>
+            <div className="grid grid-cols-5 gap-1.5 text-xs font-bold text-center">
+              {[1, 2, 3, 4, 5].map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => handleWeaponPreset(st, 0)}
+                  className={`py-1.5 rounded-lg border transition ${
+                    formData.weaponStar === 0 && formData.star === st
+                      ? 'bg-amber-500/20 text-amber-300 border-amber-500'
+                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:bg-slate-800'
+                  }`}
+                >
+                  {st}성
+                </button>
+              ))}
             </div>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => handleWeaponPreset(5, 3)}
-                className={`py-2 rounded-lg border text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                  formData.weaponStar === 3
-                    ? 'bg-sky-500/30 text-cyan-200 border-cyan-400 shadow-[0_0_12px_#38bdf840]'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:bg-slate-800'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                전용무기 3성
-              </button>
-              <button
-                type="button"
-                onClick={() => handleWeaponPreset(5, 4)}
-                className={`py-2 rounded-lg border text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                  formData.weaponStar === 4
-                    ? 'bg-indigo-500/30 text-indigo-200 border-indigo-400 shadow-[0_0_12px_#818cf840]'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:bg-slate-800'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                전용무기 4성 (완전 돌파)
-              </button>
+            <div className="mt-2 grid grid-cols-4 gap-1.5 text-xs font-bold text-center">
+              {[1, 2, 3, 4].map((wSt) => (
+                <button
+                  key={wSt}
+                  type="button"
+                  onClick={() => handleWeaponPreset(5, wSt)}
+                  className={`py-2 rounded-lg border transition flex items-center justify-center gap-1 ${
+                    formData.weaponStar === wSt
+                      ? wSt === 4
+                        ? 'bg-indigo-500/30 text-indigo-200 border-indigo-400 shadow-[0_0_10px_#818cf840]'
+                        : 'bg-sky-500/25 text-cyan-200 border-cyan-400'
+                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:bg-slate-800'
+                  }`}
+                >
+                  {wSt >= 3 && <Sparkles className="w-3 h-3" />}
+                  전무 {wSt}성
+                </button>
+              ))}
             </div>
           </div>
 
@@ -297,19 +260,21 @@ export default function StudentEditModal({
 
           {/* 장비 티어 설정 */}
           <div>
-            <label className="block text-xs font-semibold text-slate-400 mb-1">장비 티어 (Slot 1 / 2 / 3)</label>
+            <label className="block text-xs font-semibold text-slate-400 mb-1">
+              장비 티어 (1번 / 2번 / 3번 슬롯 · 미장착은 0)
+            </label>
             <div className="grid grid-cols-3 gap-2">
               {[0, 1, 2].map((idx) => (
                 <div key={idx} className="flex items-center gap-1.5 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5">
                   <span className="text-xs text-slate-500 font-mono">T</span>
                   <input
                     type="number"
-                    min="1"
-                    max="9"
+                    min="0"
+                    max="10"
                     value={formData.equipment[idx]}
                     onChange={(e) => {
                       const newEq = [...formData.equipment] as [number, number, number];
-                      newEq[idx] = Number(e.target.value);
+                      newEq[idx] = Math.max(0, Math.min(10, Number(e.target.value)));
                       setFormData({ ...formData, equipment: newEq });
                     }}
                     className="w-full bg-transparent font-mono font-bold text-white text-center focus:outline-none"
