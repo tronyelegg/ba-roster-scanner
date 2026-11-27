@@ -1,322 +1,173 @@
-import { StudentData } from '@/types/student';
+import { StudentData, AttackType, DefenseType, Role, School } from '@/types/student';
+import rawStudentDb from './studentDb.json';
 
 export interface StudentPreset {
   id: string;
+  schaleId: number;
   name: string;
-  role: 'Striker' | 'Special';
-  attackType: 'Explosive' | 'Piercing' | 'Mystic' | 'Sonic';
-  defenseType: 'Light' | 'Heavy' | 'Special' | 'Elastic';
-  school: 'Gehenna' | 'Trinity' | 'Millennium' | 'Abydos' | 'Hyakkiyako' | 'Shanhaijing' | 'RedWinter' | 'Valkyrie' | 'Arius' | 'SRT' | 'Other';
+  enName: string;
+  role: Role;
+  attackType: AttackType;
+  defenseType: DefenseType;
+  school: School;
   thumbnailUrl: string;
 }
 
-export const STUDENT_PRESETS: StudentPreset[] = [
-  {
-    id: 'mika',
-    name: '미카',
-    role: 'Striker',
-    attackType: 'Piercing',
-    defenseType: 'Light',
-    school: 'Trinity',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10058.webp',
-  },
-  {
-    id: 'hina_dress',
-    name: '히나(드레스)',
-    role: 'Striker',
-    attackType: 'Explosive',
-    defenseType: 'Heavy',
-    school: 'Gehenna',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10087.webp',
-  },
-  {
-    id: 'hoshino_swimsuit',
-    name: '호시노(수영복)',
-    role: 'Striker',
-    attackType: 'Explosive',
-    defenseType: 'Special',
-    school: 'Abydos',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10043.webp',
-  },
-  {
-    id: 'kuroko',
-    name: '시로코*테러',
-    role: 'Striker',
-    attackType: 'Mystic',
-    defenseType: 'Light',
-    school: 'Abydos',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10098.webp',
-  },
-  {
-    id: 'himari',
-    name: '히마리',
-    role: 'Special',
-    attackType: 'Piercing',
-    defenseType: 'Special',
-    school: 'Millennium',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/20022.webp',
-  },
-  {
-    id: 'ako',
-    name: '아코',
-    role: 'Special',
-    attackType: 'Mystic',
-    defenseType: 'Heavy',
-    school: 'Gehenna',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/20009.webp',
-  },
-  {
-    id: 'nagisa',
-    name: '나기사',
-    role: 'Special',
-    attackType: 'Explosive',
-    defenseType: 'Heavy',
-    school: 'Trinity',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/20025.webp',
-  },
-  {
-    id: 'fuuka_newyear',
-    name: '후우카(새해)',
-    role: 'Special',
-    attackType: 'Piercing',
-    defenseType: 'Heavy',
-    school: 'Gehenna',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/20024.webp',
-  },
-  {
-    id: 'ui',
-    name: '우이',
-    role: 'Striker',
-    attackType: 'Piercing',
-    defenseType: 'Light',
-    school: 'Trinity',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10037.webp',
-  },
-  {
-    id: 'kayoko_dress',
-    name: '카요코(드레스)',
-    role: 'Striker',
-    attackType: 'Piercing',
-    defenseType: 'Heavy',
-    school: 'Gehenna',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10088.webp',
-  },
-  {
-    id: 'cherino',
-    name: '체리노',
-    role: 'Striker',
-    attackType: 'Piercing',
-    defenseType: 'Light',
-    school: 'RedWinter',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10019.webp',
-  },
-  {
-    id: 'iroha',
-    name: '이로하',
-    role: 'Special',
-    attackType: 'Mystic',
-    defenseType: 'Heavy',
-    school: 'Gehenna',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/20014.webp',
-  },
-  {
-    id: 'iori',
-    name: '이오리',
-    role: 'Striker',
-    attackType: 'Piercing',
-    defenseType: 'Heavy',
-    school: 'Gehenna',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10006.webp',
-  },
-  {
-    id: 'aru',
-    name: '아루',
-    role: 'Striker',
-    attackType: 'Explosive',
-    defenseType: 'Light',
-    school: 'Gehenna',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10000.webp',
-  },
-  {
-    id: 'mutsuki',
-    name: '무츠키',
-    role: 'Striker',
-    attackType: 'Explosive',
-    defenseType: 'Light',
-    school: 'Gehenna',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/13002.webp',
-  },
-  {
-    id: 'haruna',
-    name: '하루나',
-    role: 'Striker',
-    attackType: 'Mystic',
-    defenseType: 'Heavy',
-    school: 'Gehenna',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10007.webp',
-  },
-  {
-    id: 'kikyou',
-    name: '키쿄',
-    role: 'Striker',
-    attackType: 'Sonic',
-    defenseType: 'Heavy',
-    school: 'Hyakkiyako',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10083.webp',
-  },
-  {
-    id: 'kasumi',
-    name: '카스미',
-    role: 'Striker',
-    attackType: 'Sonic',
-    defenseType: 'Light',
-    school: 'Gehenna',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10080.webp',
-  },
-  {
-    id: 'kazusa',
-    name: '카즈사',
-    role: 'Striker',
-    attackType: 'Piercing',
-    defenseType: 'Heavy',
-    school: 'Trinity',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10048.webp',
-  },
-  {
-    id: 'yuuka_track',
-    name: '유우카(체육복)',
-    role: 'Striker',
-    attackType: 'Mystic',
-    defenseType: 'Heavy',
-    school: 'Millennium',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10052.webp',
-  },
-  {
-    id: 'shun',
-    name: '슌',
-    role: 'Striker',
-    attackType: 'Explosive',
-    defenseType: 'Heavy',
-    school: 'Shanhaijing',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10005.webp',
-  },
-  {
-    id: 'azusa',
-    name: '아즈사',
-    role: 'Striker',
-    attackType: 'Explosive',
-    defenseType: 'Heavy',
-    school: 'Trinity',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10022.webp',
-  },
-  {
-    id: 'koharu',
-    name: '코하루',
-    role: 'Striker',
-    attackType: 'Explosive',
-    defenseType: 'Heavy',
-    school: 'Trinity',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10024.webp',
-  },
-  {
-    id: 'izuna_swimsuit',
-    name: '이즈나(수영복)',
-    role: 'Striker',
-    attackType: 'Mystic',
-    defenseType: 'Light',
-    school: 'Hyakkiyako',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10046.webp',
-  },
-  {
-    id: 'chise_swimsuit',
-    name: '치세(수영복)',
-    role: 'Striker',
-    attackType: 'Mystic',
-    defenseType: 'Heavy',
-    school: 'Hyakkiyako',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10047.webp',
-  },
-  {
-    id: 'wakamo',
-    name: '와카모',
-    role: 'Striker',
-    attackType: 'Mystic',
-    defenseType: 'Light',
-    school: 'Hyakkiyako',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10033.webp',
-  },
-  {
-    id: 'camp_hare',
-    name: '하레(캠프)',
-    role: 'Striker',
-    attackType: 'Explosive',
-    defenseType: 'Heavy',
-    school: 'Millennium',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10084.webp',
-  },
-  {
-    id: 'd_ako',
-    name: '아코(드레스)',
-    role: 'Striker',
-    attackType: 'Explosive',
-    defenseType: 'Heavy',
-    school: 'Gehenna',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10086.webp',
-  },
-  {
-    id: 'kisaki',
-    name: '키사키',
-    role: 'Special',
-    attackType: 'Sonic',
-    defenseType: 'Special',
-    school: 'Shanhaijing',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/20038.webp',
-  },
-  {
-    id: 'satsuki_swimsuit',
-    name: '사츠키(수영복)',
-    role: 'Striker',
-    attackType: 'Sonic',
-    defenseType: 'Elastic',
-    school: 'Gehenna',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/10099.webp',
-  },
-  {
-    id: 'satsuki',
-    name: '사츠키',
-    role: 'Special',
-    attackType: 'Sonic',
-    defenseType: 'Heavy',
-    school: 'Gehenna',
-    thumbnailUrl: 'https://schale.gg/images/student/icon/20037.webp',
+export const STUDENT_PRESETS: StudentPreset[] = rawStudentDb as StudentPreset[];
+
+// 이름 정규화: 한/영 모두 공백·특수괄호 차이를 제거하고 이격 표기 별칭을 통일
+export function normalizeStudentKey(raw: string): string {
+  if (!raw) return '';
+  let s = raw
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '')
+    .replace(/[（［\[]/g, '(')
+    .replace(/[）］\]]/g, ')')
+    .replace(/[＊★·・]/g, '*');
+
+  // 한국어 흔한 별칭 통일
+  const krAliasMap: Record<string, string> = {
+    '시로코테러': '시로코*테러',
+    '시로코(테러)': '시로코*테러',
+    '쿠로코': '시로코*테러',
+    '드히나': '히나(드레스)',
+    '수호시노': '호시노(수영복)',
+    '무장호시노': '호시노(무장)',
+    '임시노': '호시노(무장)',
+    '드아코': '아코(드레스)',
+    '캠하레': '하레(캠핑)',
+    '체유카': '유우카(체육복)',
+    '수즈나': '이즈나(수영복)',
+    '드카요코': '카요코(드레스)',
+    '정후카': '후우카(새해)',
+    '새후카': '후우카(새해)',
+  };
+  if (krAliasMap[s]) return krAliasMap[s];
+
+  // 괄호 안 이격 접미사 한/영 표기 차이 정규화
+  s = s
+    .replace('(캠프)', '(캠핑)')
+    .replace('(바니)', '(바니걸)')
+    .replace('(유녀)', '(어린이)')
+    .replace('(어린)', '(어린이)')
+    .replace('(bunnygirl)', '(bunny)')
+    .replace('(camping)', '(camp)')
+    .replace('(schooluniform)', '(school)')
+    .replace('(uniform)', '(school)')
+    .replace('(sportswear)', '(track)')
+    .replace('(gym)', '(track)')
+    .replace('(battle)', '(armed)')
+    .replace('(tactical)', '(armed)')
+    .replace('(cheerleader)', '(cheersquad)')
+    .replace('(kid)', '(small)')
+    .replace('(young)', '(small)')
+    .replace('(idol)', '(popidol)')
+    .replace('(ny)', '(newyear)')
+    .replace('(onsen)', '(hotspring)')
+    .replace('(xmas)', '(christmas)');
+
+  if (s === 'shirokoterror' || s === 'shiroko(terror)' || s === 'kuroko') {
+    s = 'shiroko*terror';
   }
+
+  return s;
+}
+
+// O(1) 해시맵 구축 (부분 일치 includes 버그 완전 제거 — 오직 정규화된 완전 일치만 매칭)
+const LOOKUP_MAP: Map<string, StudentPreset> = (() => {
+  const map = new Map<string, StudentPreset>();
+  for (const preset of STUDENT_PRESETS) {
+    const krKey = normalizeStudentKey(preset.name);
+    const enKey = normalizeStudentKey(preset.enName);
+    const idKey = preset.id.toLowerCase();
+    if (krKey && !map.has(krKey)) map.set(krKey, preset);
+    if (enKey && !map.has(enKey)) map.set(enKey, preset);
+    if (idKey && !map.has(idKey)) map.set(idKey, preset);
+  }
+  return map;
+})();
+
+/**
+ * 한국어 이름, 영어 이름(예: "Haruka (Dress)", "Maki"), 또는 ID로 공식 학생 프리셋을 정확히 조회합니다.
+ * 부분 문자열(includes) 매칭을 사용하지 않으므로 '히나'와 '히나(드레스)'가 절대 혼동되지 않습니다.
+ */
+export function findPresetByName(nameQuery: string): StudentPreset | undefined {
+  const key = normalizeStudentKey(nameQuery);
+  if (!key) return undefined;
+  return LOOKUP_MAP.get(key);
+}
+
+/**
+ * 기존에 잘못된 ID나 구 도메인(schale.gg)으로 저장된 학생 목록을 공식 DB 기준으로 자동 복구합니다.
+ */
+export function repairStudentList(list: StudentData[]): StudentData[] {
+  const dedupMap = new Map<string, StudentData>();
+
+  for (const item of list) {
+    // 항상 화면에서 읽힌 이름(item.name)을 최우선 기준으로 매칭하여 잘못 매칭된 id(예: 히나 -> hina_dress)를 복구
+    const preset = findPresetByName(item.name) || LOOKUP_MAP.get(item.id.toLowerCase());
+    const repaired: StudentData = preset
+      ? {
+          ...item,
+          id: preset.id,
+          name: preset.name, // 영어 이름으로 저장되어 있었더라도 공식 한국어 이름으로 통일
+          originalName: preset.enName,
+          role: preset.role,
+          attackType: preset.attackType,
+          defenseType: preset.defenseType,
+          school: preset.school,
+          thumbnailUrl: preset.thumbnailUrl,
+        }
+      : {
+          ...item,
+          thumbnailUrl: item.thumbnailUrl?.replace('schale.gg', 'schaledb.com'),
+        };
+
+    const existing = dedupMap.get(repaired.id);
+    if (!existing || new Date(repaired.updatedAt).getTime() >= new Date(existing.updatedAt).getTime()) {
+      dedupMap.set(repaired.id, repaired);
+    }
+  }
+
+  return Array.from(dedupMap.values());
+}
+
+// 샘플 로드용 대표 학생 ID 목록
+const SAMPLE_IDS = [
+  'mika',
+  'hina_dress',
+  'hoshino_swimsuit',
+  'shiroko_terror',
+  'kisaki',
+  'ako',
+  'himari',
+  'rio',
 ];
 
-export function findPresetByName(nameQuery: string): StudentPreset | undefined {
-  const clean = nameQuery.replace(/\s+/g, '').toLowerCase();
-  return STUDENT_PRESETS.find(p => {
-    const pClean = p.name.replace(/\s+/g, '').toLowerCase();
-    return pClean.includes(clean) || clean.includes(pClean);
-  });
+export function getSamplePresets(): StudentPreset[] {
+  const found = SAMPLE_IDS.map((id) => LOOKUP_MAP.get(id)).filter((p): p is StudentPreset => Boolean(p));
+  return found.length > 0 ? found : STUDENT_PRESETS.slice(0, 8);
 }
 
 export function createDefaultStudentData(preset: StudentPreset): StudentData {
   return {
     id: preset.id,
     name: preset.name,
+    originalName: preset.enName,
     role: preset.role,
     attackType: preset.attackType,
     defenseType: preset.defenseType,
     school: preset.school,
     level: 90,
     star: 5,
-    weaponStar: 2,
+    weaponStar: 3,
     weaponLevel: 50,
-    skills: { ex: 5, basic: 7, enhanced: 7, sub: 7 },
-    equipment: [9, 9, 8],
+    skills: { ex: 5, basic: 10, enhanced: 10, sub: 10 },
+    equipment: [9, 9, 9],
     bond: 20,
     favoriteItemTier: 0,
     thumbnailUrl: preset.thumbnailUrl,
-    updatedAt: new Date().toISOString()
+    updatedAt: new Date().toISOString(),
   };
 }

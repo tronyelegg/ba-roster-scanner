@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import LiveScreenCapture from '@/components/Scanner/LiveScreenCapture';
 import RosterView from '@/components/Roster/RosterView';
 import { StudentData } from '@/types/student';
+import { repairStudentList } from '@/data/students';
 import { Key, HelpCircle, Shield, Info, Sparkles, CheckCircle2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -17,12 +18,17 @@ export default function Home() {
   const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // 로컬 스토리지 불러오기
+  // 로컬 스토리지 불러오기 (기존 잘못된 ID 매칭 및 구 도메인 썸네일 자동 복구)
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        setStudents(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          const repaired = repairStudentList(parsed);
+          setStudents(repaired);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(repaired));
+        }
       }
       const savedKey = localStorage.getItem(API_KEY_STORAGE);
       if (savedKey) {

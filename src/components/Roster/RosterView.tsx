@@ -25,7 +25,7 @@ import {
   Check,
   X
 } from 'lucide-react';
-import { STUDENT_PRESETS, createDefaultStudentData } from '@/data/students';
+import { getSamplePresets, createDefaultStudentData, repairStudentList } from '@/data/students';
 
 interface RosterViewProps {
   students: StudentData[];
@@ -146,8 +146,9 @@ export default function RosterView({
       try {
         const parsed = JSON.parse(event.target?.result as string);
         if (Array.isArray(parsed)) {
-          onBulkLoad(parsed);
-          alert(`${parsed.length}명의 학생 데이터를 성공적으로 불러왔습니다!`);
+          const repaired = repairStudentList(parsed);
+          onBulkLoad(repaired);
+          alert(`${repaired.length}명의 학생 데이터를 성공적으로 불러왔습니다!`);
         }
       } catch {
         alert('올바른 JSON 파일이 아닙니다.');
@@ -158,7 +159,7 @@ export default function RosterView({
 
   // 샘플 프리셋 채우기 (기존 데이터 유지 + 없는 샘플만 병합)
   const loadSamplePreset = () => {
-    const samples = STUDENT_PRESETS.slice(0, 8).map(createDefaultStudentData);
+    const samples = getSamplePresets().map(createDefaultStudentData);
     const existingIds = new Set(students.map((s) => s.id));
     const newSamples = samples.filter((s) => !existingIds.has(s.id));
     if (newSamples.length === 0) {
@@ -507,11 +508,11 @@ export default function RosterView({
                   <td className="py-2.5 px-4 font-sans font-bold text-white flex items-center gap-2.5">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={student.thumbnailUrl || 'https://schale.gg/images/student/icon/10058.webp'}
+                      src={student.thumbnailUrl || 'https://schaledb.com/images/student/icon/10058.webp'}
                       alt={student.name}
                       referrerPolicy="no-referrer"
                       onError={(e) => {
-                        (e.target as HTMLImageElement).src = 'https://schale.gg/images/student/icon/10058.webp';
+                        (e.target as HTMLImageElement).src = 'https://schaledb.com/images/student/icon/10058.webp';
                       }}
                       className="w-8 h-8 rounded-lg object-cover border border-slate-700"
                     />

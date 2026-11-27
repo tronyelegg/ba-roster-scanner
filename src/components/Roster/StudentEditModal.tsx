@@ -55,11 +55,11 @@ export default function StudentEditModal({
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={formData.thumbnailUrl || 'https://schale.gg/images/student/icon/10058.webp'}
+              src={formData.thumbnailUrl || 'https://schaledb.com/images/student/icon/10058.webp'}
               alt={formData.name}
               referrerPolicy="no-referrer"
               onError={(e) => {
-                (e.target as HTMLImageElement).src = 'https://schale.gg/images/student/icon/10058.webp';
+                (e.target as HTMLImageElement).src = 'https://schaledb.com/images/student/icon/10058.webp';
               }}
               className="w-10 h-10 rounded-lg object-cover border border-slate-700"
             />

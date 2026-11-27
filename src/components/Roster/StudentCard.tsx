@@ -61,11 +61,11 @@ export default function StudentCard({ student, onClick, selectionMode = false, i
             <div className="w-16 h-16 rounded-xl bg-slate-950 border-2 border-slate-700 group-hover:border-cyan-400/80 overflow-hidden flex-shrink-0 transition-colors shadow-inner">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={student.thumbnailUrl || 'https://schale.gg/images/student/icon/10058.webp'}
+                src={student.thumbnailUrl || 'https://schaledb.com/images/student/icon/10058.webp'}
                 alt={student.name}
                 referrerPolicy="no-referrer"
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src = 'https://schale.gg/images/student/icon/10058.webp';
+                  (e.target as HTMLImageElement).src = 'https://schaledb.com/images/student/icon/10058.webp';
                 }}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                 loading="lazy"
