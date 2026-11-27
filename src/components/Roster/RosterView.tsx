@@ -32,6 +32,9 @@ import {
   formatSkillSummary,
   formatGradeText,
   formatEquipmentSummary,
+  getStudentTalent,
+  hasAnyTalent,
+  formatTalentSummary,
 } from '@/lib/labels';
 
 interface RosterViewProps {
@@ -132,6 +135,8 @@ export default function RosterView({
         const skillSum = formatSkillSummary(s.skills);
         const eqText = formatEquipmentSummary(s.equipment, ' / ');
         const favText = s.favoriteItemTier > 0 ? `T${s.favoriteItemTier}` : '-';
+        const tl = getStudentTalent(s);
+        const talentText = formatTalentSummary(s, ' / ');
 
         return `  <학생>
     <이름>${escapeXml(s.name)}</이름>
@@ -147,6 +152,10 @@ export default function RosterView({
     <기본>${escapeXml(formatSkillValue(s.skills.basic, false))}</기본>
     <강화>${escapeXml(formatSkillValue(s.skills.enhanced, false))}</강화>
     <서브>${escapeXml(formatSkillValue(s.skills.sub, false))}</서브>
+    <능력개방>${escapeXml(talentText)}</능력개방>
+    <개방_체력>${tl.hp}</개방_체력>
+    <개방_공격>${tl.atk}</개방_공격>
+    <개방_치유>${tl.heal}</개방_치유>
     <장비>${escapeXml(eqText)}</장비>
     <애용품>${escapeXml(favText)}</애용품>
     <인연랭크>${s.bond}</인연랭크>
@@ -181,6 +190,10 @@ export default function RosterView({
       '기본',
       '강화',
       '서브',
+      '능력개방(체/공/치)',
+      '개방_체력',
+      '개방_공격',
+      '개방_치유',
       '장비',
       '애용품',
       '인연랭크',
@@ -194,24 +207,31 @@ export default function RosterView({
       return s;
     };
 
-    const rows = targetList.map((s) => [
-      s.name,
-      SCHOOL_KO[s.school] || '기타',
-      ROLE_KO[s.role] || s.role,
-      ATTACK_KO[s.attackType] || s.attackType,
-      DEFENSE_KO[s.defenseType] || s.defenseType,
-      s.level,
-      formatGradeText(s),
-      s.weaponStar > 0 && s.weaponLevel > 0 ? s.weaponLevel : '-',
-      `="${formatSkillSummary(s.skills)}"`, // 엑셀에서 3777 같은 숫자가 지수/날짜로 변형되지 않도록 보호
-      formatSkillValue(s.skills.ex, true),
-      formatSkillValue(s.skills.basic, false),
-      formatSkillValue(s.skills.enhanced, false),
-      formatSkillValue(s.skills.sub, false),
-      formatEquipmentSummary(s.equipment, ' / '),
-      s.favoriteItemTier > 0 ? `T${s.favoriteItemTier}` : '-',
-      s.bond,
-    ]);
+    const rows = targetList.map((s) => {
+      const tl = getStudentTalent(s);
+      return [
+        s.name,
+        SCHOOL_KO[s.school] || '기타',
+        ROLE_KO[s.role] || s.role,
+        ATTACK_KO[s.attackType] || s.attackType,
+        DEFENSE_KO[s.defenseType] || s.defenseType,
+        s.level,
+        formatGradeText(s),
+        s.weaponStar > 0 && s.weaponLevel > 0 ? s.weaponLevel : '-',
+        `="${formatSkillSummary(s.skills)}"`,
+        formatSkillValue(s.skills.ex, true),
+        formatSkillValue(s.skills.basic, false),
+        formatSkillValue(s.skills.enhanced, false),
+        formatSkillValue(s.skills.sub, false),
+        formatTalentSummary(s, ' / '),
+        tl.hp,
+        tl.atk,
+        tl.heal,
+        formatEquipmentSummary(s.equipment, ' / '),
+        s.favoriteItemTier > 0 ? `T${s.favoriteItemTier}` : '-',
+        s.bond,
+      ];
+    });
 
     const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.map(escapeCsv).join(','))].join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -610,6 +630,7 @@ export default function RosterView({
                   성급 / 고유무기 ↕
                 </th>
                 <th className="py-3.5 px-3">스킬 (EX · 기본 · 강화 · 서브)</th>
+                <th className="py-3.5 px-3">능력개방 (체·공·치)</th>
                 <th className="py-3.5 px-3">장비 티어</th>
                 <th className="py-3.5 px-3 text-center">애용품</th>
                 <th
@@ -767,6 +788,36 @@ export default function RosterView({
                           </span>
                         )}
                       </div>
+                    </td>
+
+                    {/* 능력개방 */}
+                    <td className="py-2.5 px-3 font-mono">
+                      {hasAnyTalent(student) ? (
+                        <div className="flex items-center gap-1 font-bold">
+                          {[
+                            getStudentTalent(student).hp,
+                            getStudentTalent(student).atk,
+                            getStudentTalent(student).heal,
+                          ].map((v, idx) => (
+                            <React.Fragment key={idx}>
+                              {idx > 0 && <span className="text-slate-600">·</span>}
+                              <span
+                                className={
+                                  v >= 25
+                                    ? 'text-amber-300 font-black'
+                                    : v > 0
+                                    ? 'text-cyan-300 font-bold'
+                                    : 'text-slate-600 font-normal'
+                                }
+                              >
+                                {v > 0 ? v : '-'}
+                              </span>
+                            </React.Fragment>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-slate-600">-</span>
+                      )}
                     </td>
 
                     {/* 장비 티어 */}

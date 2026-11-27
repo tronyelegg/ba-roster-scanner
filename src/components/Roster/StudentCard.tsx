@@ -10,6 +10,8 @@ import {
   SCHOOL_KO,
   formatSkillValue,
   formatEquipmentSummary,
+  getStudentTalent,
+  hasAnyTalent,
 } from '@/lib/labels';
 
 interface StudentCardProps {
@@ -175,19 +177,52 @@ export default function StudentCard({
         </div>
       </div>
 
-      {/* 하단: 장비 티어 & 애용품 */}
-      <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400 font-mono">
-        <div className="flex items-center gap-1">
-          <span className="text-slate-500 font-sans">장비:</span>
-          <span className={student.equipment.every((e) => e === 0) ? 'text-slate-500 font-sans' : 'text-slate-300 font-semibold'}>
-            {formatEquipmentSummary(student.equipment)}
-          </span>
-        </div>
-        {student.favoriteItemTier > 0 && (
-          <span className="px-1.5 py-0.5 rounded bg-indigo-950/70 text-indigo-300 border border-indigo-700/50 text-[10px] font-sans font-semibold">
-            애용품 T{student.favoriteItemTier}
-          </span>
+      {/* 하단: 능력개방 · 장비 티어 · 애용품 */}
+      <div className="mt-3 space-y-1.5">
+        {hasAnyTalent(student) && (
+          <div className="flex items-center justify-between text-[10px] bg-slate-950/70 border border-emerald-800/40 rounded-lg px-2 py-1">
+            <span className="text-emerald-400 font-bold">능력개방</span>
+            <div className="flex items-center gap-2 font-mono">
+              {[
+                { label: '체', val: getStudentTalent(student).hp },
+                { label: '공', val: getStudentTalent(student).atk },
+                { label: '치', val: getStudentTalent(student).heal },
+              ].map((tl, i) => (
+                <span
+                  key={i}
+                  className={
+                    tl.val >= 25
+                      ? 'text-amber-300 font-black'
+                      : tl.val > 0
+                      ? 'text-cyan-300 font-bold'
+                      : 'text-slate-600'
+                  }
+                >
+                  <span className="font-sans text-[9px] text-slate-400 mr-0.5">{tl.label}</span>
+                  {tl.val > 0 ? tl.val : '-'}
+                </span>
+              ))}
+            </div>
+          </div>
         )}
+
+        <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono">
+          <div className="flex items-center gap-1">
+            <span className="text-slate-500 font-sans">장비:</span>
+            <span
+              className={
+                student.equipment.every((e) => e === 0) ? 'text-slate-500 font-sans' : 'text-slate-300 font-semibold'
+              }
+            >
+              {formatEquipmentSummary(student.equipment)}
+            </span>
+          </div>
+          {student.favoriteItemTier > 0 && (
+            <span className="px-1.5 py-0.5 rounded bg-indigo-950/70 text-indigo-300 border border-indigo-700/50 text-[10px] font-sans font-semibold">
+              애용품 T{student.favoriteItemTier}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

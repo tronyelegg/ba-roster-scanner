@@ -1,4 +1,4 @@
-import { AttackType, DefenseType, Role, School, StudentData } from '@/types/student';
+import { AttackType, DefenseType, Role, School, StudentData, StudentTalent } from '@/types/student';
 
 export const ROLE_KO: Record<Role, string> = {
   Striker: '스트라이커',
@@ -17,6 +17,7 @@ export const DEFENSE_KO: Record<DefenseType, string> = {
   Heavy: '중장갑',
   Special: '특수장갑',
   Elastic: '탄력장갑',
+  Composite: '복합장갑',
 };
 
 export const SCHOOL_KO: Record<School, string> = {
@@ -51,6 +52,7 @@ export const DEFENSE_BADGE_STYLE: Record<DefenseType, { bg: string; text: string
   Heavy: { bg: 'bg-yellow-500/10', text: 'text-yellow-300', border: 'border-yellow-500/25', label: '중장갑' },
   Special: { bg: 'bg-blue-500/10', text: 'text-blue-300', border: 'border-blue-500/25', label: '특수장갑' },
   Elastic: { bg: 'bg-fuchsia-500/10', text: 'text-fuchsia-300', border: 'border-fuchsia-500/25', label: '탄력장갑' },
+  Composite: { bg: 'bg-teal-500/15', text: 'text-teal-300', border: 'border-teal-500/30', label: '복합장갑' },
 };
 
 export function formatSkillValue(val: number, isEx: boolean): string {
@@ -73,4 +75,19 @@ export function formatGradeText(student: StudentData): string {
 export function formatEquipmentSummary(eq: [number, number, number], separator = ' · '): string {
   if (eq[0] === 0 && eq[1] === 0 && eq[2] === 0) return '미장착';
   return eq.map((t) => (t > 0 ? `T${t}` : '-')).join(separator);
+}
+
+export function getStudentTalent(student: StudentData): StudentTalent {
+  return student.talent ?? { hp: 0, atk: 0, heal: 0 };
+}
+
+export function hasAnyTalent(student: StudentData): boolean {
+  const t = getStudentTalent(student);
+  return t.hp > 0 || t.atk > 0 || t.heal > 0;
+}
+
+export function formatTalentSummary(student: StudentData, separator = ' / '): string {
+  const t = getStudentTalent(student);
+  if (t.hp === 0 && t.atk === 0 && t.heal === 0) return '-';
+  return `${t.hp}${separator}${t.atk}${separator}${t.heal}`;
 }

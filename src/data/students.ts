@@ -10,6 +10,8 @@ export interface StudentPreset {
   attackType: AttackType;
   defenseType: DefenseType;
   school: School;
+  baseTerrain?: [string, string, string];
+  ue3Terrain?: [string, string, string];
   thumbnailUrl: string;
 }
 
@@ -107,6 +109,7 @@ export function repairStudentList(list: StudentData[]): StudentData[] {
   for (const item of list) {
     // 항상 화면에서 읽힌 이름(item.name)을 최우선 기준으로 매칭하여 잘못 매칭된 id(예: 히나 -> hina_dress)를 복구
     const preset = findPresetByName(item.name) || LOOKUP_MAP.get(item.id.toLowerCase());
+    const defaultTalent = item.talent ?? { hp: 0, atk: 0, heal: 0 };
     const repaired: StudentData = preset
       ? {
           ...item,
@@ -117,10 +120,12 @@ export function repairStudentList(list: StudentData[]): StudentData[] {
           attackType: preset.attackType,
           defenseType: preset.defenseType,
           school: preset.school,
+          talent: defaultTalent,
           thumbnailUrl: preset.thumbnailUrl,
         }
       : {
           ...item,
+          talent: defaultTalent,
           thumbnailUrl: item.thumbnailUrl?.replace('schale.gg', 'schaledb.com'),
         };
 
@@ -167,6 +172,7 @@ export function createDefaultStudentData(preset: StudentPreset): StudentData {
     equipment: [9, 9, 9],
     bond: 20,
     favoriteItemTier: 0,
+    talent: { hp: 0, atk: 0, heal: 0 },
     thumbnailUrl: preset.thumbnailUrl,
     updatedAt: new Date().toISOString(),
   };

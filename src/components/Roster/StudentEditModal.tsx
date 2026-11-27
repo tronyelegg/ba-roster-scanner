@@ -19,7 +19,10 @@ export default function StudentEditModal({
   onSave,
   onDelete,
 }: StudentEditModalProps) {
-  const [formData, setFormData] = useState<StudentData>({ ...student });
+  const [formData, setFormData] = useState<StudentData>({
+    ...student,
+    talent: student.talent ?? { hp: 0, atk: 0, heal: 0 },
+  });
 
   if (!isOpen) return null;
 
@@ -281,6 +284,70 @@ export default function StudentEditModal({
                   />
                 </div>
               ))}
+            </div>
+          </div>
+
+          {/* 능력 개방 (최대체력 / 공격력 / 치유력) */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs font-semibold text-slate-400">능력 개방 (체력 / 공격 / 치유 · 0~25)</label>
+              <div className="flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, talent: { hp: 25, atk: 25, heal: 25 } })}
+                  className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold hover:bg-emerald-500/30"
+                >
+                  25/25/25
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, talent: { hp: 25, atk: 25, heal: 0 } })}
+                  className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold"
+                >
+                  25/25/0
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, talent: { hp: 0, atk: 0, heal: 0 } })}
+                  className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 hover:bg-slate-700 font-bold"
+                >
+                  초기화
+                </button>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { key: 'hp' as const, label: '최대체력' },
+                { key: 'atk' as const, label: '공격력' },
+                { key: 'heal' as const, label: '치유력' },
+              ].map((item) => {
+                const curTalent = formData.talent ?? { hp: 0, atk: 0, heal: 0 };
+                return (
+                  <div
+                    key={item.key}
+                    className="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 flex items-center justify-between"
+                  >
+                    <span className="text-[11px] text-slate-400">{item.label}</span>
+                    <div className="flex items-center gap-0.5">
+                      <span className="text-[10px] text-slate-500 font-mono">Lv.</span>
+                      <input
+                        type="number"
+                        min="0"
+                        max="25"
+                        value={curTalent[item.key]}
+                        onChange={(e) => {
+                          const val = Math.max(0, Math.min(25, Number(e.target.value)));
+                          setFormData({
+                            ...formData,
+                            talent: { ...curTalent, [item.key]: val },
+                          });
+                        }}
+                        className="w-10 bg-transparent font-mono font-bold text-emerald-300 text-right focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 

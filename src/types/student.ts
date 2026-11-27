@@ -1,5 +1,5 @@
 export type AttackType = 'Explosive' | 'Piercing' | 'Mystic' | 'Sonic';
-export type DefenseType = 'Light' | 'Heavy' | 'Special' | 'Elastic';
+export type DefenseType = 'Light' | 'Heavy' | 'Special' | 'Elastic' | 'Composite';
 export type Role = 'Striker' | 'Special';
 export type Position = 'Front' | 'Middle' | 'Back';
 export type School = 
@@ -28,6 +28,12 @@ export interface StudentSkills {
   sub: number;      // 1 ~ 10
 }
 
+export interface StudentTalent {
+  hp: number;   // 최대체력 능력개방 (0 ~ 25)
+  atk: number;  // 공격력 능력개방 (0 ~ 25)
+  heal: number; // 치유력 능력개방 (0 ~ 25)
+}
+
 export interface StudentEquipment {
   slot1: number; // T1 ~ T9 (모자, 장갑, 신발)
   slot2: number; // T1 ~ T9 (헤어핀, 배지, 부적)
@@ -49,9 +55,10 @@ export interface StudentData {
   weaponStar: number;      // 0 (없음), 1 (전1), 2 (전2), 3 (전3)
   weaponLevel: number;     // 1 ~ 50
   skills: StudentSkills;
-  equipment: [number, number, number]; // [T9, T9, T8]
+  equipment: [number, number, number]; // [T10, T10, T10]
   bond: number;            // 인연 랭크 1 ~ 100
   favoriteItemTier: number;// 애용품 티어 (0, 1, 2)
+  talent?: StudentTalent;  // 능력개방 (최대체력/공격력/치유력 각 0~25)
   
   // 메타 정보
   thumbnailUrl?: string;

@@ -8,6 +8,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10000.webp"
   },
   {
@@ -19,6 +29,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10001.webp"
   },
   {
@@ -30,6 +50,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10002.webp"
   },
   {
@@ -41,6 +71,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Trinity",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10003.webp"
   },
   {
@@ -52,6 +92,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "R",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10004.webp"
   },
   {
@@ -63,6 +113,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Abydos",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10005.webp"
   },
   {
@@ -74,6 +134,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "R",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10006.webp"
   },
   {
@@ -85,6 +155,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "R",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10007.webp"
   },
   {
@@ -96,6 +176,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10008.webp"
   },
   {
@@ -107,6 +197,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10009.webp"
   },
   {
@@ -118,6 +218,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Abydos",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10010.webp"
   },
   {
@@ -129,6 +239,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Shanhaijing",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10011.webp"
   },
   {
@@ -140,6 +260,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10012.webp"
   },
   {
@@ -151,6 +281,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10013.webp"
   },
   {
@@ -162,6 +302,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10014.webp"
   },
   {
@@ -173,6 +323,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10015.webp"
   },
   {
@@ -184,6 +344,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10016.webp"
   },
   {
@@ -195,6 +365,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "RedWinter",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10017.webp"
   },
   {
@@ -206,6 +386,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10018.webp"
   },
   {
@@ -217,6 +407,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10019.webp"
   },
   {
@@ -228,6 +428,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10020.webp"
   },
   {
@@ -239,6 +449,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "Trinity",
+    "baseTerrain": [
+      "R",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10021.webp"
   },
   {
@@ -250,6 +470,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10022.webp"
   },
   {
@@ -261,6 +491,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Gehenna",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10023.webp"
   },
   {
@@ -272,6 +512,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Abydos",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10024.webp"
   },
   {
@@ -283,6 +533,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Shanhaijing",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10025.webp"
   },
   {
@@ -294,6 +554,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10026.webp"
   },
   {
@@ -305,6 +575,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Millennium",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10027.webp"
   },
   {
@@ -316,6 +596,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10028.webp"
   },
   {
@@ -327,6 +617,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10029.webp"
   },
   {
@@ -338,6 +638,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "Gehenna",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10030.webp"
   },
   {
@@ -349,6 +659,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "Gehenna",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10031.webp"
   },
   {
@@ -360,6 +680,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10032.webp"
   },
   {
@@ -371,6 +701,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "G",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "G",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10033.webp"
   },
   {
@@ -382,6 +722,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10034.webp"
   },
   {
@@ -393,6 +743,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10035.webp"
   },
   {
@@ -404,6 +764,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10036.webp"
   },
   {
@@ -415,6 +785,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "RedWinter",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10037.webp"
   },
   {
@@ -426,6 +806,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "SRT",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10038.webp"
   },
   {
@@ -437,6 +827,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "SRT",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10039.webp"
   },
   {
@@ -448,6 +848,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10040.webp"
   },
   {
@@ -459,6 +869,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Arius",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10041.webp"
   },
   {
@@ -470,6 +890,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Arius",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10042.webp"
   },
   {
@@ -481,6 +911,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10043.webp"
   },
   {
@@ -492,6 +932,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Abydos",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10044.webp"
   },
   {
@@ -503,6 +953,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Abydos",
+    "baseTerrain": [
+      "G",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "G",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10045.webp"
   },
   {
@@ -514,6 +974,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10046.webp"
   },
   {
@@ -525,6 +995,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10047.webp"
   },
   {
@@ -536,6 +1016,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Arius",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10048.webp"
   },
   {
@@ -547,6 +1037,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10049.webp"
   },
   {
@@ -558,6 +1058,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "Shanhaijing",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10050.webp"
   },
   {
@@ -569,6 +1079,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Millennium",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10051.webp"
   },
   {
@@ -580,6 +1100,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Millennium",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10052.webp"
   },
   {
@@ -591,6 +1121,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10053.webp"
   },
   {
@@ -602,6 +1142,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10054.webp"
   },
   {
@@ -613,6 +1163,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "RedWinter",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10055.webp"
   },
   {
@@ -624,6 +1184,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10056.webp"
   },
   {
@@ -635,6 +1205,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Gehenna",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10057.webp"
   },
   {
@@ -646,6 +1226,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10058.webp"
   },
   {
@@ -657,6 +1247,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Trinity",
+    "baseTerrain": [
+      "R",
+      "G",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "G",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10059.webp"
   },
   {
@@ -668,6 +1268,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Gehenna",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10060.webp"
   },
   {
@@ -679,6 +1289,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10061.webp"
   },
   {
@@ -690,6 +1310,16 @@
     "attackType": "Explosive",
     "defenseType": "Elastic",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10062.webp"
   },
   {
@@ -701,6 +1331,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10063.webp"
   },
   {
@@ -712,6 +1352,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Gehenna",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10064.webp"
   },
   {
@@ -723,6 +1373,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10065.webp"
   },
   {
@@ -734,6 +1394,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10066.webp"
   },
   {
@@ -745,6 +1415,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10067.webp"
   },
   {
@@ -756,6 +1436,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10068.webp"
   },
   {
@@ -767,6 +1457,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Shanhaijing",
+    "baseTerrain": [
+      "R",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10069.webp"
   },
   {
@@ -778,6 +1478,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Shanhaijing",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10070.webp"
   },
   {
@@ -789,6 +1499,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "SRT",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10071.webp"
   },
   {
@@ -800,6 +1520,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "SRT",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10072.webp"
   },
   {
@@ -811,6 +1541,16 @@
     "attackType": "Piercing",
     "defenseType": "Elastic",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10073.webp"
   },
   {
@@ -822,6 +1562,16 @@
     "attackType": "Sonic",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "G",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "G",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10074.webp"
   },
   {
@@ -833,6 +1583,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "RedWinter",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10075.webp"
   },
   {
@@ -844,6 +1604,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Millennium",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10076.webp"
   },
   {
@@ -855,6 +1625,16 @@
     "attackType": "Sonic",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10077.webp"
   },
   {
@@ -866,6 +1646,16 @@
     "attackType": "Sonic",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10078.webp"
   },
   {
@@ -877,6 +1667,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Tokiwadai",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10079.webp"
   },
   {
@@ -888,6 +1688,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Tokiwadai",
+    "baseTerrain": [
+      "G",
+      "R",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10080.webp"
   },
   {
@@ -899,6 +1709,16 @@
     "attackType": "Sonic",
     "defenseType": "Heavy",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10081.webp"
   },
   {
@@ -910,6 +1730,16 @@
     "attackType": "Sonic",
     "defenseType": "Heavy",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10082.webp"
   },
   {
@@ -921,6 +1751,16 @@
     "attackType": "Sonic",
     "defenseType": "Heavy",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10083.webp"
   },
   {
@@ -932,6 +1772,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10084.webp"
   },
   {
@@ -943,6 +1793,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10085.webp"
   },
   {
@@ -954,6 +1814,16 @@
     "attackType": "Explosive",
     "defenseType": "Elastic",
     "school": "Gehenna",
+    "baseTerrain": [
+      "R",
+      "G",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "G",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10086.webp"
   },
   {
@@ -965,6 +1835,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Gehenna",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10087.webp"
   },
   {
@@ -976,6 +1856,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10088.webp"
   },
   {
@@ -987,6 +1877,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10089.webp"
   },
   {
@@ -998,6 +1898,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10090.webp"
   },
   {
@@ -1009,6 +1919,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10091.webp"
   },
   {
@@ -1020,6 +1940,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10092.webp"
   },
   {
@@ -1031,6 +1961,16 @@
     "attackType": "Sonic",
     "defenseType": "Light",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10093.webp"
   },
   {
@@ -1042,6 +1982,16 @@
     "attackType": "Sonic",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10094.webp"
   },
   {
@@ -1053,6 +2003,16 @@
     "attackType": "Sonic",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10095.webp"
   },
   {
@@ -1064,6 +2024,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Valkyrie",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10096.webp"
   },
   {
@@ -1075,6 +2045,16 @@
     "attackType": "Sonic",
     "defenseType": "Special",
     "school": "SRT",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10097.webp"
   },
   {
@@ -1086,6 +2066,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Abydos",
+    "baseTerrain": [
+      "G",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "G",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10098.webp"
   },
   {
@@ -1097,6 +2087,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Abydos",
+    "baseTerrain": [
+      "R",
+      "G",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10100.webp"
   },
   {
@@ -1108,6 +2108,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Arius",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10101.webp"
   },
   {
@@ -1119,6 +2129,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Arius",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10102.webp"
   },
   {
@@ -1130,6 +2150,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "RedWinter",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10103.webp"
   },
   {
@@ -1141,6 +2171,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Shanhaijing",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10104.webp"
   },
   {
@@ -1152,6 +2192,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10105.webp"
   },
   {
@@ -1163,6 +2213,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10106.webp"
   },
   {
@@ -1174,6 +2234,16 @@
     "attackType": "Sonic",
     "defenseType": "Special",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10107.webp"
   },
   {
@@ -1185,6 +2255,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Millennium",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10108.webp"
   },
   {
@@ -1196,6 +2276,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10109.webp"
   },
   {
@@ -1207,6 +2297,16 @@
     "attackType": "Piercing",
     "defenseType": "Elastic",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10110.webp"
   },
   {
@@ -1218,6 +2318,16 @@
     "attackType": "Piercing",
     "defenseType": "Elastic",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "G",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10111.webp"
   },
   {
@@ -1229,6 +2339,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10112.webp"
   },
   {
@@ -1240,6 +2360,16 @@
     "attackType": "Sonic",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10113.webp"
   },
   {
@@ -1251,6 +2381,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "Gehenna",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10114.webp"
   },
   {
@@ -1262,6 +2402,16 @@
     "attackType": "Sonic",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10115.webp"
   },
   {
@@ -1273,6 +2423,16 @@
     "attackType": "Sonic",
     "defenseType": "Light",
     "school": "Arius",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10116.webp"
   },
   {
@@ -1284,6 +2444,16 @@
     "attackType": "Sonic",
     "defenseType": "Light",
     "school": "Highlander",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10117.webp"
   },
   {
@@ -1295,6 +2465,16 @@
     "attackType": "Sonic",
     "defenseType": "Light",
     "school": "Highlander",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10118.webp"
   },
   {
@@ -1306,6 +2486,16 @@
     "attackType": "Sonic",
     "defenseType": "Elastic",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10119.webp"
   },
   {
@@ -1317,6 +2507,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10120.webp"
   },
   {
@@ -1328,6 +2528,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10121.webp"
   },
   {
@@ -1339,6 +2549,16 @@
     "attackType": "Sonic",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "G",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "G",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10122.webp"
   },
   {
@@ -1350,6 +2570,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10123.webp"
   },
   {
@@ -1361,6 +2591,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Trinity",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10124.webp"
   },
   {
@@ -1372,6 +2612,16 @@
     "attackType": "Sonic",
     "defenseType": "Special",
     "school": "WildHunt",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10125.webp"
   },
   {
@@ -1383,6 +2633,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "WildHunt",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10126.webp"
   },
   {
@@ -1394,6 +2654,16 @@
     "attackType": "Sonic",
     "defenseType": "Elastic",
     "school": "WildHunt",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10127.webp"
   },
   {
@@ -1405,6 +2675,16 @@
     "attackType": "Sonic",
     "defenseType": "Special",
     "school": "WildHunt",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10128.webp"
   },
   {
@@ -1416,6 +2696,16 @@
     "attackType": "Sonic",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10129.webp"
   },
   {
@@ -1427,6 +2717,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Arius",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10130.webp"
   },
   {
@@ -1438,6 +2738,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "RedWinter",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10131.webp"
   },
   {
@@ -1449,6 +2759,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10132.webp"
   },
   {
@@ -1460,6 +2780,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10133.webp"
   },
   {
@@ -1469,8 +2799,18 @@
     "enName": "Aris (Armed)",
     "role": "Striker",
     "attackType": "Mystic",
-    "defenseType": "Elastic",
+    "defenseType": "Composite",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10134.webp"
   },
   {
@@ -1480,8 +2820,18 @@
     "enName": "Kei",
     "role": "Striker",
     "attackType": "Mystic",
-    "defenseType": "Elastic",
+    "defenseType": "Composite",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10135.webp"
   },
   {
@@ -1493,6 +2843,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10136.webp"
   },
   {
@@ -1504,6 +2864,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "Valkyrie",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10137.webp"
   },
   {
@@ -1515,6 +2885,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "WildHunt",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10138.webp"
   },
   {
@@ -1526,6 +2906,16 @@
     "attackType": "Explosive",
     "defenseType": "Elastic",
     "school": "SRT",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10139.webp"
   },
   {
@@ -1537,6 +2927,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "SRT",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10140.webp"
   },
   {
@@ -1548,6 +2948,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10141.webp"
   },
   {
@@ -1559,6 +2969,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10142.webp"
   },
   {
@@ -1570,6 +2990,16 @@
     "attackType": "Sonic",
     "defenseType": "Light",
     "school": "Shanhaijing",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10143.webp"
   },
   {
@@ -1581,6 +3011,16 @@
     "attackType": "Sonic",
     "defenseType": "Light",
     "school": "Shanhaijing",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10144.webp"
   },
   {
@@ -1592,6 +3032,16 @@
     "attackType": "Sonic",
     "defenseType": "Elastic",
     "school": "Shanhaijing",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10145.webp"
   },
   {
@@ -1603,6 +3053,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10146.webp"
   },
   {
@@ -1614,6 +3074,16 @@
     "attackType": "Sonic",
     "defenseType": "Elastic",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10147.webp"
   },
   {
@@ -1625,6 +3095,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "G",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10148.webp"
   },
   {
@@ -1636,6 +3116,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Odyssey",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10149.webp"
   },
   {
@@ -1647,6 +3137,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Odyssey",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10150.webp"
   },
   {
@@ -1658,6 +3158,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "RedWinter",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10151.webp"
   },
   {
@@ -1669,6 +3179,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "WildHunt",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10152.webp"
   },
   {
@@ -1680,6 +3200,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10153.webp"
   },
   {
@@ -1691,6 +3221,16 @@
     "attackType": "Sonic",
     "defenseType": "Special",
     "school": "WildHunt",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/10154.webp"
   },
   {
@@ -1702,6 +3242,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "G",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/13000.webp"
   },
   {
@@ -1713,6 +3263,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "G",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/13001.webp"
   },
   {
@@ -1724,6 +3284,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "G",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/13002.webp"
   },
   {
@@ -1735,6 +3305,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "G",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/13003.webp"
   },
   {
@@ -1746,6 +3326,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Abydos",
+    "baseTerrain": [
+      "G",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "G",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/13004.webp"
   },
   {
@@ -1757,6 +3347,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/13005.webp"
   },
   {
@@ -1768,6 +3368,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "G",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/13006.webp"
   },
   {
@@ -1779,6 +3389,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Gehenna",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/13007.webp"
   },
   {
@@ -1790,6 +3410,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Abydos",
+    "baseTerrain": [
+      "G",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/13008.webp"
   },
   {
@@ -1801,6 +3431,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "G",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "G",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/13009.webp"
   },
   {
@@ -1812,6 +3452,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/13010.webp"
   },
   {
@@ -1823,6 +3473,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "G",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/13011.webp"
   },
   {
@@ -1834,6 +3494,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Valkyrie",
+    "baseTerrain": [
+      "R",
+      "G",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/13012.webp"
   },
   {
@@ -1845,6 +3515,16 @@
     "attackType": "Sonic",
     "defenseType": "Heavy",
     "school": "RedWinter",
+    "baseTerrain": [
+      "G",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "G",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/13013.webp"
   },
   {
@@ -1856,6 +3536,16 @@
     "attackType": "Sonic",
     "defenseType": "Special",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/13014.webp"
   },
   {
@@ -1867,6 +3557,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Gehenna",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16000.webp"
   },
   {
@@ -1878,6 +3578,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "Y",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16001.webp"
   },
   {
@@ -1889,6 +3599,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "Y",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16002.webp"
   },
   {
@@ -1900,6 +3620,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "Y",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16003.webp"
   },
   {
@@ -1911,6 +3641,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16004.webp"
   },
   {
@@ -1922,6 +3662,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16005.webp"
   },
   {
@@ -1933,6 +3683,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Gehenna",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16006.webp"
   },
   {
@@ -1944,6 +3704,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "RedWinter",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16007.webp"
   },
   {
@@ -1955,6 +3725,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Valkyrie",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16008.webp"
   },
   {
@@ -1966,6 +3746,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "Y",
+      "Y",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16009.webp"
   },
   {
@@ -1977,6 +3767,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16010.webp"
   },
   {
@@ -1988,6 +3788,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16011.webp"
   },
   {
@@ -1999,6 +3809,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "Y",
+      "Y",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16012.webp"
   },
   {
@@ -2010,6 +3830,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "Y",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16013.webp"
   },
   {
@@ -2021,6 +3851,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16014.webp"
   },
   {
@@ -2032,6 +3872,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16015.webp"
   },
   {
@@ -2043,6 +3893,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "Y",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16016.webp"
   },
   {
@@ -2054,6 +3914,16 @@
     "attackType": "Sonic",
     "defenseType": "Light",
     "school": "Highlander",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16017.webp"
   },
   {
@@ -2065,6 +3935,16 @@
     "attackType": "Sonic",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "G",
+      "G",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16018.webp"
   },
   {
@@ -2076,6 +3956,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16019.webp"
   },
   {
@@ -2087,6 +3977,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "SRT",
+    "baseTerrain": [
+      "Y",
+      "Y",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/16020.webp"
   },
   {
@@ -2098,6 +3998,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20000.webp"
   },
   {
@@ -2109,6 +4019,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Millennium",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20001.webp"
   },
   {
@@ -2120,6 +4040,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Shanhaijing",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20002.webp"
   },
   {
@@ -2131,6 +4061,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20003.webp"
   },
   {
@@ -2142,6 +4082,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20004.webp"
   },
   {
@@ -2153,6 +4103,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20005.webp"
   },
   {
@@ -2164,6 +4124,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "Shanhaijing",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20006.webp"
   },
   {
@@ -2175,6 +4145,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Other",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20007.webp"
   },
   {
@@ -2186,6 +4166,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20008.webp"
   },
   {
@@ -2197,6 +4187,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "RedWinter",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20009.webp"
   },
   {
@@ -2208,6 +4208,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "RedWinter",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20010.webp"
   },
   {
@@ -2219,6 +4229,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "Abydos",
+    "baseTerrain": [
+      "R",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20011.webp"
   },
   {
@@ -2230,6 +4250,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "Gehenna",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20012.webp"
   },
   {
@@ -2241,6 +4271,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20013.webp"
   },
   {
@@ -2252,6 +4292,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "SRT",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20014.webp"
   },
   {
@@ -2263,6 +4313,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20015.webp"
   },
   {
@@ -2274,6 +4334,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20016.webp"
   },
   {
@@ -2285,6 +4355,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Arius",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20017.webp"
   },
   {
@@ -2296,6 +4376,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "SRT",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20018.webp"
   },
   {
@@ -2307,6 +4397,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20019.webp"
   },
   {
@@ -2318,6 +4418,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20020.webp"
   },
   {
@@ -2329,6 +4439,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20021.webp"
   },
   {
@@ -2340,6 +4460,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "Gehenna",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20022.webp"
   },
   {
@@ -2351,6 +4481,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Valkyrie",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20023.webp"
   },
   {
@@ -2362,6 +4502,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20024.webp"
   },
   {
@@ -2373,6 +4523,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Gehenna",
+    "baseTerrain": [
+      "R",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20025.webp"
   },
   {
@@ -2384,6 +4544,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "RedWinter",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20026.webp"
   },
   {
@@ -2395,6 +4565,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "Abydos",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20027.webp"
   },
   {
@@ -2406,6 +4586,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Trinity",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20028.webp"
   },
   {
@@ -2417,6 +4607,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20029.webp"
   },
   {
@@ -2428,6 +4628,16 @@
     "attackType": "Sonic",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20030.webp"
   },
   {
@@ -2439,6 +4649,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "RedWinter",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20031.webp"
   },
   {
@@ -2450,6 +4670,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Millennium",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20032.webp"
   },
   {
@@ -2461,6 +4691,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "Gehenna",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20033.webp"
   },
   {
@@ -2472,6 +4712,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Gehenna",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20034.webp"
   },
   {
@@ -2483,6 +4733,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20035.webp"
   },
   {
@@ -2494,6 +4754,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Abydos",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20036.webp"
   },
   {
@@ -2505,6 +4775,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Valkyrie",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20037.webp"
   },
   {
@@ -2516,6 +4796,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "RedWinter",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20038.webp"
   },
   {
@@ -2527,6 +4817,16 @@
     "attackType": "Sonic",
     "defenseType": "Elastic",
     "school": "Shanhaijing",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20039.webp"
   },
   {
@@ -2538,6 +4838,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20040.webp"
   },
   {
@@ -2549,6 +4859,16 @@
     "attackType": "Mystic",
     "defenseType": "Elastic",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "G",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20041.webp"
   },
   {
@@ -2560,6 +4880,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Millennium",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20042.webp"
   },
   {
@@ -2571,6 +4901,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20043.webp"
   },
   {
@@ -2582,6 +4922,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20044.webp"
   },
   {
@@ -2593,6 +4943,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "SS",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20045.webp"
   },
   {
@@ -2604,6 +4964,16 @@
     "attackType": "Sonic",
     "defenseType": "Heavy",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20046.webp"
   },
   {
@@ -2615,6 +4985,16 @@
     "attackType": "Sonic",
     "defenseType": "Heavy",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20047.webp"
   },
   {
@@ -2626,6 +5006,16 @@
     "attackType": "Sonic",
     "defenseType": "Elastic",
     "school": "Trinity",
+    "baseTerrain": [
+      "G",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "G",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20048.webp"
   },
   {
@@ -2637,6 +5027,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Arius",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20049.webp"
   },
   {
@@ -2648,6 +5048,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "WildHunt",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20050.webp"
   },
   {
@@ -2659,6 +5069,16 @@
     "attackType": "Sonic",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20051.webp"
   },
   {
@@ -2670,6 +5090,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "RedWinter",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20052.webp"
   },
   {
@@ -2681,6 +5111,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20053.webp"
   },
   {
@@ -2692,6 +5132,16 @@
     "attackType": "Piercing",
     "defenseType": "Elastic",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20054.webp"
   },
   {
@@ -2703,6 +5153,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20055.webp"
   },
   {
@@ -2714,6 +5174,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "R",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20056.webp"
   },
   {
@@ -2725,6 +5195,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20057.webp"
   },
   {
@@ -2736,6 +5216,16 @@
     "attackType": "Sonic",
     "defenseType": "Light",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "Y",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20058.webp"
   },
   {
@@ -2747,6 +5237,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "SS",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20059.webp"
   },
   {
@@ -2758,6 +5258,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "SS",
+      "G",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20060.webp"
   },
   {
@@ -2769,6 +5279,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "Gehenna",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "R",
+      "Y",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20061.webp"
   },
   {
@@ -2780,6 +5300,16 @@
     "attackType": "Sonic",
     "defenseType": "Light",
     "school": "RedWinter",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20062.webp"
   },
   {
@@ -2791,6 +5321,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20063.webp"
   },
   {
@@ -2802,6 +5342,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "WildHunt",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "R",
+      "SS"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/20064.webp"
   },
   {
@@ -2813,6 +5363,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Trinity",
+    "baseTerrain": [
+      "G",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/23000.webp"
   },
   {
@@ -2824,6 +5384,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "G",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "G",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/23001.webp"
   },
   {
@@ -2835,6 +5405,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "G",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/23002.webp"
   },
   {
@@ -2846,6 +5426,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/23003.webp"
   },
   {
@@ -2857,6 +5447,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/23004.webp"
   },
   {
@@ -2868,6 +5468,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Abydos",
+    "baseTerrain": [
+      "R",
+      "G",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/23005.webp"
   },
   {
@@ -2879,6 +5489,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "G",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "G",
+      "G",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/23006.webp"
   },
   {
@@ -2890,6 +5510,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "G",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/23007.webp"
   },
   {
@@ -2901,6 +5531,16 @@
     "attackType": "Mystic",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "R",
+      "G",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/23008.webp"
   },
   {
@@ -2912,6 +5552,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Gehenna",
+    "baseTerrain": [
+      "Y",
+      "Y",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26000.webp"
   },
   {
@@ -2923,6 +5573,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Millennium",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26001.webp"
   },
   {
@@ -2934,6 +5594,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Gehenna",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26002.webp"
   },
   {
@@ -2945,6 +5615,16 @@
     "attackType": "Mystic",
     "defenseType": "Light",
     "school": "Trinity",
+    "baseTerrain": [
+      "G",
+      "R",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26003.webp"
   },
   {
@@ -2956,6 +5636,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "Trinity",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26004.webp"
   },
   {
@@ -2967,6 +5657,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Trinity",
+    "baseTerrain": [
+      "Y",
+      "Y",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26005.webp"
   },
   {
@@ -2978,6 +5678,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "RedWinter",
+    "baseTerrain": [
+      "Y",
+      "Y",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26006.webp"
   },
   {
@@ -2989,6 +5699,16 @@
     "attackType": "Piercing",
     "defenseType": "Light",
     "school": "Abydos",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "G",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26007.webp"
   },
   {
@@ -3000,6 +5720,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Hyakkiyako",
+    "baseTerrain": [
+      "Y",
+      "Y",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26008.webp"
   },
   {
@@ -3011,6 +5741,16 @@
     "attackType": "Explosive",
     "defenseType": "Elastic",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "R",
+      "G"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26009.webp"
   },
   {
@@ -3022,6 +5762,16 @@
     "attackType": "Explosive",
     "defenseType": "Light",
     "school": "SRT",
+    "baseTerrain": [
+      "R",
+      "Y",
+      "G"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26010.webp"
   },
   {
@@ -3033,6 +5783,16 @@
     "attackType": "Piercing",
     "defenseType": "Special",
     "school": "Sakugawa",
+    "baseTerrain": [
+      "R",
+      "G",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "R",
+      "G",
+      "G"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26011.webp"
   },
   {
@@ -3044,6 +5804,16 @@
     "attackType": "Mystic",
     "defenseType": "Heavy",
     "school": "Valkyrie",
+    "baseTerrain": [
+      "Y",
+      "Y",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26012.webp"
   },
   {
@@ -3055,6 +5825,16 @@
     "attackType": "Sonic",
     "defenseType": "Special",
     "school": "Arius",
+    "baseTerrain": [
+      "Y",
+      "Y",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26013.webp"
   },
   {
@@ -3066,6 +5846,16 @@
     "attackType": "Explosive",
     "defenseType": "Heavy",
     "school": "Millennium",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26014.webp"
   },
   {
@@ -3077,6 +5867,16 @@
     "attackType": "Sonic",
     "defenseType": "Special",
     "school": "Trinity",
+    "baseTerrain": [
+      "G",
+      "Y",
+      "R"
+    ],
+    "ue3Terrain": [
+      "G",
+      "Y",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26015.webp"
   },
   {
@@ -3088,6 +5888,16 @@
     "attackType": "Piercing",
     "defenseType": "Heavy",
     "school": "Gehenna",
+    "baseTerrain": [
+      "Y",
+      "G",
+      "R"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "R"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26016.webp"
   },
   {
@@ -3099,6 +5909,16 @@
     "attackType": "Explosive",
     "defenseType": "Special",
     "school": "RedWinter",
+    "baseTerrain": [
+      "Y",
+      "Y",
+      "Y"
+    ],
+    "ue3Terrain": [
+      "Y",
+      "G",
+      "Y"
+    ],
     "thumbnailUrl": "https://schaledb.com/images/student/icon/26017.webp"
   }
 ]
