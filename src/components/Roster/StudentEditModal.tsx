@@ -6,10 +6,12 @@ import { X, Trash2, Check, Sparkles, Volume2 } from 'lucide-react';
 import { findPresetByName } from '@/data/students';
 import { sound } from '@/lib/sound';
 import { SCHOOL_KO, ROLE_KO, ATTACK_BADGE_STYLE, DEFENSE_BADGE_STYLE } from '@/lib/labels';
+import { getStudentNicknames } from '@/lib/search';
 
 interface StudentEditModalProps {
   student: StudentData;
   isOpen: boolean;
+  isNewRegistration?: boolean;
   onClose: () => void;
   onSave: (updated: StudentData) => void;
   onDelete: (id: string) => void;
@@ -18,6 +20,7 @@ interface StudentEditModalProps {
 export default function StudentEditModal({
   student,
   isOpen,
+  isNewRegistration = false,
   onClose,
   onSave,
   onDelete,
@@ -144,14 +147,26 @@ export default function StudentEditModal({
             )}
 
             <div className="transform -skew-x-6 bg-[#1E3148] text-white px-3.5 py-2 rounded-lg shadow-md border border-white/80">
-              <div className="skew-x-6 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-full bg-[#FF6EA9] text-white text-xs font-black">
-                    ♥ {formData.bond}
-                  </span>
-                  <span className="text-lg font-extrabold tracking-tight">{formData.name}</span>
+              <div className="skew-x-6 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded-full bg-[#FF6EA9] text-white text-xs font-black flex-shrink-0">
+                      ♥ {formData.bond}
+                    </span>
+                    <span className="text-lg font-extrabold tracking-tight truncate">{formData.name}</span>
+                  </div>
+                  {(preset?.enName || formData.originalName) && (
+                    <div className="text-[11px] text-[#9BD8FF] font-medium mt-0.5 truncate">
+                      {preset?.enName || formData.originalName}
+                      {getStudentNicknames(formData.id).length > 0 && (
+                        <span className="text-white/60 ml-1.5">
+                          · {getStudentNicknames(formData.id).slice(0, 4).join(', ')}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 flex-shrink-0">
                   <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-xs ${atkStyle.bg} text-white`}>
                     {atkStyle.label}
                   </span>
@@ -175,9 +190,11 @@ export default function StudentEditModal({
           {/* 모달 상단 탭 헤더 */}
           <div className="ba-navy-bar px-5 py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-extrabold tracking-tight text-white">학생 육성 기록 보정</span>
+              <span className="text-sm font-extrabold tracking-tight text-white">
+                {isNewRegistration ? '미보유 학생 → 보유 명부 등록' : '학생 육성 기록 보정'}
+              </span>
               <span className="text-[11px] px-2 py-0.5 rounded bg-[#3AC8FF]/20 text-[#7CE0FF] font-ba-display italic font-bold">
-                BASIC INFO
+                {isNewRegistration ? 'NEW ENTRY' : 'BASIC INFO'}
               </span>
             </div>
             <button
@@ -440,19 +457,23 @@ export default function StudentEditModal({
 
             {/* 하단 액션 버튼 */}
             <div className="pt-2 flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  if (confirm(`'${formData.name}' 학생을 명부에서 삭제하시겠습니까?`)) {
-                    onDelete(formData.id);
-                    onClose();
-                  }
-                }}
-                className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                삭제
-              </button>
+              {!isNewRegistration ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (confirm(`'${formData.name}' 학생을 명부에서 삭제하시겠습니까?`)) {
+                      onDelete(formData.id);
+                      onClose();
+                    }
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  삭제
+                </button>
+              ) : (
+                <span />
+              )}
 
               <div className="flex items-center gap-2.5">
                 <button
@@ -468,7 +489,7 @@ export default function StudentEditModal({
                 >
                   <span className="ba-unskew inline-flex items-center gap-1.5">
                     <Check className="w-4 h-4 stroke-[3]" />
-                    저장하기
+                    {isNewRegistration ? '보유 학생으로 등록' : '저장하기'}
                   </span>
                 </button>
               </div>

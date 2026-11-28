@@ -4,6 +4,8 @@ import React, { useState, useMemo } from 'react';
 import { StudentData, AttackType, Role } from '@/types/student';
 import StudentCard from './StudentCard';
 import StudentEditModal from './StudentEditModal';
+import RosterPngModal, { RosterCardEntry } from './RosterPngModal';
+import RosterSyncModal from './RosterSyncModal';
 import {
   Search,
   Filter,
@@ -19,8 +21,19 @@ import {
   FileSpreadsheet,
   Check,
   X,
+  Image as ImageIcon,
+  Link2,
+  PlusCircle,
+  ExternalLink,
 } from 'lucide-react';
-import { getSamplePresets, createDefaultStudentData, repairStudentList } from '@/data/students';
+import {
+  STUDENT_PRESETS,
+  StudentPreset,
+  findPresetByName,
+  getSamplePresets,
+  createDefaultStudentData,
+  repairStudentList,
+} from '@/data/students';
 import {
   ROLE_KO,
   ATTACK_KO,
@@ -36,6 +49,7 @@ import {
   hasAnyTalent,
   formatTalentSummary,
 } from '@/lib/labels';
+import { matchesStudentQuery } from '@/lib/search';
 
 interface RosterViewProps {
   students: StudentData[];
@@ -45,57 +59,128 @@ interface RosterViewProps {
   onBulkLoad: (students: StudentData[]) => void;
 }
 
+type OwnershipFilter = 'owned' | 'all' | 'unowned';
+
+function createUnownedPlaceholder(preset: StudentPreset): StudentData {
+  return {
+    id: preset.id,
+    name: preset.name,
+    originalName: preset.enName,
+    role: preset.role,
+    attackType: preset.attackType,
+    defenseType: preset.defenseType,
+    school: preset.school,
+    level: 1,
+    star: 3,
+    weaponStar: 0,
+    weaponLevel: 0,
+    skills: { ex: 1, basic: 1, enhanced: 1, sub: 1 },
+    equipment: [0, 0, 0],
+    bond: 1,
+    favoriteItemTier: 0,
+    talent: { hp: 0, atk: 0, heal: 0 },
+    thumbnailUrl: preset.thumbnailUrl,
+    updatedAt: '',
+  };
+}
+
 export default function RosterView({
   students,
   onUpdateStudent,
   onDeleteStudent,
+  onAddStudent,
   onBulkLoad,
 }: RosterViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [ownershipFilter, setOwnershipFilter] = useState<OwnershipFilter>('owned');
   const [selectedAttackType, setSelectedAttackType] = useState<AttackType | 'ALL'>('ALL');
   const [selectedRole, setSelectedRole] = useState<Role | 'ALL'>('ALL');
   const [sortBy, setSortBy] = useState<'level' | 'weapon' | 'name' | 'bond' | 'recent'>('recent');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
 
-  const [editingStudent, setEditingStudent] = useState<StudentData | null>(null);
+  const [editingState, setEditingState] = useState<{ student: StudentData; isNew: boolean } | null>(null);
   const [selectionMode, setSelectionMode] = useState<boolean>(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
+  const [isPngModalOpen, setIsPngModalOpen] = useState<boolean>(false);
+  const [isSyncModalOpen, setIsSyncModalOpen] = useState<boolean>(false);
+
+  const ownedMap = useMemo(() => {
+    const map = new Map<string, StudentData>();
+    for (const s of students) map.set(s.id, s);
+    return map;
+  }, [students]);
+
   const stats = useMemo(() => {
     const total = students.length;
+    const totalDb = STUDENT_PRESETS.length;
+    const rate = totalDb > 0 ? Math.min(100, Math.round((total / totalDb) * 1000) / 10) : 0;
     const weapon3Count = students.filter((s) => s.weaponStar >= 3).length;
     const mmmmCount = students.filter(
       (s) => s.skills.ex === 5 && s.skills.basic === 10 && s.skills.enhanced === 10 && s.skills.sub === 10
     ).length;
     const avgLevel = total > 0 ? Math.round(students.reduce((acc, s) => acc + s.level, 0) / total) : 0;
-    return { total, weapon3Count, mmmmCount, avgLevel };
+    return { total, totalDb, unownedCount: Math.max(0, totalDb - total), rate, weapon3Count, mmmmCount, avgLevel };
   }, [students]);
 
-  const filteredStudents = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return students
-      .filter((s) => {
-        const schoolKo = SCHOOL_KO[s.school] || '';
-        const matchesSearch =
-          !q ||
-          s.name.toLowerCase().includes(q) ||
-          (s.originalName && s.originalName.toLowerCase().includes(q)) ||
-          schoolKo.includes(q);
+  const baseEntries = useMemo<RosterCardEntry[]>(() => {
+    if (ownershipFilter === 'owned') {
+      return students.map((s) => ({ student: s, owned: true }));
+    }
+    if (ownershipFilter === 'unowned') {
+      return STUDENT_PRESETS.filter((p) => !ownedMap.has(p.id)).map((p) => ({
+        student: createUnownedPlaceholder(p),
+        owned: false,
+      }));
+    }
+    // 'all': 보유 학생(커스텀 학생 포함) + 미보유 전체 도감
+    const presetIds = new Set(STUDENT_PRESETS.map((p) => p.id));
+    const customOwned: RosterCardEntry[] = students
+      .filter((s) => !presetIds.has(s.id))
+      .map((s) => ({ student: s, owned: true }));
+
+    const fromDb: RosterCardEntry[] = STUDENT_PRESETS.map((p) => {
+      const owned = ownedMap.get(p.id);
+      return owned ? { student: owned, owned: true } : { student: createUnownedPlaceholder(p), owned: false };
+    });
+
+    return [...customOwned, ...fromDb];
+  }, [ownershipFilter, students, ownedMap]);
+
+  const filteredEntries = useMemo<RosterCardEntry[]>(() => {
+    return baseEntries
+      .filter(({ student: s }) => {
+        const matchesSearch = matchesStudentQuery(s, searchQuery);
         const matchesAttack = selectedAttackType === 'ALL' || s.attackType === selectedAttackType;
         const matchesRole = selectedRole === 'ALL' || s.role === selectedRole;
         return matchesSearch && matchesAttack && matchesRole;
       })
       .sort((a, b) => {
-        if (sortBy === 'level') return b.level - a.level || b.weaponStar - a.weaponStar;
-        if (sortBy === 'weapon') return b.weaponStar - a.weaponStar || b.weaponLevel - a.weaponLevel || b.level - a.level;
-        if (sortBy === 'bond') return b.bond - a.bond || b.level - a.level;
-        if (sortBy === 'name') return a.name.localeCompare(b.name, 'ko');
+        // 전체 도감에서 이름순 외의 정렬일 때는 보유 학생을 먼저 배치
+        if (sortBy !== 'name' && a.owned !== b.owned) {
+          return a.owned ? -1 : 1;
+        }
+        const sa = a.student;
+        const sb = b.student;
+        if (sortBy === 'name' || (!a.owned && !b.owned)) {
+          return sa.name.localeCompare(sb.name, 'ko');
+        }
+        if (sortBy === 'level') return sb.level - sa.level || sb.weaponStar - sa.weaponStar;
+        if (sortBy === 'weapon') {
+          return sb.weaponStar - sa.weaponStar || sb.weaponLevel - sa.weaponLevel || sb.level - sa.level;
+        }
+        if (sortBy === 'bond') return sb.bond - sa.bond || sb.level - sa.level;
         if (sortBy === 'recent') {
-          return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+          return new Date(sb.updatedAt || 0).getTime() - new Date(sa.updatedAt || 0).getTime();
         }
         return 0;
       });
-  }, [students, searchQuery, selectedAttackType, selectedRole, sortBy]);
+  }, [baseEntries, searchQuery, selectedAttackType, selectedRole, sortBy]);
+
+  const filteredOwnedStudents = useMemo(
+    () => filteredEntries.filter((e) => e.owned).map((e) => e.student),
+    [filteredEntries]
+  );
 
   const exportData = () => {
     const jsonStr = JSON.stringify(students, null, 2);
@@ -104,6 +189,90 @@ export default function RosterView({
     const a = document.createElement('a');
     a.href = url;
     a.download = `블루아카이브_백업_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  /**
+   * Justin163 Resource Planner (justin163.com/planner) 공식 V2 스키마 호환 JSON 내보내기
+   */
+  const exportJustin163 = () => {
+    if (students.length === 0) {
+      alert('먼저 내보낼 보유 학생을 스캔하거나 등록해주세요.');
+      return;
+    }
+
+    const characters = [];
+    const characterOrder: string[] = [];
+    const seenSchaleIds = new Set<string>();
+
+    for (const s of students) {
+      const preset = findPresetByName(s.id) || findPresetByName(s.name);
+      if (!preset?.schaleId) continue;
+      const cid = String(preset.schaleId);
+      if (seenSchaleIds.has(cid)) continue;
+      seenSchaleIds.add(cid);
+
+      const ue = Math.max(0, Math.min(4, s.weaponStar || 0));
+      const star = ue > 0 ? 5 : Math.max(1, Math.min(5, s.star || 3));
+      const ueMaxByTier = [0, 30, 40, 50, 60][ue] ?? 0;
+      const ueLevel = ue > 0 ? Math.max(1, Math.min(ueMaxByTier, s.weaponLevel || ueMaxByTier)) : 0;
+      const tl = getStudentTalent(s);
+
+      const investment = {
+        level: Math.max(1, Math.min(90, s.level || 1)),
+        bond: Math.max(1, Math.min(100, s.bond || 1)),
+        star,
+        ue,
+        ue_level: ueLevel,
+        ex: Math.max(1, Math.min(5, s.skills.ex || 1)),
+        basic: Math.max(1, Math.min(10, s.skills.basic || 1)),
+        passive: star >= 2 ? Math.max(1, Math.min(10, s.skills.enhanced || 1)) : 0,
+        sub: star >= 3 ? Math.max(1, Math.min(10, s.skills.sub || 1)) : 0,
+        gear1: Math.max(0, Math.min(10, s.equipment[0] || 0)),
+        gear2: Math.max(0, Math.min(10, s.equipment[1] || 0)),
+        gear3: Math.max(0, Math.min(10, s.equipment[2] || 0)),
+        bond_gear: Math.max(0, Math.min(2, s.favoriteItemTier || 0)),
+        book_hp: ue > 0 ? Math.max(0, Math.min(25, tl.hp)) : 0,
+        book_atk: ue > 0 ? Math.max(0, Math.min(25, tl.atk)) : 0,
+        book_heal: ue > 0 ? Math.max(0, Math.min(25, tl.heal)) : 0,
+      };
+
+      characters.push({
+        id: cid,
+        name: preset.enName,
+        current: investment,
+        target: { ...investment },
+        eleph: {
+          owned: 0,
+          unlocked: true,
+          cost: 1,
+          purchasable: 20,
+          farm_nodes: 0,
+          node_refresh: false,
+          use_eligma: false,
+          use_shop: false,
+        },
+        enabled: true,
+      });
+      characterOrder.push(cid);
+    }
+
+    const payload = {
+      exportVersion: 2,
+      characters,
+      character_order: characterOrder,
+      disabled_characters: [],
+      owned_materials: {},
+      groups: {},
+      language: 'Kr',
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Justin163_플래너연동_${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -117,7 +286,7 @@ export default function RosterView({
       .replace(/'/g, '&apos;');
 
   const exportXml = () => {
-    const targetList = filteredStudents.length > 0 ? filteredStudents : students;
+    const targetList = filteredOwnedStudents.length > 0 ? filteredOwnedStudents : students;
     const xmlItems = targetList
       .map((s) => {
         const roleKo = ROLE_KO[s.role] || s.role;
@@ -134,6 +303,7 @@ export default function RosterView({
 
         return `  <학생>
     <이름>${escapeXml(s.name)}</이름>
+    <영문명>${escapeXml(s.originalName || '')}</영문명>
     <학원>${escapeXml(schoolKo)}</학원>
     <역할>${escapeXml(roleKo)}</역할>
     <공격속성>${escapeXml(atkKo)}</공격속성>
@@ -168,9 +338,10 @@ export default function RosterView({
   };
 
   const exportCsv = () => {
-    const targetList = filteredStudents.length > 0 ? filteredStudents : students;
+    const targetList = filteredOwnedStudents.length > 0 ? filteredOwnedStudents : students;
     const headers = [
       '이름',
+      '영문명',
       '학원',
       '역할',
       '공격속성',
@@ -204,6 +375,7 @@ export default function RosterView({
       const tl = getStudentTalent(s);
       return [
         s.name,
+        s.originalName || '',
         SCHOOL_KO[s.school] || '기타',
         ROLE_KO[s.role] || s.role,
         ATTACK_KO[s.attackType] || s.attackType,
@@ -247,12 +419,29 @@ export default function RosterView({
           const repaired = repairStudentList(parsed);
           onBulkLoad(repaired);
           alert(`${repaired.length}명의 학생 데이터를 성공적으로 불러왔습니다!`);
+        } else {
+          alert('올바른 JSON 백업 파일 형식이 아닙니다.');
         }
       } catch {
         alert('올바른 JSON 백업 파일이 아닙니다.');
       }
     };
     reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleApplySyncedStudents = (incoming: StudentData[], mode: 'merge' | 'replace') => {
+    if (mode === 'replace') {
+      onBulkLoad(incoming);
+      alert(`동기화 완료! 총 ${incoming.length}명의 명부로 교체되었습니다.`);
+      return;
+    }
+    const map = new Map<string, StudentData>();
+    for (const s of students) map.set(s.id, s);
+    for (const inc of incoming) map.set(inc.id, inc);
+    const merged = Array.from(map.values());
+    onBulkLoad(merged);
+    alert(`동기화 병합 완료! 총 ${merged.length}명의 학생 데이터가 반영되었습니다.`);
   };
 
   const loadSamplePreset = () => {
@@ -281,7 +470,7 @@ export default function RosterView({
   };
 
   const selectAllFiltered = () => {
-    setSelectedIds(new Set(filteredStudents.map((s) => s.id)));
+    setSelectedIds(new Set(filteredOwnedStudents.map((s) => s.id)));
   };
 
   const deselectAll = () => {
@@ -305,12 +494,57 @@ export default function RosterView({
     setSelectionMode(false);
   };
 
+  const handleEntryClick = (entry: RosterCardEntry) => {
+    if (!entry.owned) {
+      // 미보유 학생 클릭 -> 보유 등록용 기본값 세팅 후 편집 모달 열기
+      setEditingState({
+        student: {
+          ...entry.student,
+          level: 1,
+          star: 3,
+          weaponStar: 0,
+          weaponLevel: 0,
+          skills: { ex: 1, basic: 1, enhanced: 1, sub: 1 },
+          equipment: [0, 0, 0],
+          bond: 1,
+          favoriteItemTier: 0,
+          talent: { hp: 0, atk: 0, heal: 0 },
+          updatedAt: new Date().toISOString(),
+        },
+        isNew: true,
+      });
+      return;
+    }
+    if (selectionMode) {
+      toggleSelectStudent(entry.student.id);
+    } else {
+      setEditingState({ student: entry.student, isNew: false });
+    }
+  };
+
   return (
     <div className="space-y-5">
-      {/* 샬레 전술 요약 리포트 카드 */}
+      {/* 샬레 전술 요약 리포트 카드 (수집률 게이지 포함) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <div className="ba-panel rounded-2xl p-4 relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#128AFA] to-[#3AC8FF]" />
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-[#536F8E] font-extrabold">도감 수집률</span>
+            <span className="text-[11px] font-ba-display italic font-black text-[#128AFA]">{stats.rate}%</span>
+          </div>
+          <span className="text-2xl font-ba-display italic font-black text-[#0E74D8] mt-1 block">
+            {stats.total}
+            <span className="text-xs font-sans not-italic text-[#829AB1] font-bold ml-1">/ {stats.totalDb}명</span>
+          </span>
+          <div className="mt-2 w-full h-1.5 rounded-full bg-[#E3EEF8] overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#128AFA] to-[#3AC8FF] transition-all duration-300"
+              style={{ width: `${stats.rate}%` }}
+            />
+          </div>
+        </div>
+
         {[
-          { label: '등록 학생', value: stats.total, unit: '명', accent: 'from-[#128AFA] to-[#3AC8FF]', text: 'text-[#0E74D8]' },
           { label: '전용무기 3성+', value: stats.weapon3Count, unit: '명', accent: 'from-[#00A8E8] to-[#56CFE1]', text: 'text-[#0284C7]' },
           { label: '퍼펙트 (MMMM)', value: stats.mmmmCount, unit: '명', accent: 'from-[#F59F00] to-[#FFD43B]', text: 'text-[#C97A00]' },
           { label: '평균 육성 레벨', value: `Lv.${stats.avgLevel}`, unit: '', accent: 'from-[#10B981] to-[#34D399]', text: 'text-[#059669]' },
@@ -328,20 +562,87 @@ export default function RosterView({
 
       {/* 필터 및 컨트롤 패널 */}
       <div className="ba-panel rounded-3xl p-4 sm:p-5 space-y-3.5">
+        {/* 상단 도감 탭 (보유 / 전체 도감 / 미보유) & 핵심 공유 도구 */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E1ECF7]">
+          <div className="inline-flex bg-[#E8F1FA] p-1 rounded-2xl border border-[#CBDCEB] gap-1 self-start">
+            {[
+              { id: 'owned' as const, label: `보유 학생 (${stats.total})` },
+              { id: 'all' as const, label: `전체 도감 (${stats.totalDb})` },
+              { id: 'unowned' as const, label: `미보유 (${stats.unownedCount})` },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setOwnershipFilter(tab.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                  ownershipFilter === tab.id
+                    ? 'bg-[#128AFA] text-white shadow-xs'
+                    : 'text-[#486581] hover:text-[#1E2D40]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              onClick={() => setIsPngModalOpen(true)}
+              className="ba-skew-btn px-3.5 py-1.5 rounded-lg text-xs font-black cursor-pointer"
+              title="질문·공유용 한 장 요약 이미지(PNG)를 생성하거나 클립보드에 복사합니다"
+            >
+              <span className="ba-unskew inline-flex items-center gap-1.5">
+                <ImageIcon className="w-3.5 h-3.5" />
+                <span>질문용 PNG 한 장 만들기</span>
+              </span>
+            </button>
+
+            <button
+              onClick={() => setIsSyncModalOpen(true)}
+              className="ba-skew-sub px-3.5 py-1.5 rounded-lg text-xs font-extrabold border-[#3AC8FF]! text-[#0B77E0]! cursor-pointer"
+              title="로그인·서버 통신 없이 PC와 모바일 간 명부를 코드/링크로 동기화합니다"
+            >
+              <span className="ba-unskew inline-flex items-center gap-1.5">
+                <Link2 className="w-3.5 h-3.5 text-[#128AFA]" />
+                <span>기기 동기화</span>
+              </span>
+            </button>
+
+            <button
+              onClick={exportJustin163}
+              className="ba-skew-sub px-3 py-1.5 rounded-lg text-xs font-extrabold border-[#C4B5FD]! text-[#6D28D9]! cursor-pointer"
+              title="Justin163 재화 플래너(justin163.com/planner) Import 호환 JSON 다운로드"
+            >
+              <span className="ba-unskew inline-flex items-center gap-1.5">
+                <ExternalLink className="w-3.5 h-3.5 text-[#7C3AED]" />
+                <span>Justin163 연동</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
         <div className="flex flex-col lg:flex-row gap-3 items-center justify-between">
-          {/* 검색창 */}
-          <div className="relative w-full lg:w-80">
+          {/* 초성 · 별명 · 영문 통합 검색창 */}
+          <div className="relative w-full lg:w-96">
             <Search className="w-4 h-4 text-[#829AB1] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="학생 이름 또는 학원 검색 (예: 미카, 트리니티...)"
+              placeholder="초성·별명·영문·학원 검색 (예: ㅁㄹㅅ, 무리스, 임리스, 건리스, Aris)"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#F2F7FC] border border-[#CBDCEB] rounded-xl pl-9 pr-3 py-2 text-sm text-[#1E2D40] placeholder:text-[#829AB1] font-medium focus:outline-none focus:border-[#128AFA] focus:bg-white transition"
+              className="w-full bg-[#F2F7FC] border border-[#CBDCEB] rounded-xl pl-9 pr-8 py-2 text-xs sm:text-sm text-[#1E2D40] placeholder:text-[#829AB1] font-medium focus:outline-none focus:border-[#128AFA] focus:bg-white transition"
             />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#829AB1] hover:text-[#1E2D40] cursor-pointer"
+                title="검색어 지우기"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
-          {/* 우측 액션 버튼 모음 */}
+          {/* 우측 파일 관리 & 뷰 전환 버튼 모음 */}
           <div className="flex items-center gap-2 w-full lg:w-auto justify-end flex-wrap">
             <button
               onClick={loadSamplePreset}
@@ -524,7 +825,7 @@ export default function RosterView({
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-[#FFF0F3] border-2 border-[#FF8FA3] shadow-sm animate-in fade-in duration-150">
           <div className="flex items-center gap-2 text-xs text-[#9F1239] font-extrabold">
             <CheckSquare className="w-4 h-4 text-[#E11D48]" />
-            <span>삭제할 학생 카드를 클릭해 선택하세요.</span>
+            <span>삭제할 보유 학생 카드를 클릭해 선택하세요.</span>
             <span className="px-2.5 py-0.5 rounded-full bg-[#FF4D6D] text-white font-mono">
               {selectedIds.size}명 선택됨
             </span>
@@ -562,29 +863,40 @@ export default function RosterView({
       )}
 
       {/* 학생 목록 표시 영역 */}
-      {filteredStudents.length === 0 ? (
-        <div className="text-center py-16 ba-panel rounded-3xl">
-          <Sparkles className="w-10 h-10 text-[#94AFC9] mx-auto mb-3" />
-          <p className="text-[#334E68] text-sm font-extrabold">등록된 학생이 없거나 검색 결과가 없습니다.</p>
-          <p className="text-[#829AB1] text-xs mt-1">
-            상단의 화면 공유 스캐너 또는 사진 업로드를 통해 학생들을 명부에 등록해보세요!
-          </p>
+      {filteredEntries.length === 0 ? (
+        <div className="text-center py-16 ba-panel rounded-3xl space-y-3">
+          <Sparkles className="w-10 h-10 text-[#94AFC9] mx-auto" />
+          <div>
+            <p className="text-[#334E68] text-sm font-extrabold">
+              {searchQuery
+                ? `'${searchQuery}' 조건과 일치하는 학생이 없습니다.`
+                : '아직 등록된 보유 학생이 없습니다.'}
+            </p>
+            <p className="text-[#829AB1] text-xs mt-1">
+              {searchQuery && ownershipFilter === 'owned'
+                ? '미보유 학생까지 찾으시려면 아래 버튼을 눌러 전체 도감(282명)에서 검색해보세요!'
+                : '상단의 화면 공유 스캐너, 사진 업로드, 또는 [전체 도감] 탭에서 학생을 등록해보세요!'}
+            </p>
+          </div>
+          {ownershipFilter === 'owned' && (
+            <button
+              onClick={() => setOwnershipFilter('all')}
+              className="ba-skew-sub px-4 py-2 rounded-lg text-xs font-extrabold border-[#3AC8FF]! text-[#0B77E0]! cursor-pointer"
+            >
+              <span className="ba-unskew inline-block">전체 도감 ({stats.totalDb}명) 보기</span>
+            </button>
+          )}
         </div>
       ) : viewMode === 'grid' ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {filteredStudents.map((student) => (
+          {filteredEntries.map((entry) => (
             <StudentCard
-              key={student.id}
-              student={student}
+              key={entry.student.id}
+              student={entry.student}
+              isUnowned={!entry.owned}
               selectionMode={selectionMode}
-              isSelected={selectedIds.has(student.id)}
-              onClick={() => {
-                if (selectionMode) {
-                  toggleSelectStudent(student.id);
-                } else {
-                  setEditingStudent(student);
-                }
-              }}
+              isSelected={entry.owned && selectedIds.has(entry.student.id)}
+              onClick={() => handleEntryClick(entry)}
             />
           ))}
         </div>
@@ -629,10 +941,13 @@ export default function RosterView({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2EDF7] bg-white/90">
-                {filteredStudents.map((student) => {
+                {filteredEntries.map((entry) => {
+                  const student = entry.student;
+                  const isOwned = entry.owned;
                   const atkBadge = ATTACK_BADGE_STYLE[student.attackType];
                   const defBadge = DEFENSE_BADGE_STYLE[student.defenseType];
                   const isMMMM =
+                    isOwned &&
                     student.skills.ex === 5 &&
                     student.skills.basic === 10 &&
                     student.skills.enhanced === 10 &&
@@ -641,30 +956,30 @@ export default function RosterView({
                   return (
                     <tr
                       key={student.id}
-                      onClick={() => {
-                        if (selectionMode) {
-                          toggleSelectStudent(student.id);
-                        } else {
-                          setEditingStudent(student);
-                        }
-                      }}
+                      onClick={() => handleEntryClick(entry)}
                       className={`cursor-pointer transition ${
-                        selectionMode && selectedIds.has(student.id)
+                        !isOwned
+                          ? 'bg-[#F8FAFC] opacity-75 hover:opacity-100 hover:bg-[#EEF6FF]'
+                          : selectionMode && selectedIds.has(student.id)
                           ? 'bg-[#FFF0F3] hover:bg-[#FFE4E8]'
                           : 'hover:bg-[#F0F7FF]'
                       }`}
                     >
                       {selectionMode && (
                         <td className="py-2.5 px-3 text-center">
-                          <div
-                            className={`w-4 h-4 mx-auto rounded flex items-center justify-center border ${
-                              selectedIds.has(student.id)
-                                ? 'bg-[#FF4D6D] border-[#FF4D6D] text-white'
-                                : 'bg-white border-[#94AFC9] text-transparent'
-                            }`}
-                          >
-                            <Check className="w-3 h-3 stroke-[3]" />
-                          </div>
+                          {isOwned ? (
+                            <div
+                              className={`w-4 h-4 mx-auto rounded flex items-center justify-center border ${
+                                selectedIds.has(student.id)
+                                  ? 'bg-[#FF4D6D] border-[#FF4D6D] text-white'
+                                  : 'bg-white border-[#94AFC9] text-transparent'
+                              }`}
+                            >
+                              <Check className="w-3 h-3 stroke-[3]" />
+                            </div>
+                          ) : (
+                            <span className="text-[#CBD5E1]">-</span>
+                          )}
                         </td>
                       )}
 
@@ -678,9 +993,18 @@ export default function RosterView({
                             onError={(e) => {
                               (e.target as HTMLImageElement).src = 'https://schaledb.com/images/student/icon/10059.webp';
                             }}
-                            className="w-9 h-9 rounded-xl object-cover border border-[#CBDCEB] flex-shrink-0 bg-[#EBF3FA]"
+                            className={`w-9 h-9 rounded-xl object-cover border border-[#CBDCEB] flex-shrink-0 bg-[#EBF3FA] ${
+                              !isOwned ? 'grayscale opacity-60' : ''
+                            }`}
                           />
-                          <span>{student.name}</span>
+                          <div>
+                            <div className="leading-tight">{student.name}</div>
+                            {student.originalName && (
+                              <div className="text-[10px] text-[#829AB1] font-medium leading-tight">
+                                {student.originalName}
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </td>
 
@@ -708,117 +1032,134 @@ export default function RosterView({
                         </div>
                       </td>
 
-                      <td className="py-2.5 px-3 font-ba-display italic font-black text-[#0E74D8]">
-                        Lv.{student.level}
-                      </td>
-
-                      <td className="py-2.5 px-3 font-ba-display">
-                        {student.weaponStar >= 4 ? (
-                          <div className="flex items-center gap-1.5">
-                            <span className="px-2 py-0.5 rounded bg-gradient-to-r from-[#1DA4FF] to-[#6366F1] text-white font-black text-[11px]">
-                              전4
-                            </span>
-                            {student.weaponLevel > 0 && (
-                              <span className="text-[11px] font-bold text-[#627D98]">Lv.{student.weaponLevel}</span>
-                            )}
-                          </div>
-                        ) : student.weaponStar > 0 ? (
-                          <div className="flex items-center gap-1.5">
-                            <span className="px-2 py-0.5 rounded bg-[#DFF4FF] text-[#0568A6] border border-[#7DD3FC] font-black text-[11px]">
-                              전{student.weaponStar}
-                            </span>
-                            {student.weaponLevel > 0 && (
-                              <span className="text-[11px] font-bold text-[#627D98]">Lv.{student.weaponLevel}</span>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="px-2 py-0.5 rounded bg-[#FFF3BF] text-[#9C6500] border border-[#FCD34D] font-extrabold text-[11px]">
-                            {student.star}성
+                      {!isOwned ? (
+                        <td colSpan={7} className="py-2.5 px-4 text-right">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#CBDCEB] text-[#128AFA] font-extrabold text-[11px]">
+                            <PlusCircle className="w-3.5 h-3.5" />
+                            미보유 · 클릭하여 등록
                           </span>
-                        )}
-                      </td>
+                        </td>
+                      ) : (
+                        <>
+                          <td className="py-2.5 px-3 font-ba-display italic font-black text-[#0E74D8]">
+                            Lv.{student.level}
+                          </td>
 
-                      <td className="py-2.5 px-3 font-ba-display">
-                        <div className="flex items-center gap-1.5">
-                          <div className="font-extrabold">
-                            <span className={student.skills.ex === 5 ? 'text-[#C97A00] font-black' : 'text-[#1E2D40]'}>
-                              {formatSkillValue(student.skills.ex, true)}
-                            </span>
-                            <span className="text-[#94AFC9]"> · </span>
-                            <span
-                              className={student.skills.basic === 10 ? 'text-[#C97A00] font-black' : 'text-[#1E2D40]'}
-                            >
-                              {formatSkillValue(student.skills.basic, false)}
-                            </span>
-                            <span className="text-[#94AFC9]"> · </span>
-                            <span
-                              className={
-                                student.skills.enhanced === 10 ? 'text-[#C97A00] font-black' : 'text-[#1E2D40]'
-                              }
-                            >
-                              {formatSkillValue(student.skills.enhanced, false)}
-                            </span>
-                            <span className="text-[#94AFC9]"> · </span>
-                            <span className={student.skills.sub === 10 ? 'text-[#C97A00] font-black' : 'text-[#1E2D40]'}>
-                              {formatSkillValue(student.skills.sub, false)}
-                            </span>
-                          </div>
-                          {isMMMM && <span className="ba-max-pill px-1.5 py-0.2 rounded text-[10px]">MAX</span>}
-                        </div>
-                      </td>
+                          <td className="py-2.5 px-3 font-ba-display">
+                            {student.weaponStar >= 4 ? (
+                              <div className="flex items-center gap-1.5">
+                                <span className="px-2 py-0.5 rounded bg-gradient-to-r from-[#1DA4FF] to-[#6366F1] text-white font-black text-[11px]">
+                                  전4
+                                </span>
+                                {student.weaponLevel > 0 && (
+                                  <span className="text-[11px] font-bold text-[#627D98]">Lv.{student.weaponLevel}</span>
+                                )}
+                              </div>
+                            ) : student.weaponStar > 0 ? (
+                              <div className="flex items-center gap-1.5">
+                                <span className="px-2 py-0.5 rounded bg-[#DFF4FF] text-[#0568A6] border border-[#7DD3FC] font-black text-[11px]">
+                                  전{student.weaponStar}
+                                </span>
+                                {student.weaponLevel > 0 && (
+                                  <span className="text-[11px] font-bold text-[#627D98]">Lv.{student.weaponLevel}</span>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded bg-[#FFF3BF] text-[#9C6500] border border-[#FCD34D] font-extrabold text-[11px]">
+                                {student.star}성
+                              </span>
+                            )}
+                          </td>
 
-                      <td className="py-2.5 px-3 font-mono">
-                        {hasAnyTalent(student) ? (
-                          <div className="flex items-center gap-1 font-extrabold">
-                            {[
-                              getStudentTalent(student).hp,
-                              getStudentTalent(student).atk,
-                              getStudentTalent(student).heal,
-                            ].map((v, idx) => (
-                              <React.Fragment key={idx}>
-                                {idx > 0 && <span className="text-[#CBD5E1]">·</span>}
+                          <td className="py-2.5 px-3 font-ba-display">
+                            <div className="flex items-center gap-1.5">
+                              <div className="font-extrabold">
+                                <span className={student.skills.ex === 5 ? 'text-[#C97A00] font-black' : 'text-[#1E2D40]'}>
+                                  {formatSkillValue(student.skills.ex, true)}
+                                </span>
+                                <span className="text-[#94AFC9]"> · </span>
                                 <span
                                   className={
-                                    v >= 25
-                                      ? 'text-[#B45309] font-black'
-                                      : v > 0
-                                      ? 'text-[#0284C7] font-extrabold'
-                                      : 'text-[#94A3B8] font-normal'
+                                    student.skills.basic === 10 ? 'text-[#C97A00] font-black' : 'text-[#1E2D40]'
                                   }
                                 >
-                                  {v > 0 ? v : '-'}
+                                  {formatSkillValue(student.skills.basic, false)}
                                 </span>
-                              </React.Fragment>
-                            ))}
-                          </div>
-                        ) : (
-                          <span className="text-[#94A3B8]">-</span>
-                        )}
-                      </td>
+                                <span className="text-[#94AFC9]"> · </span>
+                                <span
+                                  className={
+                                    student.skills.enhanced === 10 ? 'text-[#C97A00] font-black' : 'text-[#1E2D40]'
+                                  }
+                                >
+                                  {formatSkillValue(student.skills.enhanced, false)}
+                                </span>
+                                <span className="text-[#94AFC9]"> · </span>
+                                <span
+                                  className={student.skills.sub === 10 ? 'text-[#C97A00] font-black' : 'text-[#1E2D40]'}
+                                >
+                                  {formatSkillValue(student.skills.sub, false)}
+                                </span>
+                              </div>
+                              {isMMMM && <span className="ba-max-pill px-1.5 py-0.2 rounded text-[10px]">MAX</span>}
+                            </div>
+                          </td>
 
-                      <td className="py-2.5 px-3 font-ba-display font-bold">
-                        <span
-                          className={
-                            student.equipment.every((e) => e === 0) ? 'text-[#94A3B8] font-sans font-normal' : 'text-[#1E2D40]'
-                          }
-                        >
-                          {formatEquipmentSummary(student.equipment)}
-                        </span>
-                      </td>
+                          <td className="py-2.5 px-3 font-mono">
+                            {hasAnyTalent(student) ? (
+                              <div className="flex items-center gap-1 font-extrabold">
+                                {[
+                                  getStudentTalent(student).hp,
+                                  getStudentTalent(student).atk,
+                                  getStudentTalent(student).heal,
+                                ].map((v, idx) => (
+                                  <React.Fragment key={idx}>
+                                    {idx > 0 && <span className="text-[#CBD5E1]">·</span>}
+                                    <span
+                                      className={
+                                        v >= 25
+                                          ? 'text-[#B45309] font-black'
+                                          : v > 0
+                                          ? 'text-[#0284C7] font-extrabold'
+                                          : 'text-[#94A3B8] font-normal'
+                                      }
+                                    >
+                                      {v > 0 ? v : '-'}
+                                    </span>
+                                  </React.Fragment>
+                                ))}
+                              </div>
+                            ) : (
+                              <span className="text-[#94A3B8]">-</span>
+                            )}
+                          </td>
 
-                      <td className="py-2.5 px-3 text-center font-ba-display">
-                        {student.favoriteItemTier > 0 ? (
-                          <span className="px-2 py-0.5 rounded-full bg-[#FFEBF4] text-[#D63384] border border-[#FBCFE8] text-[11px] font-black">
-                            T{student.favoriteItemTier}
-                          </span>
-                        ) : (
-                          <span className="text-[#94A3B8]">-</span>
-                        )}
-                      </td>
+                          <td className="py-2.5 px-3 font-ba-display font-bold">
+                            <span
+                              className={
+                                student.equipment.every((e) => e === 0)
+                                  ? 'text-[#94A3B8] font-sans font-normal'
+                                  : 'text-[#1E2D40]'
+                              }
+                            >
+                              {formatEquipmentSummary(student.equipment)}
+                            </span>
+                          </td>
 
-                      <td className="py-2.5 px-4 text-right font-ba-display font-black text-[#E64980]">
-                        ♥ {student.bond}
-                      </td>
+                          <td className="py-2.5 px-3 text-center font-ba-display">
+                            {student.favoriteItemTier > 0 ? (
+                              <span className="px-2 py-0.5 rounded-full bg-[#FFEBF4] text-[#D63384] border border-[#FBCFE8] text-[11px] font-black">
+                                T{student.favoriteItemTier}
+                              </span>
+                            ) : (
+                              <span className="text-[#94A3B8]">-</span>
+                            )}
+                          </td>
+
+                          <td className="py-2.5 px-4 text-right font-ba-display font-black text-[#E64980]">
+                            ♥ {student.bond}
+                          </td>
+                        </>
+                      )}
                     </tr>
                   );
                 })}
@@ -828,15 +1169,36 @@ export default function RosterView({
         </div>
       )}
 
-      {editingStudent && (
+      {editingState && (
         <StudentEditModal
-          student={editingStudent}
-          isOpen={!!editingStudent}
-          onClose={() => setEditingStudent(null)}
-          onSave={onUpdateStudent}
+          student={editingState.student}
+          isOpen={!!editingState}
+          isNewRegistration={editingState.isNew}
+          onClose={() => setEditingState(null)}
+          onSave={(saved) => {
+            if (editingState.isNew) {
+              onAddStudent(saved);
+            } else {
+              onUpdateStudent(saved);
+            }
+          }}
           onDelete={onDeleteStudent}
         />
       )}
+
+      <RosterPngModal
+        isOpen={isPngModalOpen}
+        onClose={() => setIsPngModalOpen(false)}
+        ownedStudents={students}
+        filteredEntries={filteredEntries}
+      />
+
+      <RosterSyncModal
+        isOpen={isSyncModalOpen}
+        onClose={() => setIsSyncModalOpen(false)}
+        students={students}
+        onApplySyncedStudents={handleApplySyncedStudents}
+      />
     </div>
   );
 }

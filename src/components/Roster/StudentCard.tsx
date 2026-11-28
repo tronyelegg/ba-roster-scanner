@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { StudentData } from '@/types/student';
-import { Check } from 'lucide-react';
+import { Check, PlusCircle } from 'lucide-react';
 import { findPresetByName } from '@/data/students';
 import {
   ATTACK_BADGE_STYLE,
@@ -19,6 +19,7 @@ interface StudentCardProps {
   onClick: () => void;
   selectionMode?: boolean;
   isSelected?: boolean;
+  isUnowned?: boolean;
 }
 
 export default function StudentCard({
@@ -26,6 +27,7 @@ export default function StudentCard({
   onClick,
   selectionMode = false,
   isSelected = false,
+  isUnowned = false,
 }: StudentCardProps) {
   const preset = findPresetByName(student.name) || findPresetByName(student.id);
   const attackStyle = ATTACK_BADGE_STYLE[student.attackType] || {
@@ -47,6 +49,7 @@ export default function StudentCard({
   const weaponImg = preset?.weaponImgUrl;
 
   const isMMMM =
+    !isUnowned &&
     student.skills.ex === 5 &&
     student.skills.basic === 10 &&
     student.skills.enhanced === 10 &&
@@ -55,25 +58,28 @@ export default function StudentCard({
   return (
     <div
       onClick={onClick}
-      className={`group relative rounded-2xl bg-white/95 backdrop-blur-md transition-all duration-200 cursor-pointer flex flex-col justify-between overflow-hidden ${
-        selectionMode && isSelected
-          ? 'ring-3 ring-[#FF5A79] border-2 border-[#FF5A79] shadow-lg shadow-rose-500/20 -translate-y-0.5'
-          : 'border border-[#D5E4F2] shadow-[0_6px_20px_-6px_rgba(24,59,96,0.14)] hover:shadow-[0_14px_28px_-6px_rgba(18,138,250,0.26)] hover:border-[#49C6FF] hover:-translate-y-1'
+      className={`group relative rounded-2xl backdrop-blur-md transition-all duration-200 cursor-pointer flex flex-col justify-between overflow-hidden ${
+        isUnowned
+          ? 'bg-[#F4F7FB]/90 border border-dashed border-[#BDCEE0] opacity-85 hover:opacity-100 hover:border-[#128AFA] hover:-translate-y-0.5'
+          : selectionMode && isSelected
+          ? 'bg-white/95 ring-3 ring-[#FF5A79] border-2 border-[#FF5A79] shadow-lg shadow-rose-500/20 -translate-y-0.5'
+          : 'bg-white/95 border border-[#D5E4F2] shadow-[0_6px_20px_-6px_rgba(24,59,96,0.14)] hover:shadow-[0_14px_28px_-6px_rgba(18,138,250,0.26)] hover:border-[#49C6FF] hover:-translate-y-1'
       }`}
     >
       {/* 상단 사선 액센트 바 */}
       <div
         className="h-1.5 w-full"
         style={{
-          background:
-            student.role === 'Striker'
-              ? 'linear-gradient(90deg, #EB4B4B 0%, #FF8566 55%, #3AC8FF 100%)'
-              : 'linear-gradient(90deg, #0095FF 0%, #3AC8FF 60%, #7CE0FF 100%)',
+          background: isUnowned
+            ? 'linear-gradient(90deg, #94A3B8 0%, #CBD5E1 100%)'
+            : student.role === 'Striker'
+            ? 'linear-gradient(90deg, #EB4B4B 0%, #FF8566 55%, #3AC8FF 100%)'
+            : 'linear-gradient(90deg, #0095FF 0%, #3AC8FF 60%, #7CE0FF 100%)',
         }}
       />
 
-      {/* 선택 모드 체크박스 */}
-      {selectionMode && (
+      {/* 선택 모드 체크박스 (보유 학생에만 표시) */}
+      {selectionMode && !isUnowned && (
         <div
           className={`absolute top-3.5 left-3 z-30 w-6 h-6 rounded-lg flex items-center justify-center border-2 transition shadow-md ${
             isSelected
@@ -86,7 +92,13 @@ export default function StudentCard({
       )}
 
       {/* 상단 비주얼 배너: 공식 반신 일러스트 + 학원 엠블럼 워터마크 */}
-      <div className="relative h-32 bg-gradient-to-br from-[#E7F3FE] via-[#F4F9FF] to-[#D9ECFF] overflow-hidden ba-card-art-clip">
+      <div
+        className={`relative h-32 overflow-hidden ba-card-art-clip ${
+          isUnowned
+            ? 'bg-gradient-to-br from-[#E2E8F0] via-[#EDF2F7] to-[#DCE4EE]'
+            : 'bg-gradient-to-br from-[#E7F3FE] via-[#F4F9FF] to-[#D9ECFF]'
+        }`}
+      >
         {/* 사선 장식 스트라이프 */}
         <div className="absolute inset-0 ba-stripes opacity-45 pointer-events-none" />
 
@@ -118,23 +130,31 @@ export default function StudentCard({
                 target.src = 'https://schaledb.com/images/student/icon/10059.webp';
               }
             }}
-            className="w-full h-full object-cover object-top rounded-t-xl drop-shadow-[0_4px_10px_rgba(18,52,86,0.22)] group-hover:scale-105 transition-transform duration-300"
+            className={`w-full h-full object-cover object-top rounded-t-xl drop-shadow-[0_4px_10px_rgba(18,52,86,0.22)] group-hover:scale-105 transition-all duration-300 ${
+              isUnowned ? 'grayscale opacity-50 group-hover:opacity-80' : ''
+            }`}
             loading="lazy"
           />
         </div>
 
         {/* 우측 상단 메타 정보 (레벨 · 인연 하트 · 학원명) */}
         <div className="absolute right-3 top-2.5 flex flex-col items-end gap-1.5 z-10">
-          <div className="flex items-center gap-1.5">
-            {/* 인게임 분홍 하트 인연 뱃지 */}
-            <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#FF6EA9] text-white text-[11px] font-black shadow-sm border border-white">
-              ♥ {student.bond}
+          {isUnowned ? (
+            <span className="transform -skew-x-10 px-2.5 py-0.5 rounded bg-[#475569] text-white text-xs font-extrabold shadow-sm border border-white/80">
+              <span className="inline-block skew-x-10">미보유</span>
             </span>
-            {/* 인게임 스타일 사선 레벨 뱃지 */}
-            <span className="transform -skew-x-10 px-2.5 py-0.5 rounded bg-[#1E3148] text-white text-xs font-ba-display italic font-black shadow-sm border border-white/80">
-              <span className="inline-block skew-x-10">Lv.{student.level}</span>
-            </span>
-          </div>
+          ) : (
+            <div className="flex items-center gap-1.5">
+              {/* 인게임 분홍 하트 인연 뱃지 */}
+              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#FF6EA9] text-white text-[11px] font-black shadow-sm border border-white">
+                ♥ {student.bond}
+              </span>
+              {/* 인게임 스타일 사선 레벨 뱃지 */}
+              <span className="transform -skew-x-10 px-2.5 py-0.5 rounded bg-[#1E3148] text-white text-xs font-ba-display italic font-black shadow-sm border border-white/80">
+                <span className="inline-block skew-x-10">Lv.{student.level}</span>
+              </span>
+            </div>
+          )}
 
           <span className="text-[11px] font-bold text-[#3D5875] bg-white/80 backdrop-blur px-2 py-0.5 rounded-md border border-[#CEE0F0]">
             {SCHOOL_KO[student.school] || '기타'}
@@ -158,8 +178,23 @@ export default function StudentCard({
 
       {/* 인게임 좌측 하단 명찰 오마주 네이비 플레이트 */}
       <div className="px-3.5 -mt-3 relative z-20">
-        <div className="transform -skew-x-8 bg-gradient-to-r from-[#1B2D42] via-[#243B56] to-[#2C4766] text-white px-3 py-1.5 rounded-md shadow-md border border-white/80 flex items-center justify-between gap-2">
-          <h3 className="skew-x-8 font-extrabold text-[15px] tracking-tight truncate text-white">{student.name}</h3>
+        <div
+          className={`transform -skew-x-8 text-white px-3 py-1.5 rounded-md shadow-md border border-white/80 flex items-center justify-between gap-2 ${
+            isUnowned
+              ? 'bg-gradient-to-r from-[#475569] to-[#64748B]'
+              : 'bg-gradient-to-r from-[#1B2D42] via-[#243B56] to-[#2C4766]'
+          }`}
+        >
+          <div className="skew-x-8 min-w-0 flex-1">
+            <h3 className="font-extrabold text-[15px] tracking-tight truncate text-white leading-tight">
+              {student.name}
+            </h3>
+            {(student.originalName || preset?.enName) && (
+              <span className="block text-[10px] text-white/65 font-medium truncate leading-tight">
+                {student.originalName || preset?.enName}
+              </span>
+            )}
+          </div>
           <span
             className={`px-2 py-0.5 text-[10px] font-ba-display italic font-black tracking-wider rounded-xs flex-shrink-0 ${
               student.role === 'Striker' ? 'bg-[#E54545] text-white' : 'bg-[#0095FF] text-white'
@@ -170,8 +205,19 @@ export default function StudentCard({
         </div>
       </div>
 
-      {/* 본문 영역: 성급/고유무기 · 스킬 · 능력개방 · 장비 */}
-      <div className="p-3.5 pt-2.5 space-y-2.5 flex-1 flex flex-col justify-between">
+      {/* 본문 영역 */}
+      {isUnowned ? (
+        <div className="p-3.5 pt-3 flex-1 flex flex-col justify-between gap-2">
+          <p className="text-[11px] text-[#64748B] leading-relaxed">
+            아직 명부에 등록되지 않은 학생입니다. 스캐너로 촬영하거나 클릭해 수동 등록할 수 있습니다.
+          </p>
+          <div className="w-full py-2 rounded-xl bg-white group-hover:bg-[#128AFA] text-[#128AFA] group-hover:text-white border border-[#BDD6EE] group-hover:border-[#128AFA] text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+            <PlusCircle className="w-3.5 h-3.5" />
+            <span>보유 학생으로 등록</span>
+          </div>
+        </div>
+      ) : (
+        <div className="p-3.5 pt-2.5 space-y-2.5 flex-1 flex flex-col justify-between">
         {/* 성급 & 전용무기 실물 미니 슬롯 */}
         <div className="flex items-center justify-between bg-[#F3F8FD] border border-[#DCEAF7] rounded-xl px-2.5 py-1.5 min-h-[38px]">
           {student.weaponStar > 0 ? (
@@ -316,7 +362,8 @@ export default function StudentCard({
             )}
           </div>
         </div>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

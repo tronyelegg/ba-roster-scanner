@@ -7,7 +7,8 @@ import { StudentData } from '@/types/student';
 import { repairStudentList, findPresetByName } from '@/data/students';
 import { sound } from '@/lib/sound';
 import { SCHOOL_KO } from '@/lib/labels';
-import { Key, HelpCircle, Info, CheckCircle2, Volume2, Sparkles } from 'lucide-react';
+import { decodeRosterSyncCode } from '@/lib/syncCode';
+import { Key, HelpCircle, Info, CheckCircle2, Volume2, Sparkles, Link2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 const STORAGE_KEY = 'ba_roster_students_v1';
@@ -18,6 +19,7 @@ export default function Home() {
   const [userApiKey, setUserApiKey] = useState<string>('');
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState<boolean>(false);
   const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
+  const [incomingSyncStudents, setIncomingSyncStudents] = useState<StudentData[] | null>(null);
   const [toastInfo, setToastInfo] = useState<{
     name: string;
     collectionUrl?: string;
@@ -44,6 +46,29 @@ export default function Home() {
     } catch (e) {
       console.error('로컬스토리지 로드 실패:', e);
     }
+
+    // 무서버 동기화 해시(#sync=...) 자동 감지
+    const checkHashSync = async () => {
+      if (typeof window === 'undefined') return;
+      const hash = window.location.hash;
+      if (hash && hash.startsWith('#sync=')) {
+        try {
+          const decoded = await decodeRosterSyncCode(hash);
+          if (decoded.length > 0) {
+            setIncomingSyncStudents(decoded);
+          }
+        } catch (err) {
+          console.error('동기화 링크 해석 실패:', err);
+          alert('유효하지 않거나 손상된 동기화 링크입니다.');
+        } finally {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      }
+    };
+
+    checkHashSync();
+    window.addEventListener('hashchange', checkHashSync);
+    return () => window.removeEventListener('hashchange', checkHashSync);
   }, []);
 
   const saveStudents = (newStudents: StudentData[]) => {
@@ -460,6 +485,52 @@ export default function Home() {
                     <span className="ba-unskew inline-block">저장하기</span>
                   </button>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* #sync=... 공유 링크 진입 시 확인 모달 */}
+      {incomingSyncStudents && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#112031]/65 backdrop-blur-sm animate-in fade-in duration-150">
+          <div className="bg-white border-2 border-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl">
+            <div className="ba-navy-bar px-5 py-3.5 flex items-center gap-2">
+              <Link2 className="w-4 h-4 text-[#3AC8FF]" />
+              <h3 className="text-sm font-extrabold text-white">타 기기 동기화 데이터 감지</h3>
+            </div>
+            <div className="p-5 space-y-4 text-xs text-[#334E68]">
+              <p className="leading-relaxed font-medium">
+                공유 링크에서 <strong>총 {incomingSyncStudents.length}명</strong>의 학생 육성 데이터를 확인했습니다. 현재 기기 명부에 어떻게 반영할까요?
+              </p>
+              <div className="flex flex-wrap gap-2 justify-end pt-1">
+                <button
+                  onClick={() => setIncomingSyncStudents(null)}
+                  className="ba-skew-sub px-3.5 py-2 rounded-lg font-extrabold cursor-pointer"
+                >
+                  <span className="ba-unskew inline-block">취소</span>
+                </button>
+                <button
+                  onClick={() => {
+                    saveStudents(incomingSyncStudents);
+                    setIncomingSyncStudents(null);
+                  }}
+                  className="ba-skew-sub px-3.5 py-2 rounded-lg font-extrabold border-[#FDA4AF]! text-[#E11D48]! cursor-pointer"
+                >
+                  <span className="ba-unskew inline-block">전체 덮어쓰기</span>
+                </button>
+                <button
+                  onClick={() => {
+                    const map = new Map<string, StudentData>();
+                    for (const s of students) map.set(s.id, s);
+                    for (const inc of incomingSyncStudents) map.set(inc.id, inc);
+                    saveStudents(Array.from(map.values()));
+                    setIncomingSyncStudents(null);
+                  }}
+                  className="ba-skew-btn px-4 py-2 rounded-lg font-extrabold cursor-pointer"
+                >
+                  <span className="ba-unskew inline-block">기존 명부와 병합 (추천)</span>
+                </button>
               </div>
             </div>
           </div>
