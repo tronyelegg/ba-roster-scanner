@@ -5,12 +5,24 @@ import { StudentData, AttackType } from '@/types/student';
 import { STUDENT_PRESETS, StudentPreset } from '@/data/students';
 import {
   SCHOOL_KO,
-  formatSkillSummary,
+  formatSkillValue,
   getStudentTalent,
   hasAnyTalent,
 } from '@/lib/labels';
 import { matchesStudentQuery } from '@/lib/search';
-import { ImageDown, Copy, Check, X, Sparkles, RefreshCw, Search, Users } from 'lucide-react';
+import {
+  ImageDown,
+  Copy,
+  Check,
+  X,
+  RefreshCw,
+  Search,
+  Users,
+  ZoomIn,
+  ZoomOut,
+  Share2,
+  SlidersHorizontal,
+} from 'lucide-react';
 
 export interface RosterCardEntry {
   student: StudentData;
@@ -26,9 +38,9 @@ interface RosterPngModalProps {
   openInSelectedMode?: boolean;
 }
 
-type ScopeMode = 'filtered' | 'owned_all' | 'selected' | 'unowned_only' | 'collection_all';
+type ScopeMode = 'filtered' | 'selected' | 'owned_all' | 'unowned_only' | 'collection_all';
 type GroupMode = 'attack' | 'role' | 'none';
-type PngSortMode = 'level' | 'weapon' | 'bond' | 'skill' | 'name' | 'current';
+type PngSortMode = 'level' | 'weapon' | 'skill' | 'bond' | 'name' | 'current';
 
 const IMAGE_CACHE = new Map<string, HTMLImageElement>();
 
@@ -107,26 +119,19 @@ function presetToUnownedStudent(preset: StudentPreset): StudentData {
 }
 
 const ATTACK_META: Record<AttackType, { label: string; short: string; color: string }> = {
-  Explosive: { label: '폭발 EXPLOSIVE', short: '폭', color: '#B42929' },
-  Piercing: { label: '관통 PIERCING', short: '관', color: '#C58B14' },
-  Mystic: { label: '신비 MYSTIC', short: '신', color: '#1E6EA6' },
-  Sonic: { label: '진동 SONIC', short: '진', color: '#7D39A3' },
+  Explosive: { label: '폭발', short: '폭발', color: '#B42323' },
+  Piercing: { label: '관통', short: '관통', color: '#B87E0E' },
+  Mystic: { label: '신비', short: '신비', color: '#1B689E' },
+  Sonic: { label: '진동', short: '진동', color: '#78349E' },
 };
 
 const DEFENSE_SHORT: Record<string, { short: string; color: string }> = {
-  Light: { short: '경', color: '#A62626' },
-  Heavy: { short: '중', color: '#BA8214' },
-  Special: { short: '특', color: '#216FA8' },
-  Elastic: { short: '탄', color: '#7F3BA3' },
-  Composite: { short: '복', color: '#13795B' },
+  Light: { short: '경장', color: '#9E2626' },
+  Heavy: { short: '중장', color: '#AD7710' },
+  Special: { short: '특수', color: '#1D6496' },
+  Elastic: { short: '탄력', color: '#723494' },
+  Composite: { short: '복합', color: '#117054' },
 };
-
-const TITLE_PRESETS = [
-  '샬레 학생 육성 현황판',
-  '총력전 / 대결전 육성 질문드립니다',
-  '선택권 추천 부탁드립니다',
-  '조력자 및 보유 학생 풀 공유',
-];
 
 export default function RosterPngModal({
   isOpen,
@@ -136,16 +141,21 @@ export default function RosterPngModal({
   initialSelectedIds,
   openInSelectedMode = false,
 }: RosterPngModalProps) {
-  const [title, setTitle] = useState<string>('샬레 학생 육성 현황판');
+  const [title, setTitle] = useState<string>('학생 육성 현황');
   const [memo, setMemo] = useState<string>('');
+  const [showTextInputs, setShowTextInputs] = useState<boolean>(false);
+
   const [scope, setScope] = useState<ScopeMode>(() =>
     openInSelectedMode && initialSelectedIds && initialSelectedIds.length > 0 ? 'selected' : 'filtered'
   );
   const [groupMode, setGroupMode] = useState<GroupMode>('attack');
   const [sortMode, setSortMode] = useState<PngSortMode>('level');
-  const [columns, setColumns] = useState<number>(10);
+  // 모바일에서는 4열(세로 스크롤 가독성 최적), PC에서는 6열(크고 선명한 표준)로 기본값 설정
+  const [columns, setColumns] = useState<number>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 640 ? 4 : 6
+  );
 
-  // PNG 전용 학생 개별 선택 상태 (마운트 시 초기값 계산으로 불필요한 effect 렌더링 방지)
+  // 학생 개별 선택 상태
   const [customSelectedIds, setCustomSelectedIds] = useState<Set<string>>(() => {
     if (openInSelectedMode && initialSelectedIds && initialSelectedIds.length > 0) {
       return new Set(initialSelectedIds);
@@ -164,7 +174,9 @@ export default function RosterPngModal({
   const [isRendering, setIsRendering] = useState<boolean>(false);
   const [loadProgress, setLoadProgress] = useState<{ loaded: number; total: number }>({ loaded: 0, total: 0 });
   const [previewUrl, setPreviewUrl] = useState<string>('');
+  const [isZoomed, setIsZoomed] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
+  const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -174,7 +186,6 @@ export default function RosterPngModal({
     return m;
   }, [ownedStudents]);
 
-  // 선택 패널에 표시할 후보 학생 엔트리
   const allCandidateEntries = useMemo<RosterCardEntry[]>(() => {
     const presetIds = new Set(STUDENT_PRESETS.map((p) => p.id));
     const customOwned: RosterCardEntry[] = ownedStudents
@@ -209,9 +220,7 @@ export default function RosterPngModal({
       else next.add(id);
       return next;
     });
-    if (scope !== 'selected') {
-      setScope('selected');
-    }
+    if (scope !== 'selected') setScope('selected');
   };
 
   const addVisibleToSelection = () => {
@@ -307,14 +316,14 @@ export default function RosterPngModal({
 
   const groupedSections = useMemo(() => {
     if (groupMode === 'none') {
-      return [{ title: `전체 목록 (${targetEntries.length}명)`, color: '#1E3148', items: targetEntries }];
+      return [{ title: `전체 (${targetEntries.length}명)`, color: '#1E3148', items: targetEntries }];
     }
     if (groupMode === 'role') {
       const strikers = targetEntries.filter((e) => e.student.role === 'Striker');
       const specials = targetEntries.filter((e) => e.student.role === 'Special');
       return [
-        { title: `STRIKER 스트라이커 (${strikers.length}명)`, color: '#D93838', items: strikers },
-        { title: `SPECIAL 스페셜 (${specials.length}명)`, color: '#0084E6', items: specials },
+        { title: `스트라이커 (${strikers.length})`, color: '#D93838', items: strikers },
+        { title: `스페셜 (${specials.length})`, color: '#0084E6', items: specials },
       ].filter((sec) => sec.items.length > 0);
     }
     const order: AttackType[] = ['Explosive', 'Piercing', 'Mystic', 'Sonic'];
@@ -322,7 +331,7 @@ export default function RosterPngModal({
       .map((atk) => {
         const items = targetEntries.filter((e) => e.student.attackType === atk);
         return {
-          title: `${ATTACK_META[atk].label} (${items.length}명)`,
+          title: `${ATTACK_META[atk].label} (${items.length})`,
           color: ATTACK_META[atk].color,
           items,
         };
@@ -335,15 +344,10 @@ export default function RosterPngModal({
     setIsRendering(true);
 
     const uniqueUrls = Array.from(
-      new Set(
-        targetEntries
-          .map((e) => e.student.thumbnailUrl || '')
-          .filter(Boolean)
-      )
+      new Set(targetEntries.map((e) => e.student.thumbnailUrl || '').filter(Boolean))
     );
     setLoadProgress({ loaded: 0, total: uniqueUrls.length });
 
-    // 병렬 이미지 프리로드 (최대 16개 동시성)
     let loadedCount = 0;
     const queue = [...uniqueUrls];
     const workers = Array.from({ length: Math.min(16, queue.length) }, async () => {
@@ -363,24 +367,27 @@ export default function RosterPngModal({
       return;
     }
 
-    const dpr = 2; // 고해상도 2x 렌더링
-    const padX = 28;
-    const tileW = 104;
-    const tileH = 144;
-    const gapX = 10;
-    const gapY = 12;
+    // 큼직하고 한눈에 들어오는 고시인성 타일 규격
+    const dpr = 2;
+    const padX = 24;
+    const tileW = 156;
+    const tileH = 212;
+    const gapX = 12;
+    const gapY = 14;
 
     const contentW = columns * tileW + (columns - 1) * gapX;
     const canvasW = contentW + padX * 2;
+    const isCompactHeader = canvasW < 860;
 
-    const headerH = memo.trim() ? 124 : 98;
-    const sectionHeaderH = 34;
-    const sectionGap = 18;
-    const footerH = 44;
+    const hasMemo = Boolean(memo.trim());
+    const headerH = isCompactHeader ? (hasMemo ? 136 : 104) : hasMemo ? 114 : 82;
+    const sectionHeaderH = 38;
+    const sectionGap = 20;
+    const footerH = 40;
 
     let bodyH = 20;
     if (groupedSections.length === 0) {
-      bodyH += 120;
+      bodyH += 140;
     } else {
       for (const sec of groupedSections) {
         const rows = Math.ceil(sec.items.length / columns);
@@ -401,86 +408,34 @@ export default function RosterPngModal({
     ctx.save();
     ctx.scale(dpr, dpr);
 
-    const fontSans = '"Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    const fontSans = '"Pretendard Variable", "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
 
-    // 1. 전체 배경 (키보토스 라이트 블루 스카이)
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, canvasH);
-    bgGrad.addColorStop(0, '#EEF5FC');
-    bgGrad.addColorStop(1, '#E2EEF9');
-    ctx.fillStyle = bgGrad;
+    // 1. 깔끔한 고대비 라이트 슬레이트 배경
+    ctx.fillStyle = '#EAF2FA';
     ctx.fillRect(0, 0, canvasW, canvasH);
 
-    // 은은한 도트/사선 장식
-    ctx.strokeStyle = 'rgba(18, 138, 250, 0.05)';
-    ctx.lineWidth = 1;
-    for (let x = -canvasH; x < canvasW + canvasH; x += 28) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x - canvasH * 0.4, canvasH);
-      ctx.stroke();
-    }
-
-    // 2. 상단 샬레 네이비 헤더 배너
-    const navGrad = ctx.createLinearGradient(0, 0, canvasW, headerH);
-    navGrad.addColorStop(0, '#182B42');
-    navGrad.addColorStop(0.6, '#223E5E');
-    navGrad.addColorStop(1, '#29517A');
+    // 2. 심플 네이비 상단 헤더 바
+    const navGrad = ctx.createLinearGradient(0, 0, canvasW, 0);
+    navGrad.addColorStop(0, '#16283D');
+    navGrad.addColorStop(1, '#234264');
     ctx.fillStyle = navGrad;
     ctx.fillRect(0, 0, canvasW, headerH);
 
-    // 상단 시그니처 시안-옐로우 라인
-    const topBarGrad = ctx.createLinearGradient(0, 0, canvasW, 0);
-    topBarGrad.addColorStop(0, '#128AFA');
-    topBarGrad.addColorStop(0.7, '#3AC8FF');
-    topBarGrad.addColorStop(1, '#FFE033');
-    ctx.fillStyle = topBarGrad;
-    ctx.fillRect(0, 0, canvasW, 5);
+    // 상단 블루 포인트 라인
+    ctx.fillStyle = '#29B6FF';
+    ctx.fillRect(0, 0, canvasW, 4);
 
-    // 좌측 샬레 헤일로 서클 아이콘
-    const cx = padX + 22;
-    const cy = 48;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 19, 0, Math.PI * 2);
-    ctx.fillStyle = '#132235';
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#3AC8FF';
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
-    ctx.strokeStyle = '#7CE0FF';
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - 15);
-    ctx.lineTo(cx, cy + 15);
-    ctx.moveTo(cx - 15, cy);
-    ctx.lineTo(cx + 15, cy);
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, 3, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFE033';
-    ctx.fill();
-
-    // 헤더 타이틀 & 서브 라벨
-    ctx.fillStyle = '#7CE0FF';
-    ctx.font = `900 italic 11px ${fontSans}`;
-    ctx.fillText('S.C.H.A.L.E. TACTICAL ROSTER REPORT', padX + 52, 32);
-
+    // 제목 렌더링
+    const displayTitle = title.trim() || '학생 육성 현황';
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = `900 24px ${fontSans}`;
-    ctx.fillText(title.trim() || '샬레 학생 육성 현황판', padX + 52, 61);
+    ctx.font = `900 ${isCompactHeader ? 22 : 25}px ${fontSans}`;
+    ctx.fillText(displayTitle, padX, isCompactHeader ? 40 : 50);
 
-    // 우측 통계 배지들 (전용무기는 4성만 집계)
+    // 요약 통계 배지 (좁은 4열/5열 모바일 이미지에서도 절대 겹치지 않도록 반응형 배치)
     const totalDb = STUDENT_PRESETS.length;
     const ownedCount = ownedStudents.length;
-    const ratePct = totalDb > 0 ? ((ownedCount / totalDb) * 100).toFixed(1) : '0.0';
-    const statPool = scope === 'selected' ? targetEntries.filter((e) => e.owned).map((e) => e.student) : ownedStudents;
+    const statPool =
+      scope === 'selected' ? targetEntries.filter((e) => e.owned).map((e) => e.student) : ownedStudents;
     const ue4Count = statPool.filter((s) => s.weaponStar >= 4).length;
     const mmmmCount = statPool.filter(
       (s) => s.skills.ex === 5 && s.skills.basic === 10 && s.skills.enhanced === 10 && s.skills.sub === 10
@@ -489,96 +444,109 @@ export default function RosterPngModal({
 
     const chips = [
       scope === 'selected'
-        ? { label: '선택 학생', val: `${targetEntries.length}명`, bg: '#13263B', fg: '#5AD2FF' }
-        : { label: '수집률', val: `${ownedCount}/${totalDb} (${ratePct}%)`, bg: '#13263B', fg: '#5AD2FF' },
-      { label: '전용무기 4성', val: `${ue4Count}명`, bg: '#13263B', fg: '#7CE0FF' },
-      { label: '퍼펙트(MMMM)', val: `${mmmmCount}명`, bg: '#13263B', fg: '#FFE033' },
-      { label: '기준일', val: todayStr, bg: '#13263B', fg: '#CBDCEB' },
+        ? { label: '표시', val: `${targetEntries.length}명`, fg: '#5AD2FF' }
+        : { label: '수집', val: `${ownedCount}/${totalDb}`, fg: '#5AD2FF' },
+      { label: '전4', val: `${ue4Count}명`, fg: '#8CE3FF' },
+      { label: 'MMMM', val: `${mmmmCount}명`, fg: '#FFE033' },
+      { label: '기준', val: todayStr, fg: '#CBDCEB' },
     ];
 
-    let chipRightX = canvasW - padX;
-    for (let i = chips.length - 1; i >= 0; i--) {
-      const ch = chips[i];
-      ctx.font = `800 12px ${fontSans}`;
-      const textStr = `${ch.label} ${ch.val}`;
-      const w = ctx.measureText(textStr).width + 22;
-      const x = chipRightX - w;
-      const y = 34;
+    if (isCompactHeader) {
+      let chipX = padX;
+      const chipY = 54;
+      for (const ch of chips) {
+        ctx.font = `800 12px ${fontSans}`;
+        const labelW = ctx.measureText(`${ch.label} `).width;
+        const valW = ctx.measureText(ch.val).width;
+        const boxW = labelW + valW + 18;
 
-      roundRectPath(ctx, x, y, w, 28, 8);
-      ctx.fillStyle = ch.bg;
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(124, 224, 255, 0.32)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
+        roundRectPath(ctx, chipX, chipY, boxW, 26, 7);
+        ctx.fillStyle = 'rgba(12, 25, 40, 0.65)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(124, 224, 255, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
 
-      ctx.fillStyle = '#9BB8D6';
-      ctx.font = `700 11px ${fontSans}`;
-      ctx.fillText(ch.label, x + 11, y + 18);
-      const lw = ctx.measureText(`${ch.label} `).width;
-      ctx.fillStyle = ch.fg;
-      ctx.font = `900 12px ${fontSans}`;
-      ctx.fillText(ch.val, x + 11 + lw, y + 18);
+        ctx.fillStyle = '#9BB8D6';
+        ctx.font = `700 11.5px ${fontSans}`;
+        ctx.fillText(ch.label, chipX + 9, chipY + 17);
+        ctx.fillStyle = ch.fg;
+        ctx.font = `900 12px ${fontSans}`;
+        ctx.fillText(ch.val, chipX + 9 + labelW, chipY + 17);
 
-      chipRightX = x - 8;
+        chipX += boxW + 7;
+      }
+    } else {
+      let chipRightX = canvasW - padX;
+      const chipY = 27;
+      for (let i = chips.length - 1; i >= 0; i--) {
+        const ch = chips[i];
+        ctx.font = `800 13px ${fontSans}`;
+        const labelW = ctx.measureText(`${ch.label} `).width;
+        const valW = ctx.measureText(ch.val).width;
+        const boxW = labelW + valW + 22;
+        const x = chipRightX - boxW;
+
+        roundRectPath(ctx, x, chipY, boxW, 30, 8);
+        ctx.fillStyle = 'rgba(12, 25, 40, 0.65)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(124, 224, 255, 0.3)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#9BB8D6';
+        ctx.font = `700 12px ${fontSans}`;
+        ctx.fillText(ch.label, x + 11, chipY + 19.5);
+        ctx.fillStyle = ch.fg;
+        ctx.font = `900 13px ${fontSans}`;
+        ctx.fillText(ch.val, x + 11 + labelW, chipY + 19.5);
+
+        chipRightX = x - 8;
+      }
     }
 
-    // 메모 배너 (입력 시 표시)
-    if (memo.trim()) {
-      roundRectPath(ctx, padX + 52, 74, canvasW - padX * 2 - 52, 34, 8);
-      ctx.fillStyle = 'rgba(255, 224, 51, 0.14)';
+    if (hasMemo) {
+      const memoY = isCompactHeader ? 90 : 68;
+      roundRectPath(ctx, padX, memoY, canvasW - padX * 2, 32, 8);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 224, 51, 0.5)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
       ctx.fillStyle = '#FFE033';
-      ctx.font = `800 13px ${fontSans}`;
-      const memoTxt = truncateText(ctx, `💬 ${memo.trim()}`, canvasW - padX * 2 - 76);
-      ctx.fillText(memoTxt, padX + 64, 96);
+      ctx.font = `800 13.5px ${fontSans}`;
+      const memoTxt = truncateText(ctx, memo.trim(), canvasW - padX * 2 - 24);
+      ctx.fillText(memoTxt, padX + 12, memoY + 21);
     }
 
-    // 3. 본문 섹션 & 학생 타일 렌더링
+    // 3. 본문 섹션 및 고시인성 학생 카드 그리드
     let curY = headerH + 20;
 
     if (groupedSections.length === 0) {
       ctx.fillStyle = '#536F8E';
-      ctx.font = `800 16px ${fontSans}`;
+      ctx.font = `800 17px ${fontSans}`;
       ctx.textAlign = 'center';
-      ctx.fillText('표시할 학생 데이터가 없습니다.', canvasW / 2, curY + 60);
+      ctx.fillText('선택된 학생이 없습니다.', canvasW / 2, curY + 70);
       ctx.textAlign = 'left';
     }
 
     for (const sec of groupedSections) {
-      // 섹션 사선 배지 헤더
-      ctx.font = `900 13px ${fontSans}`;
+      // 섹션 타이틀 배지
+      ctx.font = `900 14.5px ${fontSans}`;
       const secTitleW = ctx.measureText(sec.title).width + 28;
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(padX + 6, curY);
-      ctx.lineTo(padX + secTitleW + 6, curY);
-      ctx.lineTo(padX + secTitleW, curY + 24);
-      ctx.lineTo(padX, curY + 24);
-      ctx.closePath();
+      roundRectPath(ctx, padX, curY, secTitleW, 28, 8);
       ctx.fillStyle = sec.color;
       ctx.fill();
-      ctx.restore();
 
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = `900 12px ${fontSans}`;
-      ctx.fillText(sec.title, padX + 14, curY + 16.5);
+      ctx.fillText(sec.title, padX + 14, curY + 19.5);
 
-      // 우측 구분선
       ctx.beginPath();
-      ctx.moveTo(padX + secTitleW + 14, curY + 12);
-      ctx.lineTo(canvasW - padX, curY + 12);
-      ctx.strokeStyle = '#C9DCEF';
+      ctx.moveTo(padX + secTitleW + 12, curY + 14);
+      ctx.lineTo(canvasW - padX, curY + 14);
+      ctx.strokeStyle = '#C5D9EC';
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
       curY += sectionHeaderH;
 
-      // 타일 그리드
       sec.items.forEach((entry, idx) => {
         const col = idx % columns;
         const row = Math.floor(idx / columns);
@@ -593,173 +561,220 @@ export default function RosterPngModal({
           s.skills.basic === 10 &&
           s.skills.enhanced === 10 &&
           s.skills.sub === 10;
+        const isUe4 = isOwned && s.weaponStar >= 4;
 
-        // 카드 바탕
-        roundRectPath(ctx, tx, ty, tileW, tileH, 10);
+        // 카드 베이스 그림자 & 테두리
+        ctx.save();
+        roundRectPath(ctx, tx, ty, tileW, tileH, 13);
         ctx.fillStyle = isOwned ? '#FFFFFF' : '#F1F5F9';
+        ctx.shadowColor = 'rgba(15, 35, 60, 0.08)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 2;
         ctx.fill();
+        ctx.shadowColor = 'transparent';
 
-        ctx.lineWidth = isMMMM && s.weaponStar >= 4 ? 1.8 : 1;
+        ctx.lineWidth = isMMMM && isUe4 ? 2.4 : 1.4;
         ctx.strokeStyle = !isOwned
           ? '#CBD5E1'
-          : isMMMM && s.weaponStar >= 4
-          ? '#F2B824'
-          : '#CBDCEB';
+          : isMMMM && isUe4
+          ? '#F59F00'
+          : '#BFD6EC';
         ctx.stroke();
 
-        // 상단 역할군 컬러 바
-        ctx.save();
-        roundRectPath(ctx, tx, ty, tileW, tileH, 10);
+        // 상단 역할 구분 바 (스트라이커 레드 / 스페셜 블루)
+        roundRectPath(ctx, tx, ty, tileW, tileH, 13);
         ctx.clip();
         ctx.fillStyle = !isOwned
           ? '#94A3B8'
           : s.role === 'Striker'
           ? '#E54545'
           : '#0095FF';
-        ctx.fillRect(tx, ty, tileW, 4);
+        ctx.fillRect(tx, ty, tileW, 5);
 
-        // 초상화 박스 영역
-        const imgX = tx + 6;
-        const imgY = ty + 8;
-        const imgW = tileW - 12;
-        const imgH = 78;
+        // 큼직한 초상화 영역
+        const imgX = tx + 8;
+        const imgY = ty + 10;
+        const imgW = tileW - 16;
+        const imgH = 108;
 
-        roundRectPath(ctx, imgX, imgY, imgW, imgH, 7);
+        roundRectPath(ctx, imgX, imgY, imgW, imgH, 10);
         ctx.fillStyle = isOwned ? '#E6F1FB' : '#E2E8F0';
         ctx.fill();
 
         const loadedImg = s.thumbnailUrl ? IMAGE_CACHE.get(s.thumbnailUrl) : undefined;
         if (loadedImg) {
           ctx.save();
-          roundRectPath(ctx, imgX, imgY, imgW, imgH, 7);
+          roundRectPath(ctx, imgX, imgY, imgW, imgH, 10);
           ctx.clip();
           if (!isOwned) {
             ctx.filter = 'grayscale(100%) opacity(42%)';
           }
-          // 정사각형 아이콘 비율 유지 커버
           const scale = Math.max(imgW / loadedImg.naturalWidth, imgH / loadedImg.naturalHeight);
           const dw = loadedImg.naturalWidth * scale;
           const dh = loadedImg.naturalHeight * scale;
           ctx.drawImage(loadedImg, imgX + (imgW - dw) / 2, imgY + (imgH - dh) / 2, dw, dh);
           ctx.filter = 'none';
+
+          // 하단 배지 가독성을 위한 은은한 다크 그라데이션 스크림
+          if (isOwned) {
+            const scrim = ctx.createLinearGradient(0, imgY + imgH - 34, 0, imgY + imgH);
+            scrim.addColorStop(0, 'rgba(10, 20, 35, 0)');
+            scrim.addColorStop(1, 'rgba(10, 20, 35, 0.55)');
+            ctx.fillStyle = scrim;
+            ctx.fillRect(imgX, imgY + imgH - 34, imgW, 34);
+          }
           ctx.restore();
         }
 
-        // 좌측 상단: 공격/방어 속성 미니 배지
+        // 좌측 상단: 공격 / 방어 속성 고대비 배지
         const atkInfo = ATTACK_META[s.attackType] || ATTACK_META.Explosive;
-        const defInfo = DEFENSE_SHORT[s.defenseType] || { short: '기', color: '#475569' };
+        const defInfo = DEFENSE_SHORT[s.defenseType] || { short: '기타', color: '#475569' };
 
-        roundRectPath(ctx, imgX + 3, imgY + 3, 15, 14, 3);
+        roundRectPath(ctx, imgX + 4, imgY + 4, 28, 18, 5);
         ctx.fillStyle = atkInfo.color;
         ctx.fill();
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = `900 9px ${fontSans}`;
-        ctx.fillText(atkInfo.short, imgX + 6, imgY + 13);
+        ctx.font = `900 10.5px ${fontSans}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(atkInfo.short, imgX + 18, imgY + 16.5);
 
-        roundRectPath(ctx, imgX + 20, imgY + 3, 15, 14, 3);
+        roundRectPath(ctx, imgX + 34, imgY + 4, 28, 18, 5);
         ctx.fillStyle = defInfo.color;
         ctx.fill();
         ctx.fillStyle = '#FFFFFF';
-        ctx.fillText(defInfo.short, imgX + 23, imgY + 13);
+        ctx.fillText(defInfo.short, imgX + 48, imgY + 16.5);
+        ctx.textAlign = 'left';
 
         if (isOwned) {
-          // 우측 상단: 레벨 배지
+          // 우측 상단: 큼직한 레벨 배지
           const lvTxt = `Lv.${s.level}`;
-          ctx.font = `900 9.5px ${fontSans}`;
-          const lvw = ctx.measureText(lvTxt).width + 8;
-          roundRectPath(ctx, imgX + imgW - lvw - 3, imgY + 3, lvw, 15, 4);
-          ctx.fillStyle = 'rgba(24, 43, 66, 0.88)';
+          ctx.font = `900 12.5px ${fontSans}`;
+          const lvw = ctx.measureText(lvTxt).width + 12;
+          roundRectPath(ctx, imgX + imgW - lvw - 4, imgY + 4, lvw, 20, 6);
+          ctx.fillStyle = 'rgba(15, 30, 48, 0.9)';
           ctx.fill();
           ctx.fillStyle = '#FFFFFF';
-          ctx.fillText(lvTxt, imgX + imgW - lvw + 1, imgY + 13.5);
+          ctx.fillText(lvTxt, imgX + imgW - lvw + 2, imgY + 18);
 
-          // 좌측 하단: 성급 / 고유무기 배지
-          const gradeTxt = s.weaponStar > 0 ? `전${s.weaponStar}` : `${s.star}★`;
-          ctx.font = `900 10px ${fontSans}`;
-          const gw = ctx.measureText(gradeTxt).width + 9;
-          roundRectPath(ctx, imgX + 3, imgY + imgH - 18, gw, 15, 4);
+          // 좌측 하단: 성급 / 고유무기 큼직한 배지
+          const gradeTxt =
+            s.weaponStar > 0
+              ? s.weaponLevel > 0
+                ? `전${s.weaponStar} · ${s.weaponLevel}`
+                : `전${s.weaponStar}`
+              : `${s.star}★`;
+          ctx.font = `900 12px ${fontSans}`;
+          const gw = ctx.measureText(gradeTxt).width + 12;
+          roundRectPath(ctx, imgX + 4, imgY + imgH - 24, gw, 20, 6);
           if (s.weaponStar >= 4) {
-            const gGrad = ctx.createLinearGradient(imgX + 3, 0, imgX + 3 + gw, 0);
-            gGrad.addColorStop(0, '#0EA5E9');
-            gGrad.addColorStop(1, '#6366F1');
+            const gGrad = ctx.createLinearGradient(imgX + 4, 0, imgX + 4 + gw, 0);
+            gGrad.addColorStop(0, '#0284C7');
+            gGrad.addColorStop(1, '#4F46E5');
             ctx.fillStyle = gGrad;
           } else if (s.weaponStar > 0) {
-            ctx.fillStyle = '#0284C7';
+            ctx.fillStyle = '#0369A1';
           } else {
             ctx.fillStyle = '#D97706';
           }
           ctx.fill();
           ctx.fillStyle = '#FFFFFF';
-          ctx.fillText(gradeTxt, imgX + 7.5, imgY + imgH - 7);
+          ctx.fillText(gradeTxt, imgX + 10, imgY + imgH - 10);
 
-          // 우측 하단: 애용품 배지 (있을 경우)
+          // 우측 하단: 애용품 배지
           if (s.favoriteItemTier > 0) {
             const favTxt = `애T${s.favoriteItemTier}`;
-            ctx.font = `900 9px ${fontSans}`;
-            const fw = ctx.measureText(favTxt).width + 7;
-            roundRectPath(ctx, imgX + imgW - fw - 3, imgY + imgH - 17, fw, 14, 4);
-            ctx.fillStyle = '#E63980';
+            ctx.font = `900 11px ${fontSans}`;
+            const fw = ctx.measureText(favTxt).width + 10;
+            roundRectPath(ctx, imgX + imgW - fw - 4, imgY + imgH - 23, fw, 19, 6);
+            ctx.fillStyle = '#DB2777';
             ctx.fill();
             ctx.fillStyle = '#FFFFFF';
-            ctx.fillText(favTxt, imgX + imgW - fw + 0.5, imgY + imgH - 7);
+            ctx.fillText(favTxt, imgX + imgW - fw + 1, imgY + imgH - 9.5);
           }
         } else {
-          // 미보유 중앙 오버레이 배지
-          roundRectPath(ctx, imgX + imgW / 2 - 22, imgY + imgH / 2 - 9, 44, 18, 5);
-          ctx.fillStyle = 'rgba(30, 41, 59, 0.78)';
+          roundRectPath(ctx, imgX + imgW / 2 - 28, imgY + imgH / 2 - 11, 56, 22, 6);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
           ctx.fill();
           ctx.fillStyle = '#F8FAFC';
-          ctx.font = `800 10px ${fontSans}`;
+          ctx.font = `900 12px ${fontSans}`;
           ctx.textAlign = 'center';
-          ctx.fillText('미보유', imgX + imgW / 2, imgY + imgH / 2 + 3.5);
+          ctx.fillText('미보유', imgX + imgW / 2, imgY + imgH / 2 + 4.5);
           ctx.textAlign = 'left';
         }
 
-        // 하단 텍스트 정보 영역
-        const textY = imgY + imgH + 15;
-        ctx.fillStyle = isOwned ? '#1E2D40' : '#64748B';
-        ctx.font = `800 11.5px ${fontSans}`;
-        const nameStr = truncateText(ctx, s.name, tileW - 12);
-        ctx.fillText(nameStr, tx + 6, textY);
+        // 하단 정보 영역 (이름 + 4칸 스킬 바 + 장비/인연/개방)
+        const nameY = imgY + imgH + 20;
+        ctx.fillStyle = isOwned ? '#0F1E2E' : '#64748B';
+        ctx.font = `900 14px ${fontSans}`;
 
         if (isOwned) {
-          // 스킬 요약 + 인연 랭크
-          const skStr = formatSkillSummary(s.skills);
-          ctx.font = `900 10px ${fontSans}`;
-          ctx.fillStyle = isMMMM ? '#C97A00' : '#2B445E';
-          ctx.fillText(skStr, tx + 6, textY + 15);
-
           const bondStr = `♥${s.bond}`;
-          ctx.font = `800 9.5px ${fontSans}`;
-          const bw = ctx.measureText(bondStr).width;
-          ctx.fillStyle = '#E64980';
-          ctx.fillText(bondStr, tx + tileW - 6 - bw, textY + 15);
+          ctx.font = `800 11.5px ${fontSans}`;
+          const bondW = ctx.measureText(bondStr).width;
+          ctx.fillStyle = '#E11D48';
+          ctx.fillText(bondStr, tx + tileW - 8 - bondW, nameY - 0.5);
 
-          // 장비 티어 또는 능력개방 표시
+          ctx.fillStyle = '#0F1E2E';
+          ctx.font = `900 14px ${fontSans}`;
+          const nameStr = truncateText(ctx, s.name, tileW - 22 - bondW);
+          ctx.fillText(nameStr, tx + 8, nameY);
+
+          // 4칸 분리형 고시인성 스킬 박스
+          const skBoxY = nameY + 7;
+          const skBoxH = 26;
+          const skVals = [
+            { txt: formatSkillValue(s.skills.ex, true), max: s.skills.ex >= 5 },
+            { txt: formatSkillValue(s.skills.basic, false), max: s.skills.basic >= 10 },
+            { txt: formatSkillValue(s.skills.enhanced, false), max: s.skills.enhanced >= 10 },
+            { txt: formatSkillValue(s.skills.sub, false), max: s.skills.sub >= 10 },
+          ];
+          const cellGap = 3;
+          const cellW = (imgW - cellGap * 3) / 4;
+
+          skVals.forEach((sk, sIdx) => {
+            const cx = imgX + sIdx * (cellW + cellGap);
+            roundRectPath(ctx, cx, skBoxY, cellW, skBoxH, 6);
+            ctx.fillStyle = sk.max ? '#FFF4CC' : '#F1F6FC';
+            ctx.fill();
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = sk.max ? '#F59F00' : '#D5E3F0';
+            ctx.stroke();
+
+            ctx.fillStyle = sk.max ? '#B45309' : '#1E3A5F';
+            ctx.font = `900 13px ${fontSans}`;
+            ctx.textAlign = 'center';
+            ctx.fillText(sk.txt, cx + cellW / 2, skBoxY + 17.5);
+          });
+          ctx.textAlign = 'left';
+
+          // 최하단: 장비 티어 & 능력개방
+          const footInfoY = skBoxY + skBoxH + 17;
           const eqStr = s.equipment.every((e) => e === 0)
             ? '장비 -'
             : `T${s.equipment[0]}·${s.equipment[1]}·${s.equipment[2]}`;
-          ctx.font = `700 9.5px ${fontSans}`;
-          ctx.fillStyle = '#627D98';
-          ctx.fillText(eqStr, tx + 6, textY + 29);
+          ctx.font = `800 11.5px ${fontSans}`;
+          ctx.fillStyle = '#486581';
+          ctx.fillText(eqStr, tx + 8, footInfoY);
 
           if (hasAnyTalent(s)) {
             const tl = getStudentTalent(s);
             const tlStr = `${tl.hp || '-'}·${tl.atk || '-'}·${tl.heal || '-'}`;
-            ctx.font = `800 8.5px ${fontSans}`;
+            ctx.font = `900 11px ${fontSans}`;
             const tw = ctx.measureText(tlStr).width;
             ctx.fillStyle = '#0D9488';
-            ctx.fillText(tlStr, tx + tileW - 6 - tw, textY + 29);
+            ctx.fillText(tlStr, tx + tileW - 8 - tw, footInfoY);
           }
         } else {
-          ctx.font = `700 10px ${fontSans}`;
+          const nameStr = truncateText(ctx, s.name, tileW - 16);
+          ctx.fillText(nameStr, tx + 8, nameY);
+          ctx.font = `700 11.5px ${fontSans}`;
           ctx.fillStyle = '#94A3B8';
           const schoolStr = truncateText(
             ctx,
             `${SCHOOL_KO[s.school] || '기타'} · ${s.role === 'Striker' ? '스트라이커' : '스페셜'}`,
-            tileW - 12
+            tileW - 16
           );
-          ctx.fillText(schoolStr, tx + 6, textY + 16);
+          ctx.fillText(schoolStr, tx + 8, nameY + 20);
         }
 
         ctx.restore();
@@ -769,17 +784,17 @@ export default function RosterPngModal({
       curY += rows * tileH + Math.max(0, rows - 1) * gapY + sectionGap;
     }
 
-    // 4. 하단 워터마크 바
-    ctx.fillStyle = '#DCE9F6';
+    // 4. 심플 하단 바
+    ctx.fillStyle = '#DCE8F5';
     ctx.fillRect(0, canvasH - footerH, canvasW, footerH);
     ctx.fillStyle = '#536F8E';
-    ctx.font = `800 11px ${fontSans}`;
-    ctx.fillText('S.C.H.A.L.E. ARCHIVE DESK · 블루아카이브 학생 육성 자동 스캐너', padX, canvasH - 17);
+    ctx.font = `800 11.5px ${fontSans}`;
+    ctx.fillText('S.C.H.A.L.E. ARCHIVE', padX, canvasH - 15);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#128AFA';
-    ctx.font = `800 11px ${fontSans}`;
-    ctx.fillText('ba-roster-scanner.vercel.app', canvasW - padX, canvasH - 17);
+    ctx.font = `800 11.5px ${fontSans}`;
+    ctx.fillText('ba-roster-scanner.vercel.app', canvasW - padX, canvasH - 15);
     ctx.textAlign = 'left';
 
     ctx.restore();
@@ -796,7 +811,7 @@ export default function RosterPngModal({
     if (!isOpen) return;
     const timer = setTimeout(() => {
       renderCanvas();
-    }, 80);
+    }, 60);
     return () => clearTimeout(timer);
   }, [isOpen, renderCanvas]);
 
@@ -805,7 +820,7 @@ export default function RosterPngModal({
     const url = canvasRef.current.toDataURL('image/png');
     const a = document.createElement('a');
     a.href = url;
-    a.download = `샬레_학생현황_${new Date().toISOString().slice(0, 10)}.png`;
+    a.download = `학생현황판_${new Date().toISOString().slice(0, 10)}.png`;
     a.click();
   };
 
@@ -818,133 +833,118 @@ export default function RosterPngModal({
       if (!blob) throw new Error('이미지 변환 실패');
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
       setCopied(true);
-      setTimeout(() => setCopied(false), 3000);
+      setTimeout(() => setCopied(false), 2500);
     } catch {
-      alert('브라우저 권한 문제로 클립보드 복사에 실패했습니다. 우측의 [고화질 PNG 저장] 버튼을 이용해주세요.');
+      alert('이 브라우저에서는 클립보드 이미지 복사가 제한됩니다. [PNG 저장] 또는 [공유]를 이용해주세요.');
+    }
+  };
+
+  const handleNativeShare = async () => {
+    if (!canvasRef.current) return;
+    try {
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvasRef.current?.toBlob((b) => resolve(b), 'image/png')
+      );
+      if (!blob) return;
+      const file = new File([blob], `학생현황판_${new Date().toISOString().slice(0, 10)}.png`, {
+        type: 'image/png',
+      });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: title.trim() || '학생 육성 현황',
+        });
+      } else {
+        handleDownloadPng();
+      }
+    } catch {
+      // 사용자가 공유 시트를 닫은 경우 무시
     }
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#112031]/70 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="bg-white border-2 border-white w-full max-w-5xl max-h-[92vh] rounded-3xl overflow-hidden shadow-2xl flex flex-col">
-        {/* 상단 모달 헤더 */}
-        <div className="ba-navy-bar px-5 py-3.5 flex items-center justify-between">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#0F1E2E]/75 backdrop-blur-sm animate-in fade-in duration-150">
+      <div className="bg-white sm:border-2 sm:border-white w-full max-w-6xl h-[95dvh] sm:h-auto sm:max-h-[92vh] rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+        {/* 심플 상단 헤더 */}
+        <div className="ba-navy-bar px-4 sm:px-6 py-3 flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#FFE033]" />
-            <h3 className="text-sm sm:text-base font-extrabold text-white">
-              질문 · 공유용 한 장 요약 이미지(PNG) 생성기
+            <h3 className="text-sm sm:text-base font-extrabold text-white tracking-tight">
+              학생 현황판 이미지
             </h3>
+            <span className="px-2 py-0.5 rounded-full bg-white/15 text-[#8CE3FF] text-[11px] font-bold">
+              {targetEntries.length}명
+            </span>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            aria-label="닫기"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* 설정 컨트롤 바 */}
-        <div className="p-4 sm:px-6 bg-[#F4F9FE] border-b border-[#DCE9F6] space-y-3 text-xs text-[#334E68]">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div>
-              <label className="font-extrabold block mb-1 text-[#1E2D40]">이미지 상단 제목</label>
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="예: 다음 총력전 누구 키워야 할까요?"
-                className="w-full bg-white border border-[#CBDCEB] rounded-xl px-3 py-2 text-xs font-bold text-[#1E2D40] focus:outline-none focus:border-[#128AFA]"
-              />
-              <div className="flex flex-wrap gap-1.5 mt-1.5">
-                {TITLE_PRESETS.map((presetTitle) => (
-                  <button
-                    key={presetTitle}
-                    onClick={() => setTitle(presetTitle)}
-                    className={`px-2 py-0.5 rounded-md text-[11px] font-bold border transition cursor-pointer ${
-                      title === presetTitle
-                        ? 'bg-[#128AFA] text-white border-[#128AFA]'
-                        : 'bg-white text-[#536F8E] border-[#CBDCEB] hover:border-[#128AFA]'
-                    }`}
-                  >
-                    {presetTitle}
-                  </button>
-                ))}
-              </div>
-            </div>
+        {/* 컴팩트 컨트롤 바 (잘림 없는 4열 반응형 그리드 + 선택형 토글) */}
+        <div className="px-4 sm:px-6 py-3 bg-[#F4F9FE] border-b border-[#DCE9F6] space-y-2.5 text-xs text-[#334E68] flex-shrink-0">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+            <select
+              value={scope}
+              onChange={(e) => {
+                const nextScope = e.target.value as ScopeMode;
+                setScope(nextScope);
+                if (nextScope === 'selected') {
+                  setIsPickerExpanded(true);
+                }
+              }}
+              className="w-full bg-white border border-[#CBDCEB] rounded-xl px-2.5 py-2 text-xs font-extrabold text-[#1E2D40] focus:outline-none focus:border-[#128AFA]"
+            >
+              <option value="filtered">현재 목록 ({filteredEntries.length}명)</option>
+              <option value="selected">직접 선택 ({customSelectedIds.size}명)</option>
+              <option value="owned_all">보유 전체 ({ownedStudents.length}명)</option>
+              <option value="unowned_only">미보유 ({STUDENT_PRESETS.length - ownedStudents.length}명)</option>
+              <option value="collection_all">전체 도감 ({STUDENT_PRESETS.length}명)</option>
+            </select>
 
-            <div>
-              <label className="font-extrabold block mb-1 text-[#1E2D40]">
-                질문 내용 / 한 줄 메모 <span className="text-[#829AB1] font-normal">(선택)</span>
-              </label>
-              <input
-                type="text"
-                value={memo}
-                onChange={(e) => setMemo(e.target.value)}
-                placeholder="예: 엘리그마 4,500개 보유 · 인세인/토먼트 목표 · 선택권 추천 부탁드립니다!"
-                className="w-full bg-white border border-[#CBDCEB] rounded-xl px-3 py-2 text-xs font-medium text-[#1E2D40] focus:outline-none focus:border-[#128AFA]"
-              />
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
-                <select
-                  value={scope}
-                  onChange={(e) => {
-                    const nextScope = e.target.value as ScopeMode;
-                    setScope(nextScope);
-                    if (nextScope === 'selected') {
-                      setIsPickerExpanded(true);
-                    }
-                  }}
-                  className="bg-white border border-[#CBDCEB] rounded-lg px-2 py-1.5 font-bold text-[#1E2D40] focus:outline-none focus:border-[#128AFA]"
-                >
-                  <option value="filtered">현재 화면 목록 ({filteredEntries.length}명)</option>
-                  <option value="selected">학생 직접 선택 ({customSelectedIds.size}명)</option>
-                  <option value="owned_all">보유 학생 전체 ({ownedStudents.length}명)</option>
-                  <option value="unowned_only">
-                    미보유만 ({STUDENT_PRESETS.length - ownedStudents.length}명 · 선택권용)
-                  </option>
-                  <option value="collection_all">전체 도감 ({STUDENT_PRESETS.length}명)</option>
-                </select>
+            <select
+              value={groupMode}
+              onChange={(e) => setGroupMode(e.target.value as GroupMode)}
+              className="w-full bg-white border border-[#CBDCEB] rounded-xl px-2.5 py-2 text-xs font-extrabold text-[#1E2D40] focus:outline-none focus:border-[#128AFA]"
+            >
+              <option value="attack">분류: 공격 속성별</option>
+              <option value="role">분류: 역할군별</option>
+              <option value="none">분류 없음</option>
+            </select>
 
-                <select
-                  value={groupMode}
-                  onChange={(e) => setGroupMode(e.target.value as GroupMode)}
-                  className="bg-white border border-[#CBDCEB] rounded-lg px-2 py-1.5 font-bold text-[#1E2D40] focus:outline-none focus:border-[#128AFA]"
-                >
-                  <option value="attack">공격 속성별 분류</option>
-                  <option value="role">스트라이커 / 스페셜</option>
-                  <option value="none">분류 없음 (단일 표)</option>
-                </select>
+            <select
+              value={sortMode}
+              onChange={(e) => setSortMode(e.target.value as PngSortMode)}
+              className="w-full bg-white border border-[#CBDCEB] rounded-xl px-2.5 py-2 text-xs font-extrabold text-[#1E2D40] focus:outline-none focus:border-[#128AFA]"
+            >
+              <option value="level">정렬: 레벨순</option>
+              <option value="weapon">정렬: 전용무기순</option>
+              <option value="skill">정렬: 스킬순</option>
+              <option value="bond">정렬: 인연순</option>
+              <option value="name">정렬: 가나다순</option>
+              <option value="current">정렬: 화면 순서</option>
+            </select>
 
-                <select
-                  value={sortMode}
-                  onChange={(e) => setSortMode(e.target.value as PngSortMode)}
-                  className="bg-white border border-[#CBDCEB] rounded-lg px-2 py-1.5 font-bold text-[#1E2D40] focus:outline-none focus:border-[#128AFA]"
-                >
-                  <option value="level">정렬: 레벨 높은 순</option>
-                  <option value="weapon">정렬: 전용무기·성급 순</option>
-                  <option value="skill">정렬: 스킬 육성도 순</option>
-                  <option value="bond">정렬: 인연 랭크 순</option>
-                  <option value="name">정렬: 이름 가나다순</option>
-                  <option value="current">정렬: 화면 순서 유지</option>
-                </select>
-
-                <select
-                  value={columns}
-                  onChange={(e) => setColumns(Number(e.target.value))}
-                  className="bg-white border border-[#CBDCEB] rounded-lg px-2 py-1.5 font-bold text-[#1E2D40] focus:outline-none focus:border-[#128AFA]"
-                >
-                  <option value={8}>가로 8열 (크게)</option>
-                  <option value={10}>가로 10열 (표준)</option>
-                  <option value={12}>가로 12열 (컴팩트)</option>
-                </select>
-              </div>
-            </div>
+            <select
+              value={columns}
+              onChange={(e) => setColumns(Number(e.target.value))}
+              className="w-full bg-white border border-[#CBDCEB] rounded-xl px-2.5 py-2 text-xs font-extrabold text-[#1E2D40] focus:outline-none focus:border-[#128AFA]"
+            >
+              <option value={4}>크기: 4열 (모바일 최적)</option>
+              <option value={6}>크기: 6열 (크고 선명)</option>
+              <option value={8}>크기: 8열 (중간)</option>
+              <option value={10}>크기: 10열 (한눈에 요약)</option>
+            </select>
           </div>
 
-          {/* 학생 직접 선택 토글 & 선택 패널 */}
-          <div className="pt-1 border-t border-[#E1ECF7]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* 보조 액션 토글 버튼 (학생 직접 선택 / 제목·메모 변경) */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => {
@@ -956,241 +956,286 @@ export default function RosterPngModal({
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border flex items-center gap-1.5 transition cursor-pointer ${
                   scope === 'selected' || isPickerExpanded
-                    ? 'bg-[#128AFA] text-white border-[#128AFA] shadow-xs'
+                    ? 'bg-[#128AFA] text-white border-[#128AFA]'
                     : 'bg-white text-[#1E2D40] border-[#CBDCEB] hover:border-[#128AFA]'
                 }`}
               >
                 <Users className="w-3.5 h-3.5" />
-                <span>
-                  {isPickerExpanded
-                    ? `학생 선택 창 접기 (현재 ${customSelectedIds.size}명 선택됨)`
-                    : `원하는 학생만 골라서 만들기 (${customSelectedIds.size}명 선택됨)`}
-                </span>
+                <span>학생 선택 ({customSelectedIds.size}명)</span>
               </button>
 
-              {scope === 'selected' && (
-                <span className="text-[11px] text-[#0E74D8] font-bold">
-                  체크한 {customSelectedIds.size}명의 학생만 PNG 한 장으로 생성됩니다.
-                </span>
-              )}
+              <button
+                type="button"
+                onClick={() => setShowTextInputs((prev) => !prev)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border flex items-center gap-1.5 transition cursor-pointer ${
+                  showTextInputs || memo.trim()
+                    ? 'bg-[#1E3148] text-white border-[#1E3148]'
+                    : 'bg-white text-[#486581] border-[#CBDCEB] hover:border-[#128AFA]'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>제목 · 메모</span>
+              </button>
             </div>
 
-            {isPickerExpanded && (
-              <div className="mt-2.5 p-3 rounded-2xl bg-white border border-[#CBDCEB] space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="relative flex-1 min-w-[200px]">
-                    <Search className="w-3.5 h-3.5 text-[#829AB1] absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={pickerQuery}
-                      onChange={(e) => setPickerQuery(e.target.value)}
-                      placeholder="초성·별명·이름 검색 (예: 드히나, ㅁㄹㅅ, 폭발)"
-                      className="w-full bg-[#F2F7FC] border border-[#CBDCEB] rounded-xl pl-8 pr-7 py-1.5 text-xs font-medium text-[#1E2D40] focus:outline-none focus:border-[#128AFA]"
-                    />
-                    {pickerQuery && (
-                      <button
-                        type="button"
-                        onClick={() => setPickerQuery('')}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#829AB1] hover:text-[#1E2D40] cursor-pointer"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    )}
-                  </div>
+            <button
+              type="button"
+              onClick={() => setIsZoomed((prev) => !prev)}
+              className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold border flex items-center gap-1 transition cursor-pointer ${
+                isZoomed
+                  ? 'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]'
+                  : 'bg-white text-[#486581] border-[#CBDCEB] hover:border-[#128AFA]'
+              }`}
+            >
+              {isZoomed ? <ZoomOut className="w-3.5 h-3.5" /> : <ZoomIn className="w-3.5 h-3.5" />}
+              <span>{isZoomed ? '화면 맞춤' : '크게 보기'}</span>
+            </button>
+          </div>
 
-                  <div className="inline-flex bg-[#E8F1FA] p-0.5 rounded-lg border border-[#CBDCEB] text-[11px] font-extrabold">
+          {/* 선택적으로 여는 심플 제목·메모 입력창 */}
+          {showTextInputs && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="상단 제목 (기본: 학생 육성 현황)"
+                className="w-full bg-white border border-[#CBDCEB] rounded-xl px-3 py-2 text-xs font-bold text-[#1E2D40] focus:outline-none focus:border-[#128AFA]"
+              />
+              <input
+                type="text"
+                value={memo}
+                onChange={(e) => setMemo(e.target.value)}
+                placeholder="추가 메모 (선택 사항 · 비워두면 숨김)"
+                className="w-full bg-white border border-[#CBDCEB] rounded-xl px-3 py-2 text-xs font-medium text-[#1E2D40] focus:outline-none focus:border-[#128AFA]"
+              />
+            </div>
+          )}
+
+          {/* 학생 직접 선택 패널 */}
+          {isPickerExpanded && (
+            <div className="p-2.5 sm:p-3 rounded-2xl bg-white border border-[#CBDCEB] space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="relative flex-1 min-w-[160px]">
+                  <Search className="w-3.5 h-3.5 text-[#829AB1] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={pickerQuery}
+                    onChange={(e) => setPickerQuery(e.target.value)}
+                    placeholder="이름·초성·별명 검색"
+                    className="w-full bg-[#F2F7FC] border border-[#CBDCEB] rounded-xl pl-8 pr-7 py-1.5 text-xs font-medium text-[#1E2D40] focus:outline-none focus:border-[#128AFA]"
+                  />
+                  {pickerQuery && (
                     <button
                       type="button"
-                      onClick={() => setPickerPool('owned')}
-                      className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
-                        pickerPool === 'owned' ? 'bg-[#128AFA] text-white' : 'text-[#486581]'
-                      }`}
+                      onClick={() => setPickerQuery('')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#829AB1] hover:text-[#1E2D40] cursor-pointer"
                     >
-                      보유만 ({ownedStudents.length})
+                      <X className="w-3 h-3" />
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => setPickerPool('all')}
-                      className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
-                        pickerPool === 'all' ? 'bg-[#128AFA] text-white' : 'text-[#486581]'
-                      }`}
-                    >
-                      미보유 포함 ({allCandidateEntries.length})
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-1 flex-wrap">
-                    {(
-                      [
-                        { id: 'ALL', label: '전체' },
-                        { id: 'Explosive', label: '폭발' },
-                        { id: 'Piercing', label: '관통' },
-                        { id: 'Mystic', label: '신비' },
-                        { id: 'Sonic', label: '진동' },
-                      ] as const
-                    ).map((atk) => (
-                      <button
-                        key={atk.id}
-                        type="button"
-                        onClick={() =>
-                          setPickerAttack((prev) => (atk.id !== 'ALL' && prev === atk.id ? 'ALL' : atk.id))
-                        }
-                        className={`px-2 py-1 rounded-md text-[11px] font-bold border transition cursor-pointer ${
-                          pickerAttack === atk.id
-                            ? 'bg-[#1E3148] text-white border-[#1E3148]'
-                            : 'bg-white text-[#536F8E] border-[#CBDCEB] hover:border-[#128AFA]'
-                        }`}
-                      >
-                        {atk.label}
-                      </button>
-                    ))}
-                  </div>
+                  )}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                  <span className="text-[#627D98] font-bold">
-                    표시 중 {pickerVisibleEntries.length}명 · 선택됨{' '}
-                    <strong className="text-[#128AFA]">{customSelectedIds.size}명</strong>
-                  </span>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={addVisibleToSelection}
-                      className="px-2.5 py-1 rounded-lg bg-[#EEF7FF] hover:bg-[#DCEEFF] text-[#0B77E0] border border-[#BEE1FF] font-extrabold cursor-pointer"
-                    >
-                      현재 목록 전체 추가
-                    </button>
-                    <button
-                      type="button"
-                      onClick={removeVisibleFromSelection}
-                      className="px-2.5 py-1 rounded-lg bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#486581] border border-[#CBDCEB] font-bold cursor-pointer"
-                    >
-                      현재 목록 해제
-                    </button>
-                    <button
-                      type="button"
-                      onClick={selectOnlyUe4}
-                      className="px-2.5 py-1 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] font-extrabold cursor-pointer"
-                    >
-                      전4만 선택
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCustomSelectedIds(new Set());
-                        setScope('selected');
-                      }}
-                      className="px-2.5 py-1 rounded-lg bg-[#FFF1F2] hover:bg-[#FFE4E6] text-[#E11D48] border border-[#FECDD3] font-bold cursor-pointer"
-                    >
-                      전체 비우기
-                    </button>
-                  </div>
+                <div className="inline-flex bg-[#E8F1FA] p-0.5 rounded-lg border border-[#CBDCEB] text-[11px] font-extrabold">
+                  <button
+                    type="button"
+                    onClick={() => setPickerPool('owned')}
+                    className={`px-2 py-1 rounded-md transition cursor-pointer ${
+                      pickerPool === 'owned' ? 'bg-[#128AFA] text-white' : 'text-[#486581]'
+                    }`}
+                  >
+                    보유 ({ownedStudents.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPickerPool('all')}
+                    className={`px-2 py-1 rounded-md transition cursor-pointer ${
+                      pickerPool === 'all' ? 'bg-[#128AFA] text-white' : 'text-[#486581]'
+                    }`}
+                  >
+                    전체 ({allCandidateEntries.length})
+                  </button>
                 </div>
 
-                <div className="max-h-44 overflow-y-auto pr-1 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-1.5">
-                  {pickerVisibleEntries.map((entry) => {
-                    const s = entry.student;
-                    const checked = customSelectedIds.has(s.id);
-                    return (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => togglePngStudent(s.id)}
-                        className={`flex items-center gap-2 p-1.5 rounded-xl border text-left transition cursor-pointer ${
-                          checked
-                            ? 'bg-[#EEF7FF] border-[#128AFA] ring-1 ring-[#128AFA]/40'
-                            : 'bg-[#F8FAFC] border-[#E2E8F0] opacity-75 hover:opacity-100 hover:border-[#94AFC9]'
-                        }`}
-                      >
-                        <div className="relative flex-shrink-0">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={s.thumbnailUrl || 'https://schaledb.com/images/student/icon/10059.webp'}
-                            alt={s.name}
-                            referrerPolicy="no-referrer"
-                            className={`w-8 h-8 rounded-lg object-cover border border-[#CBDCEB] ${
-                              !entry.owned ? 'grayscale opacity-60' : ''
-                            }`}
-                          />
-                          {checked && (
-                            <span className="absolute -top-1 -left-1 w-4 h-4 rounded-full bg-[#128AFA] text-white flex items-center justify-center shadow">
-                              <Check className="w-2.5 h-2.5 stroke-[3.5]" />
-                            </span>
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="text-[11px] font-extrabold text-[#1E2D40] truncate leading-tight">
-                            {s.name}
-                          </div>
-                          <div className="text-[10px] text-[#627D98] font-bold leading-tight">
-                            {entry.owned
-                              ? `Lv.${s.level} · ${s.weaponStar > 0 ? `전${s.weaponStar}` : `${s.star}★`}`
-                              : '미보유'}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
+                <div className="flex items-center gap-1 flex-wrap">
+                  {(
+                    [
+                      { id: 'ALL', label: '전체' },
+                      { id: 'Explosive', label: '폭발' },
+                      { id: 'Piercing', label: '관통' },
+                      { id: 'Mystic', label: '신비' },
+                      { id: 'Sonic', label: '진동' },
+                    ] as const
+                  ).map((atk) => (
+                    <button
+                      key={atk.id}
+                      type="button"
+                      onClick={() =>
+                        setPickerAttack((prev) => (atk.id !== 'ALL' && prev === atk.id ? 'ALL' : atk.id))
+                      }
+                      className={`px-2 py-1 rounded-md text-[11px] font-bold border transition cursor-pointer ${
+                        pickerAttack === atk.id
+                          ? 'bg-[#1E3148] text-white border-[#1E3148]'
+                          : 'bg-white text-[#536F8E] border-[#CBDCEB] hover:border-[#128AFA]'
+                      }`}
+                    >
+                      {atk.label}
+                    </button>
+                  ))}
                 </div>
               </div>
-            )}
-          </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+                <span className="text-[#627D98] font-bold">
+                  선택 <strong className="text-[#128AFA]">{customSelectedIds.size}명</strong>
+                </span>
+                <div className="flex flex-wrap items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={addVisibleToSelection}
+                    className="px-2 py-1 rounded-lg bg-[#EEF7FF] text-[#0B77E0] border border-[#BEE1FF] font-extrabold cursor-pointer"
+                  >
+                    목록 전체 추가
+                  </button>
+                  <button
+                    type="button"
+                    onClick={removeVisibleFromSelection}
+                    className="px-2 py-1 rounded-lg bg-[#F8FAFC] text-[#486581] border border-[#CBDCEB] font-bold cursor-pointer"
+                  >
+                    목록 해제
+                  </button>
+                  <button
+                    type="button"
+                    onClick={selectOnlyUe4}
+                    className="px-2 py-1 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] font-extrabold cursor-pointer"
+                  >
+                    전4만
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCustomSelectedIds(new Set());
+                      setScope('selected');
+                    }}
+                    className="px-2 py-1 rounded-lg bg-[#FFF1F2] text-[#E11D48] border border-[#FECDD3] font-bold cursor-pointer"
+                  >
+                    비우기
+                  </button>
+                </div>
+              </div>
+
+              <div className="max-h-36 sm:max-h-44 overflow-y-auto pr-1 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-1.5">
+                {pickerVisibleEntries.map((entry) => {
+                  const s = entry.student;
+                  const checked = customSelectedIds.has(s.id);
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => togglePngStudent(s.id)}
+                      className={`flex items-center gap-2 p-1.5 rounded-xl border text-left transition cursor-pointer ${
+                        checked
+                          ? 'bg-[#EEF7FF] border-[#128AFA] ring-1 ring-[#128AFA]/40'
+                          : 'bg-[#F8FAFC] border-[#E2E8F0] opacity-75 hover:opacity-100'
+                      }`}
+                    >
+                      <div className="relative flex-shrink-0">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={s.thumbnailUrl || 'https://schaledb.com/images/student/icon/10059.webp'}
+                          alt={s.name}
+                          referrerPolicy="no-referrer"
+                          className={`w-8 h-8 rounded-lg object-cover border border-[#CBDCEB] ${
+                            !entry.owned ? 'grayscale opacity-60' : ''
+                          }`}
+                        />
+                        {checked && (
+                          <span className="absolute -top-1 -left-1 w-4 h-4 rounded-full bg-[#128AFA] text-white flex items-center justify-center shadow">
+                            <Check className="w-2.5 h-2.5 stroke-[3.5]" />
+                          </span>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[11px] font-extrabold text-[#1E2D40] truncate leading-tight">
+                          {s.name}
+                        </div>
+                        <div className="text-[10px] text-[#627D98] font-bold leading-tight">
+                          {entry.owned
+                            ? `Lv.${s.level} · ${s.weaponStar > 0 ? `전${s.weaponStar}` : `${s.star}★`}`
+                            : '미보유'}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* 실시간 이미지 미리보기 영역 */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#E5EEF7] flex flex-col items-center justify-start min-h-[260px]">
+        {/* 실시간 이미지 미리보기 영역 (터치/스크롤 확대 지원) */}
+        <div className="flex-1 overflow-auto p-3 sm:p-5 bg-[#E2ECF6] flex flex-col items-center justify-start min-h-[220px]">
           {isRendering && (
-            <div className="mb-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#182B42] text-white text-xs font-bold shadow">
+            <div className="mb-2.5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#16283D] text-white text-xs font-bold shadow">
               <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#3AC8FF]" />
               <span>
-                고해상도 현황판 렌더링 중...
+                이미지 생성 중...
                 {loadProgress.total > 0 ? ` (${loadProgress.loaded}/${loadProgress.total})` : ''}
               </span>
             </div>
           )}
 
           {previewUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={previewUrl}
-              alt="샬레 학생 현황판 미리보기"
-              className="w-full h-auto rounded-2xl shadow-lg border-2 border-white"
-            />
+            <div className={isZoomed ? 'w-max mx-auto' : 'w-full max-w-4xl mx-auto'}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={previewUrl}
+                alt="학생 현황판 미리보기"
+                onClick={() => setIsZoomed((prev) => !prev)}
+                title="클릭하여 확대/축소 전환"
+                className={`rounded-2xl shadow-lg border-2 border-white cursor-zoom-in ${
+                  isZoomed ? 'w-[960px] sm:w-[1160px] max-w-none cursor-zoom-out' : 'w-full h-auto'
+                }`}
+              />
+            </div>
           ) : (
-            <div className="py-16 text-xs font-bold text-[#627D98]">미리보기를 준비하고 있습니다...</div>
+            <div className="py-16 text-xs font-bold text-[#627D98]">미리보기를 불러오는 중...</div>
           )}
 
-          {/* 실제 고해상도 드로잉 캔버스 (숨김) */}
           <canvas ref={canvasRef} className="hidden" />
         </div>
 
-        {/* 하단 저장 / 복사 액션 바 */}
-        <div className="px-5 py-3.5 bg-white border-t border-[#DCE9F6] flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[11px] text-[#627D98] font-medium">
-            💡 <strong>클립보드 복사</strong>를 누르면 커뮤니티·디스코드 글쓰기 창에서 바로 <strong>Ctrl+V</strong>로 이미지를 첨부할 수 있습니다.
-          </p>
-          <div className="flex items-center gap-2 ml-auto">
+        {/* 모바일 친화적 하단 액션 바 */}
+        <div className="px-4 sm:px-6 py-3 bg-white border-t border-[#DCE9F6] flex items-center justify-end gap-2 flex-shrink-0">
+          {canNativeShare && (
             <button
-              onClick={handleCopyClipboard}
+              type="button"
+              onClick={handleNativeShare}
               disabled={isRendering}
-              className="ba-skew-sub px-4 py-2 rounded-lg text-xs font-extrabold border-[#3AC8FF]! text-[#0B77E0]! cursor-pointer disabled:opacity-50"
+              className="sm:hidden flex-1 py-2.5 px-3 rounded-xl bg-[#EEF7FF] text-[#0B77E0] border border-[#9BD8FF] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
             >
-              <span className="ba-unskew inline-flex items-center gap-1.5">
-                {copied ? <Check className="w-4 h-4 text-[#059669]" /> : <Copy className="w-4 h-4 text-[#128AFA]" />}
-                <span>{copied ? '클립보드 복사 완료!' : '클립보드에 이미지 복사'}</span>
-              </span>
+              <Share2 className="w-4 h-4" />
+              <span>공유</span>
             </button>
-            <button
-              onClick={handleDownloadPng}
-              disabled={isRendering}
-              className="ba-skew-btn px-5 py-2 rounded-lg text-xs font-black cursor-pointer disabled:opacity-50"
-            >
-              <span className="ba-unskew inline-flex items-center gap-1.5">
-                <ImageDown className="w-4 h-4" />
-                <span>고화질 PNG 저장</span>
-              </span>
-            </button>
-          </div>
+          )}
+          <button
+            type="button"
+            onClick={handleCopyClipboard}
+            disabled={isRendering}
+            className="flex-1 sm:flex-initial py-2.5 px-4 rounded-xl bg-[#F2F7FC] hover:bg-[#E5F0FA] text-[#1E2D40] border border-[#CBDCEB] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+          >
+            {copied ? <Check className="w-4 h-4 text-[#059669]" /> : <Copy className="w-4 h-4 text-[#128AFA]" />}
+            <span>{copied ? '복사 완료' : '이미지 복사'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadPng}
+            disabled={isRendering}
+            className="flex-1 sm:flex-initial py-2.5 px-5 rounded-xl bg-[#128AFA] hover:bg-[#0E74D8] text-white text-xs font-black inline-flex items-center justify-center gap-1.5 shadow-md transition cursor-pointer disabled:opacity-50"
+          >
+            <ImageDown className="w-4 h-4" />
+            <span>PNG 저장</span>
+          </button>
         </div>
       </div>
     </div>

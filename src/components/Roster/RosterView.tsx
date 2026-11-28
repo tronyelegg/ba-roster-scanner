@@ -452,11 +452,11 @@ export default function RosterView({
                 setIsPngModalOpen(true);
               }}
               className="ba-skew-btn px-3.5 py-1.5 rounded-lg text-xs font-black cursor-pointer"
-              title="질문·공유용 한 장 요약 이미지(PNG)를 생성하거나 원하는 학생만 선택해 만듭니다"
+              title="학생 육성 현황판 이미지를 생성하거나 저장합니다"
             >
               <span className="ba-unskew inline-flex items-center gap-1.5">
                 <ImageIcon className="w-3.5 h-3.5" />
-                <span>질문용 PNG 한 장 만들기</span>
+                <span>현황판 이미지 (PNG)</span>
               </span>
             </button>
 
@@ -724,7 +724,7 @@ export default function RosterView({
               className="px-3.5 py-1.5 rounded-xl bg-[#128AFA] hover:bg-[#0E74D8] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-extrabold flex items-center gap-1.5 transition shadow cursor-pointer"
             >
               <ImageIcon className="w-3.5 h-3.5" />
-              선택 학생 PNG 만들기 ({selectedIds.size})
+              선택 학생 이미지 ({selectedIds.size})
             </button>
             <button
               onClick={handleDeleteSelected}
