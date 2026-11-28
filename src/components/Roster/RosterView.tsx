@@ -50,6 +50,7 @@ import {
   formatTalentSummary,
 } from '@/lib/labels';
 import { matchesStudentQuery } from '@/lib/search';
+import { downloadStudentRosterXlsx } from '@/lib/excelExport';
 
 interface RosterViewProps {
   dbVersion?: number;
@@ -259,75 +260,13 @@ export default function RosterView({
     URL.revokeObjectURL(url);
   };
 
-  const exportCsv = () => {
+  const exportExcel = () => {
     const targetList = filteredOwnedStudents.length > 0 ? filteredOwnedStudents : students;
-    const headers = [
-      '이름',
-      '영문명',
-      '학원',
-      '역할',
-      '공격속성',
-      '방어장갑',
-      '레벨',
-      '성급',
-      '무기레벨',
-      '스킬요약',
-      'EX',
-      '기본',
-      '강화',
-      '서브',
-      '능력개방(체/공/치)',
-      '개방_체력',
-      '개방_공격',
-      '개방_치유',
-      '장비',
-      '애용품',
-      '인연랭크',
-    ];
-
-    const escapeCsv = (val: string | number) => {
-      const s = String(val);
-      if (s.includes(',') || s.includes('"') || s.includes('\n')) {
-        return `"${s.replace(/"/g, '""')}"`;
-      }
-      return s;
-    };
-
-    const rows = targetList.map((s) => {
-      const tl = getStudentTalent(s);
-      return [
-        s.name,
-        s.originalName || '',
-        SCHOOL_KO[s.school] || '기타',
-        ROLE_KO[s.role] || s.role,
-        ATTACK_KO[s.attackType] || s.attackType,
-        DEFENSE_KO[s.defenseType] || s.defenseType,
-        s.level,
-        formatGradeText(s),
-        s.weaponStar > 0 && s.weaponLevel > 0 ? s.weaponLevel : '-',
-        `="${formatSkillSummary(s.skills)}"`,
-        formatSkillValue(s.skills.ex, true),
-        formatSkillValue(s.skills.basic, false),
-        formatSkillValue(s.skills.enhanced, false),
-        formatSkillValue(s.skills.sub, false),
-        formatTalentSummary(s, ' / '),
-        tl.hp,
-        tl.atk,
-        tl.heal,
-        formatEquipmentSummary(s.equipment, ' / '),
-        s.favoriteItemTier > 0 ? `T${s.favoriteItemTier}` : '-',
-        s.bond,
-      ];
-    });
-
-    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.map(escapeCsv).join(','))].join('\r\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `블루아카이브_학생현황_${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    if (targetList.length === 0) {
+      alert('먼저 내보낼 보유 학생을 스캔하거나 등록해주세요.');
+      return;
+    }
+    downloadStudentRosterXlsx(targetList);
   };
 
   const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -581,13 +520,13 @@ export default function RosterView({
             </button>
 
             <button
-              onClick={exportCsv}
+              onClick={exportExcel}
               className="ba-skew-sub px-3 py-1.5 rounded-lg text-xs font-extrabold border-[#6EE7B7]! text-[#047857]! cursor-pointer"
-              title="엑셀에서 바로 열리는 한글 표(CSV) 다운로드"
+              title="열 너비 자동 맞춤 및 1행 필터가 적용된 엑셀(.xlsx) 파일 다운로드"
             >
               <span className="ba-unskew inline-flex items-center gap-1.5">
                 <FileSpreadsheet className="w-3.5 h-3.5 text-[#059669]" />
-                엑셀(CSV)
+                엑셀(XLSX)
               </span>
             </button>
 
@@ -691,7 +630,11 @@ export default function RosterView({
               ].map((tab) => (
                 <button
                   key={tab.id}
-                  onClick={() => setSelectedAttackType(tab.id as AttackType | 'ALL')}
+                  onClick={() =>
+                    setSelectedAttackType((prev) =>
+                      tab.id !== 'ALL' && prev === tab.id ? 'ALL' : (tab.id as AttackType | 'ALL')
+                    )
+                  }
                   className={`transform -skew-x-8 px-2.5 py-1 rounded text-xs font-extrabold border transition cursor-pointer ${
                     selectedAttackType === tab.id
                       ? `${tab.activeCls} shadow-xs`
@@ -712,7 +655,11 @@ export default function RosterView({
               ].map((tab) => (
                 <button
                   key={tab.id}
-                  onClick={() => setSelectedRole(tab.id as Role | 'ALL')}
+                  onClick={() =>
+                    setSelectedRole((prev) =>
+                      tab.id !== 'ALL' && prev === tab.id ? 'ALL' : (tab.id as Role | 'ALL')
+                    )
+                  }
                   className={`transform -skew-x-8 px-2.5 py-1 rounded text-xs font-extrabold border transition cursor-pointer ${
                     selectedRole === tab.id
                       ? `${tab.activeCls} shadow-xs`

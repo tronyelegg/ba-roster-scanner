@@ -9,7 +9,7 @@ import { indexDynamicPresets } from '@/lib/search';
 import { sound } from '@/lib/sound';
 import { SCHOOL_KO } from '@/lib/labels';
 import { decodeRosterSyncCode } from '@/lib/syncCode';
-import { Key, HelpCircle, Info, CheckCircle2, Volume2, Sparkles, Link2 } from 'lucide-react';
+import { Key, HelpCircle, Info, CheckCircle2, Volume2, Sparkles, Link2, Shuffle } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 const STORAGE_KEY = 'ba_roster_students_v1';
@@ -17,6 +17,10 @@ const API_KEY_STORAGE = 'ba_gemini_api_key';
 
 export default function Home() {
   const [students, setStudents] = useState<StudentData[]>([]);
+  const [featuredSelection, setFeaturedSelection] = useState<{
+    id: string;
+    mode: 'random' | 'scanned';
+  } | null>(null);
   const [dbVersion, setDbVersion] = useState<number>(0);
   const [userApiKey, setUserApiKey] = useState<string>('');
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState<boolean>(false);
@@ -38,6 +42,10 @@ export default function Home() {
         if (Array.isArray(parsed)) {
           const repaired = repairStudentList(parsed);
           setStudents(repaired);
+          if (repaired.length > 0) {
+            const pick = repaired[Math.floor(Math.random() * repaired.length)];
+            setFeaturedSelection({ id: pick.id, mode: 'random' });
+          }
           localStorage.setItem(STORAGE_KEY, JSON.stringify(repaired));
         }
       }
@@ -102,6 +110,12 @@ export default function Home() {
 
   const saveStudents = (newStudents: StudentData[]) => {
     setStudents(newStudents);
+    setFeaturedSelection((prev) => {
+      if (newStudents.length === 0) return null;
+      if (prev && newStudents.some((s) => s.id === prev.id)) return prev;
+      const pick = newStudents[Math.floor(Math.random() * newStudents.length)];
+      return { id: pick.id, mode: 'random' };
+    });
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(newStudents));
     } catch (e) {
@@ -109,11 +123,26 @@ export default function Home() {
     }
   };
 
-  // 상단 히어로 배너에 세울 대표 학생(가장 최근 스캔된 학생, 없으면 기본 '미카')
+  const shuffleFeaturedStudent = () => {
+    if (students.length === 0) return;
+    const pool =
+      students.length > 1 && featuredSelection
+        ? students.filter((s) => s.id !== featuredSelection.id)
+        : students;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick) {
+      setFeaturedSelection({ id: pick.id, mode: 'random' });
+    }
+  };
+
+  // 상단 히어로 배너 대표 학생: 평소에는 보유 학생 중 랜덤 당번, 스캔 시에는 방금 스캔된 학생(최근 스캔 기록)으로 전환
   const featuredInfo = useMemo(() => {
-    const latest = students[0];
-    if (latest) {
-      const p = findPresetByName(latest.name) || findPresetByName(latest.id);
+    if (students.length > 0) {
+      const target =
+        (featuredSelection ? students.find((s) => s.id === featuredSelection.id) : undefined) ||
+        students[0];
+      const mode = featuredSelection?.id === target.id ? featuredSelection.mode : 'random';
+      const p = findPresetByName(target.name) || findPresetByName(target.id);
       if (p) {
         return {
           name: p.name,
@@ -125,7 +154,10 @@ export default function Home() {
           voiceUrl: p.voiceUrl,
           remoteVoiceUrl: p.remoteVoiceUrl,
           voiceText: p.voiceText,
-          badge: `최근 기록 · Lv.${latest.level}`,
+          badge:
+            mode === 'scanned'
+              ? `최근 스캔 기록 · Lv.${target.level}`
+              : `샬레 당번 · Lv.${target.level}`,
         };
       }
     }
@@ -142,20 +174,23 @@ export default function Home() {
       voiceText: defaultMika?.voiceText || '선생님, 오늘도 샬레 업무 준비 완료야☆',
       badge: 'S.C.H.A.L.E. SECRETARY',
     };
-  }, [students]);
+  }, [students, featuredSelection]);
 
   const handleStudentDetected = (detected: StudentData) => {
+    const preset = findPresetByName(detected.name) || findPresetByName(detected.id);
+    const resolvedId = preset?.id || detected.id;
+
     setStudents((prev) => {
       const index = prev.findIndex(
-        (s) => s.id === detected.id || s.name.toLowerCase() === detected.name.toLowerCase()
+        (s) => s.id === resolvedId || s.id === detected.id || s.name.toLowerCase() === detected.name.toLowerCase()
       );
       let updatedList: StudentData[];
       if (index >= 0) {
-        const updatedItem = { ...prev[index], ...detected, updatedAt: new Date().toISOString() };
+        const updatedItem = { ...prev[index], ...detected, id: resolvedId, updatedAt: new Date().toISOString() };
         const rest = prev.filter((_, idx) => idx !== index);
         updatedList = [updatedItem, ...rest];
       } else {
-        updatedList = [detected, ...prev];
+        updatedList = [{ ...detected, id: resolvedId }, ...prev];
       }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedList));
@@ -165,7 +200,9 @@ export default function Home() {
       return updatedList;
     });
 
-    const preset = findPresetByName(detected.name) || findPresetByName(detected.id);
+    // 스캔으로 학생이 추가/갱신될 때는 상단 배너를 즉시 '최근 스캔 기록'으로 변경
+    setFeaturedSelection({ id: resolvedId, mode: 'scanned' });
+
     sound.playCharacterVoice(preset?.voiceUrl, preset?.remoteVoiceUrl);
 
     setToastInfo({
@@ -352,6 +389,15 @@ export default function Home() {
                   title="당번 학생 보이스 재생"
                 >
                   <Volume2 className="w-4 h-4" />
+                </button>
+              )}
+              {students.length > 1 && (
+                <button
+                  onClick={shuffleFeaturedStudent}
+                  className="p-2 rounded-full bg-white/15 hover:bg-white/30 border border-white/30 text-white transition cursor-pointer"
+                  title="다른 보유 학생 랜덤 표시"
+                >
+                  <Shuffle className="w-4 h-4" />
                 </button>
               )}
             </div>

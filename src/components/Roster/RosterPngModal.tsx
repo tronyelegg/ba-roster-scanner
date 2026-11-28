@@ -28,6 +28,7 @@ interface RosterPngModalProps {
 
 type ScopeMode = 'filtered' | 'owned_all' | 'selected' | 'unowned_only' | 'collection_all';
 type GroupMode = 'attack' | 'role' | 'none';
+type PngSortMode = 'level' | 'weapon' | 'bond' | 'skill' | 'name' | 'current';
 
 const IMAGE_CACHE = new Map<string, HTMLImageElement>();
 
@@ -141,6 +142,7 @@ export default function RosterPngModal({
     openInSelectedMode && initialSelectedIds && initialSelectedIds.length > 0 ? 'selected' : 'filtered'
   );
   const [groupMode, setGroupMode] = useState<GroupMode>('attack');
+  const [sortMode, setSortMode] = useState<PngSortMode>('level');
   const [columns, setColumns] = useState<number>(10);
 
   // PNG 전용 학생 개별 선택 상태 (마운트 시 초기값 계산으로 불필요한 effect 렌더링 방지)
@@ -235,26 +237,73 @@ export default function RosterPngModal({
     setScope('selected');
   };
 
+  const sortEntries = useCallback(
+    (list: RosterCardEntry[]): RosterCardEntry[] => {
+      if (sortMode === 'current') return list;
+      const skillScore = (s: StudentData) =>
+        (s.skills.ex / 5) * 10 + s.skills.basic + s.skills.enhanced + s.skills.sub;
+
+      return [...list].sort((a, b) => {
+        if (sortMode !== 'name' && a.owned !== b.owned) {
+          return a.owned ? -1 : 1;
+        }
+        const sa = a.student;
+        const sb = b.student;
+        if (sortMode === 'name' || (!a.owned && !b.owned)) {
+          return sa.name.localeCompare(sb.name, 'ko');
+        }
+        if (sortMode === 'level') {
+          return (
+            sb.level - sa.level ||
+            sb.weaponStar - sa.weaponStar ||
+            sb.star - sa.star ||
+            sa.name.localeCompare(sb.name, 'ko')
+          );
+        }
+        if (sortMode === 'weapon') {
+          return (
+            sb.weaponStar - sa.weaponStar ||
+            sb.weaponLevel - sa.weaponLevel ||
+            sb.star - sa.star ||
+            sb.level - sa.level ||
+            sa.name.localeCompare(sb.name, 'ko')
+          );
+        }
+        if (sortMode === 'bond') {
+          return sb.bond - sa.bond || sb.level - sa.level || sa.name.localeCompare(sb.name, 'ko');
+        }
+        if (sortMode === 'skill') {
+          return (
+            skillScore(sb) - skillScore(sa) ||
+            sb.weaponStar - sa.weaponStar ||
+            sb.level - sa.level ||
+            sa.name.localeCompare(sb.name, 'ko')
+          );
+        }
+        return 0;
+      });
+    },
+    [sortMode]
+  );
+
   const targetEntries = useMemo<RosterCardEntry[]>(() => {
+    let rawList: RosterCardEntry[];
     if (scope === 'selected') {
-      return allCandidateEntries.filter((e) => customSelectedIds.has(e.student.id));
+      rawList = allCandidateEntries.filter((e) => customSelectedIds.has(e.student.id));
+    } else if (scope === 'filtered') {
+      rawList = filteredEntries;
+    } else if (scope === 'owned_all') {
+      rawList = ownedStudents.map((s) => ({ student: s, owned: true }));
+    } else if (scope === 'unowned_only') {
+      rawList = STUDENT_PRESETS.filter((p) => !ownedMap.has(p.id)).map((p) => ({
+        student: presetToUnownedStudent(p),
+        owned: false,
+      }));
+    } else {
+      rawList = allCandidateEntries;
     }
-    if (scope === 'filtered') {
-      return filteredEntries;
-    }
-    if (scope === 'owned_all') {
-      return [...ownedStudents]
-        .sort((a, b) => b.level - a.level || b.weaponStar - a.weaponStar || a.name.localeCompare(b.name, 'ko'))
-        .map((s) => ({ student: s, owned: true }));
-    }
-    if (scope === 'unowned_only') {
-      return STUDENT_PRESETS.filter((p) => !ownedMap.has(p.id))
-        .sort((a, b) => a.name.localeCompare(b.name, 'ko'))
-        .map((p) => ({ student: presetToUnownedStudent(p), owned: false }));
-    }
-    // collection_all: 보유 학생 먼저(레벨순) 배치
-    return allCandidateEntries;
-  }, [scope, allCandidateEntries, customSelectedIds, filteredEntries, ownedStudents, ownedMap]);
+    return sortEntries(rawList);
+  }, [scope, allCandidateEntries, customSelectedIds, filteredEntries, ownedStudents, ownedMap, sortEntries]);
 
   const groupedSections = useMemo(() => {
     if (groupMode === 'none') {
@@ -836,7 +885,7 @@ export default function RosterPngModal({
                 placeholder="예: 엘리그마 4,500개 보유 · 인세인/토먼트 목표 · 선택권 추천 부탁드립니다!"
                 className="w-full bg-white border border-[#CBDCEB] rounded-xl px-3 py-2 text-xs font-medium text-[#1E2D40] focus:outline-none focus:border-[#128AFA]"
               />
-              <div className="grid grid-cols-3 gap-2 mt-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
                 <select
                   value={scope}
                   onChange={(e) => {
@@ -865,6 +914,19 @@ export default function RosterPngModal({
                   <option value="attack">공격 속성별 분류</option>
                   <option value="role">스트라이커 / 스페셜</option>
                   <option value="none">분류 없음 (단일 표)</option>
+                </select>
+
+                <select
+                  value={sortMode}
+                  onChange={(e) => setSortMode(e.target.value as PngSortMode)}
+                  className="bg-white border border-[#CBDCEB] rounded-lg px-2 py-1.5 font-bold text-[#1E2D40] focus:outline-none focus:border-[#128AFA]"
+                >
+                  <option value="level">정렬: 레벨 높은 순</option>
+                  <option value="weapon">정렬: 전용무기·성급 순</option>
+                  <option value="skill">정렬: 스킬 육성도 순</option>
+                  <option value="bond">정렬: 인연 랭크 순</option>
+                  <option value="name">정렬: 이름 가나다순</option>
+                  <option value="current">정렬: 화면 순서 유지</option>
                 </select>
 
                 <select
@@ -970,7 +1032,9 @@ export default function RosterPngModal({
                       <button
                         key={atk.id}
                         type="button"
-                        onClick={() => setPickerAttack(atk.id)}
+                        onClick={() =>
+                          setPickerAttack((prev) => (atk.id !== 'ALL' && prev === atk.id ? 'ALL' : atk.id))
+                        }
                         className={`px-2 py-1 rounded-md text-[11px] font-bold border transition cursor-pointer ${
                           pickerAttack === atk.id
                             ? 'bg-[#1E3148] text-white border-[#1E3148]'
