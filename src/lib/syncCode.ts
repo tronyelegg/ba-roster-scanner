@@ -7,6 +7,17 @@ const PRESET_INDEX_BY_ID = new Map<string, number>(
   STUDENT_PRESETS.map((p, idx) => [p.id, idx])
 );
 
+function getPresetIndexById(id: string): number | undefined {
+  const cached = PRESET_INDEX_BY_ID.get(id);
+  if (cached !== undefined) return cached;
+  const dynamicIdx = STUDENT_PRESETS.findIndex((p) => p.id === id);
+  if (dynamicIdx >= 0) {
+    PRESET_INDEX_BY_ID.set(id, dynamicIdx);
+    return dynamicIdx;
+  }
+  return undefined;
+}
+
 function bytesToBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (let i = 0; i < bytes.length; i++) {
@@ -63,7 +74,7 @@ export async function encodeRosterSyncCode(students: StudentData[]): Promise<str
   const validRows: Uint8Array[] = [];
 
   for (const s of students) {
-    const idx = PRESET_INDEX_BY_ID.get(s.id);
+    const idx = getPresetIndexById(s.id);
     if (idx === undefined) continue;
 
     const row = new Uint8Array(12);
@@ -86,7 +97,7 @@ export async function encodeRosterSyncCode(students: StudentData[]): Promise<str
   const packed = new Uint8Array(validRows.length * 13);
   let offset = 0;
   for (const s of students) {
-    const idx = PRESET_INDEX_BY_ID.get(s.id);
+    const idx = getPresetIndexById(s.id);
     if (idx === undefined) continue;
 
     packed[offset + 0] = (idx >> 8) & 0xff;

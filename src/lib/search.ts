@@ -319,44 +319,57 @@ interface SearchIndexEntry {
   displayNicknames: string[];
 }
 
-const SEARCH_INDEX: Map<string, SearchIndexEntry> = (() => {
-  const map = new Map<string, SearchIndexEntry>();
+function buildSearchIndexEntry(preset: StudentPreset): SearchIndexEntry {
+  const schoolKo = SCHOOL_KO[preset.school] || '';
+  const nicknames = generateNicknamesForPreset(preset);
 
-  for (const preset of STUDENT_PRESETS) {
-    const schoolKo = SCHOOL_KO[preset.school] || '';
-    const nicknames = generateNicknamesForPreset(preset);
+  const rawCandidates = [
+    preset.name,
+    preset.enName,
+    preset.id.replace(/_/g, ' '),
+    preset.id,
+    schoolKo,
+    preset.school,
+    ...nicknames,
+  ];
 
-    const rawCandidates = [
-      preset.name,
-      preset.enName,
-      preset.id.replace(/_/g, ' '),
-      preset.id,
-      schoolKo,
-      preset.school,
-      ...nicknames,
-    ];
+  const normalizedSet = new Set<string>();
+  const chosungSet = new Set<string>();
 
-    const normalizedSet = new Set<string>();
-    const chosungSet = new Set<string>();
-
-    for (const c of rawCandidates) {
-      if (!c) continue;
-      const norm = normalizeSearchToken(c);
-      if (norm) normalizedSet.add(norm);
-      const cho = extractChosung(c);
-      if (cho) chosungSet.add(cho);
-    }
-
-    map.set(preset.id, {
-      presetId: preset.id,
-      normalizedTexts: Array.from(normalizedSet),
-      chosungTexts: Array.from(chosungSet),
-      displayNicknames: nicknames,
-    });
+  for (const c of rawCandidates) {
+    if (!c) continue;
+    const norm = normalizeSearchToken(c);
+    if (norm) normalizedSet.add(norm);
+    const cho = extractChosung(c);
+    if (cho) chosungSet.add(cho);
   }
 
+  return {
+    presetId: preset.id,
+    normalizedTexts: Array.from(normalizedSet),
+    chosungTexts: Array.from(chosungSet),
+    displayNicknames: nicknames,
+  };
+}
+
+const SEARCH_INDEX: Map<string, SearchIndexEntry> = (() => {
+  const map = new Map<string, SearchIndexEntry>();
+  for (const preset of STUDENT_PRESETS) {
+    map.set(preset.id, buildSearchIndexEntry(preset));
+  }
   return map;
 })();
+
+/**
+ * 런타임에 동적 추가된 신규 학생도 초성·별명·영문 통합 검색 인덱스에 즉시 반영합니다.
+ */
+export function indexDynamicPresets(addedPresets: StudentPreset[]): void {
+  for (const preset of addedPresets) {
+    if (!SEARCH_INDEX.has(preset.id)) {
+      SEARCH_INDEX.set(preset.id, buildSearchIndexEntry(preset));
+    }
+  }
+}
 
 export function getStudentNicknames(studentId: string): string[] {
   return SEARCH_INDEX.get(studentId)?.displayNicknames || [];

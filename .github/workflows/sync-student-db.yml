@@ -1,0 +1,39 @@
+name: Auto Sync Blue Archive Student DB
+
+on:
+  schedule:
+    # 매일 새벽 03:00 KST (18:00 UTC)에 SchaleDB 신규 캐릭터 출시 여부 자동 점검
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-db:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Sync studentDb.json and voices from SchaleDB
+        run: node scripts/sync-student-db.mjs
+
+      - name: Commit and push if new students were added
+        run: |
+          if [ -n "$(git status --porcelain src/data/studentDb.json public/voices)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/data/studentDb.json public/voices
+            git commit -m "chore(db): auto-sync new Blue Archive students from SchaleDB"
+            git push origin HEAD:master
+          else
+            echo "No new student updates found."
+          fi

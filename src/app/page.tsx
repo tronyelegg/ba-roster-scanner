@@ -4,7 +4,8 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import LiveScreenCapture from '@/components/Scanner/LiveScreenCapture';
 import RosterView from '@/components/Roster/RosterView';
 import { StudentData } from '@/types/student';
-import { repairStudentList, findPresetByName } from '@/data/students';
+import { repairStudentList, findPresetByName, mergeDynamicPresets, StudentPreset } from '@/data/students';
+import { indexDynamicPresets } from '@/lib/search';
 import { sound } from '@/lib/sound';
 import { SCHOOL_KO } from '@/lib/labels';
 import { decodeRosterSyncCode } from '@/lib/syncCode';
@@ -16,6 +17,7 @@ const API_KEY_STORAGE = 'ba_gemini_api_key';
 
 export default function Home() {
   const [students, setStudents] = useState<StudentData[]>([]);
+  const [dbVersion, setDbVersion] = useState<number>(0);
   const [userApiKey, setUserApiKey] = useState<string>('');
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState<boolean>(false);
   const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
@@ -68,6 +70,33 @@ export default function Home() {
 
     checkHashSync();
     window.addEventListener('hashchange', checkHashSync);
+
+    // 신규 캐릭터 출시 시 정적 빌드 이전이라도 백그라운드에서 SchaleDB 델타를 자동 감지·반영
+    fetch('/api/student-db-delta')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { added?: StudentPreset[] } | null) => {
+        if (data?.added && data.added.length > 0) {
+          const mergedCount = mergeDynamicPresets(data.added);
+          indexDynamicPresets(data.added);
+          if (mergedCount > 0) {
+            setDbVersion((v) => v + 1);
+            setStudents((prev) => {
+              if (prev.length === 0) return prev;
+              const repaired = repairStudentList(prev);
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(repaired));
+              } catch {
+                // ignore
+              }
+              return repaired;
+            });
+          }
+        }
+      })
+      .catch(() => {
+        // 네트워크 오프라인 등의 경우 정적 DB 그대로 사용
+      });
+
     return () => window.removeEventListener('hashchange', checkHashSync);
   }, []);
 
@@ -351,6 +380,7 @@ export default function Home() {
           </div>
 
           <RosterView
+            dbVersion={dbVersion}
             students={students}
             onUpdateStudent={handleUpdateStudent}
             onDeleteStudent={handleDeleteStudent}

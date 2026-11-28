@@ -6,6 +6,7 @@ import StudentCard from './StudentCard';
 import StudentEditModal from './StudentEditModal';
 import RosterPngModal, { RosterCardEntry } from './RosterPngModal';
 import RosterSyncModal from './RosterSyncModal';
+import RosterJustinModal from './RosterJustinModal';
 import {
   Search,
   Filter,
@@ -29,7 +30,6 @@ import {
 import {
   STUDENT_PRESETS,
   StudentPreset,
-  findPresetByName,
   getSamplePresets,
   createDefaultStudentData,
   repairStudentList,
@@ -52,6 +52,7 @@ import {
 import { matchesStudentQuery } from '@/lib/search';
 
 interface RosterViewProps {
+  dbVersion?: number;
   students: StudentData[];
   onUpdateStudent: (student: StudentData) => void;
   onDeleteStudent: (id: string) => void;
@@ -85,6 +86,7 @@ function createUnownedPlaceholder(preset: StudentPreset): StudentData {
 }
 
 export default function RosterView({
+  dbVersion = 0,
   students,
   onUpdateStudent,
   onDeleteStudent,
@@ -103,7 +105,9 @@ export default function RosterView({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   const [isPngModalOpen, setIsPngModalOpen] = useState<boolean>(false);
+  const [pngOpenInSelectedMode, setPngOpenInSelectedMode] = useState<boolean>(false);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState<boolean>(false);
+  const [isJustinModalOpen, setIsJustinModalOpen] = useState<boolean>(false);
 
   const ownedMap = useMemo(() => {
     const map = new Map<string, StudentData>();
@@ -115,13 +119,14 @@ export default function RosterView({
     const total = students.length;
     const totalDb = STUDENT_PRESETS.length;
     const rate = totalDb > 0 ? Math.min(100, Math.round((total / totalDb) * 1000) / 10) : 0;
-    const weapon3Count = students.filter((s) => s.weaponStar >= 3).length;
+    const weapon4Count = students.filter((s) => s.weaponStar >= 4).length;
     const mmmmCount = students.filter(
       (s) => s.skills.ex === 5 && s.skills.basic === 10 && s.skills.enhanced === 10 && s.skills.sub === 10
     ).length;
     const avgLevel = total > 0 ? Math.round(students.reduce((acc, s) => acc + s.level, 0) / total) : 0;
-    return { total, totalDb, unownedCount: Math.max(0, totalDb - total), rate, weapon3Count, mmmmCount, avgLevel };
-  }, [students]);
+    return { total, totalDb, unownedCount: Math.max(0, totalDb - total), rate, weapon4Count, mmmmCount, avgLevel };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [students, dbVersion]);
 
   const baseEntries = useMemo<RosterCardEntry[]>(() => {
     if (ownershipFilter === 'owned') {
@@ -145,7 +150,8 @@ export default function RosterView({
     });
 
     return [...customOwned, ...fromDb];
-  }, [ownershipFilter, students, ownedMap]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ownershipFilter, students, ownedMap, dbVersion]);
 
   const filteredEntries = useMemo<RosterCardEntry[]>(() => {
     return baseEntries
@@ -189,90 +195,6 @@ export default function RosterView({
     const a = document.createElement('a');
     a.href = url;
     a.download = `블루아카이브_백업_${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  /**
-   * Justin163 Resource Planner (justin163.com/planner) 공식 V2 스키마 호환 JSON 내보내기
-   */
-  const exportJustin163 = () => {
-    if (students.length === 0) {
-      alert('먼저 내보낼 보유 학생을 스캔하거나 등록해주세요.');
-      return;
-    }
-
-    const characters = [];
-    const characterOrder: string[] = [];
-    const seenSchaleIds = new Set<string>();
-
-    for (const s of students) {
-      const preset = findPresetByName(s.id) || findPresetByName(s.name);
-      if (!preset?.schaleId) continue;
-      const cid = String(preset.schaleId);
-      if (seenSchaleIds.has(cid)) continue;
-      seenSchaleIds.add(cid);
-
-      const ue = Math.max(0, Math.min(4, s.weaponStar || 0));
-      const star = ue > 0 ? 5 : Math.max(1, Math.min(5, s.star || 3));
-      const ueMaxByTier = [0, 30, 40, 50, 60][ue] ?? 0;
-      const ueLevel = ue > 0 ? Math.max(1, Math.min(ueMaxByTier, s.weaponLevel || ueMaxByTier)) : 0;
-      const tl = getStudentTalent(s);
-
-      const investment = {
-        level: Math.max(1, Math.min(90, s.level || 1)),
-        bond: Math.max(1, Math.min(100, s.bond || 1)),
-        star,
-        ue,
-        ue_level: ueLevel,
-        ex: Math.max(1, Math.min(5, s.skills.ex || 1)),
-        basic: Math.max(1, Math.min(10, s.skills.basic || 1)),
-        passive: star >= 2 ? Math.max(1, Math.min(10, s.skills.enhanced || 1)) : 0,
-        sub: star >= 3 ? Math.max(1, Math.min(10, s.skills.sub || 1)) : 0,
-        gear1: Math.max(0, Math.min(10, s.equipment[0] || 0)),
-        gear2: Math.max(0, Math.min(10, s.equipment[1] || 0)),
-        gear3: Math.max(0, Math.min(10, s.equipment[2] || 0)),
-        bond_gear: Math.max(0, Math.min(2, s.favoriteItemTier || 0)),
-        book_hp: ue > 0 ? Math.max(0, Math.min(25, tl.hp)) : 0,
-        book_atk: ue > 0 ? Math.max(0, Math.min(25, tl.atk)) : 0,
-        book_heal: ue > 0 ? Math.max(0, Math.min(25, tl.heal)) : 0,
-      };
-
-      characters.push({
-        id: cid,
-        name: preset.enName,
-        current: investment,
-        target: { ...investment },
-        eleph: {
-          owned: 0,
-          unlocked: true,
-          cost: 1,
-          purchasable: 20,
-          farm_nodes: 0,
-          node_refresh: false,
-          use_eligma: false,
-          use_shop: false,
-        },
-        enabled: true,
-      });
-      characterOrder.push(cid);
-    }
-
-    const payload = {
-      exportVersion: 2,
-      characters,
-      character_order: characterOrder,
-      disabled_characters: [],
-      owned_materials: {},
-      groups: {},
-      language: 'Kr',
-    };
-
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Justin163_플래너연동_${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -545,7 +467,7 @@ export default function RosterView({
         </div>
 
         {[
-          { label: '전용무기 3성+', value: stats.weapon3Count, unit: '명', accent: 'from-[#00A8E8] to-[#56CFE1]', text: 'text-[#0284C7]' },
+          { label: '전용무기 4성', value: stats.weapon4Count, unit: '명', accent: 'from-[#00A8E8] to-[#56CFE1]', text: 'text-[#0284C7]' },
           { label: '퍼펙트 (MMMM)', value: stats.mmmmCount, unit: '명', accent: 'from-[#F59F00] to-[#FFD43B]', text: 'text-[#C97A00]' },
           { label: '평균 육성 레벨', value: `Lv.${stats.avgLevel}`, unit: '', accent: 'from-[#10B981] to-[#34D399]', text: 'text-[#059669]' },
         ].map((card, i) => (
@@ -586,9 +508,12 @@ export default function RosterView({
 
           <div className="flex items-center gap-2 flex-wrap">
             <button
-              onClick={() => setIsPngModalOpen(true)}
+              onClick={() => {
+                setPngOpenInSelectedMode(selectionMode && selectedIds.size > 0);
+                setIsPngModalOpen(true);
+              }}
               className="ba-skew-btn px-3.5 py-1.5 rounded-lg text-xs font-black cursor-pointer"
-              title="질문·공유용 한 장 요약 이미지(PNG)를 생성하거나 클립보드에 복사합니다"
+              title="질문·공유용 한 장 요약 이미지(PNG)를 생성하거나 원하는 학생만 선택해 만듭니다"
             >
               <span className="ba-unskew inline-flex items-center gap-1.5">
                 <ImageIcon className="w-3.5 h-3.5" />
@@ -608,9 +533,9 @@ export default function RosterView({
             </button>
 
             <button
-              onClick={exportJustin163}
+              onClick={() => setIsJustinModalOpen(true)}
               className="ba-skew-sub px-3 py-1.5 rounded-lg text-xs font-extrabold border-[#C4B5FD]! text-[#6D28D9]! cursor-pointer"
-              title="Justin163 재화 플래너(justin163.com/planner) Import 호환 JSON 다운로드"
+              title="Justin163 플래너 사이트 이동, 한국어 설정 및 JSON 업로드 방법 안내"
             >
               <span className="ba-unskew inline-flex items-center gap-1.5">
                 <ExternalLink className="w-3.5 h-3.5 text-[#7C3AED]" />
@@ -704,11 +629,11 @@ export default function RosterView({
               className={`ba-skew-sub px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${
                 selectionMode ? 'border-[#FF4D6D]! bg-[#FFF0F3]! text-[#E11D48]!' : ''
               }`}
-              title="여러 학생을 체크하여 삭제"
+              title="여러 학생을 체크하여 PNG 한 장으로 만들거나 일괄 삭제합니다"
             >
               <span className="ba-unskew inline-flex items-center gap-1.5">
                 <CheckSquare className="w-3.5 h-3.5" />
-                {selectionMode ? '선택 취소' : '선택 삭제'}
+                {selectionMode ? '선택 취소' : '학생 선택'}
               </span>
             </button>
 
@@ -752,7 +677,7 @@ export default function RosterView({
         {/* 하단 속성·역할 및 정렬 필터 행 */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E1ECF7]">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-1.5 overflow-x-auto py-0.5">
+            <div className="flex flex-wrap items-center gap-1.5 py-0.5">
               <span className="text-xs text-[#627D98] mr-0.5 flex items-center gap-1 font-extrabold">
                 <Filter className="w-3 h-3 text-[#128AFA]" />
                 공격:
@@ -822,18 +747,18 @@ export default function RosterView({
 
       {/* 다중 선택 모드 액션 바 */}
       {selectionMode && (
-        <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-[#FFF0F3] border-2 border-[#FF8FA3] shadow-sm animate-in fade-in duration-150">
-          <div className="flex items-center gap-2 text-xs text-[#9F1239] font-extrabold">
-            <CheckSquare className="w-4 h-4 text-[#E11D48]" />
-            <span>삭제할 보유 학생 카드를 클릭해 선택하세요.</span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#FF4D6D] text-white font-mono">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-[#EEF7FF] border-2 border-[#7CC4FA] shadow-sm animate-in fade-in duration-150">
+          <div className="flex items-center gap-2 text-xs text-[#184E77] font-extrabold">
+            <CheckSquare className="w-4 h-4 text-[#128AFA]" />
+            <span>보유 학생 카드를 클릭해 선택하세요 (PNG 이미지 생성 또는 일괄 삭제).</span>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#128AFA] text-white font-mono">
               {selectedIds.size}명 선택됨
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={selectAllFiltered}
-              className="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-[#1E2D40] border border-[#FDA4AF] text-xs font-extrabold transition cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-[#1E2D40] border border-[#9BD8FF] text-xs font-extrabold transition cursor-pointer"
             >
               현재 목록 전체 선택
             </button>
@@ -842,6 +767,17 @@ export default function RosterView({
               className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-[#64748B] border border-[#CBD5E1] text-xs font-extrabold transition cursor-pointer"
             >
               선택 해제
+            </button>
+            <button
+              onClick={() => {
+                setPngOpenInSelectedMode(true);
+                setIsPngModalOpen(true);
+              }}
+              disabled={selectedIds.size === 0}
+              className="px-3.5 py-1.5 rounded-xl bg-[#128AFA] hover:bg-[#0E74D8] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-extrabold flex items-center gap-1.5 transition shadow cursor-pointer"
+            >
+              <ImageIcon className="w-3.5 h-3.5" />
+              선택 학생 PNG 만들기 ({selectedIds.size})
             </button>
             <button
               onClick={handleDeleteSelected}
@@ -1186,18 +1122,32 @@ export default function RosterView({
         />
       )}
 
-      <RosterPngModal
-        isOpen={isPngModalOpen}
-        onClose={() => setIsPngModalOpen(false)}
-        ownedStudents={students}
-        filteredEntries={filteredEntries}
-      />
+      {isPngModalOpen && (
+        <RosterPngModal
+          isOpen={isPngModalOpen}
+          onClose={() => {
+            setIsPngModalOpen(false);
+            setPngOpenInSelectedMode(false);
+          }}
+          ownedStudents={students}
+          filteredEntries={filteredEntries}
+          initialSelectedIds={Array.from(selectedIds)}
+          openInSelectedMode={pngOpenInSelectedMode}
+        />
+      )}
 
       <RosterSyncModal
         isOpen={isSyncModalOpen}
         onClose={() => setIsSyncModalOpen(false)}
         students={students}
         onApplySyncedStudents={handleApplySyncedStudents}
+      />
+
+      <RosterJustinModal
+        isOpen={isJustinModalOpen}
+        onClose={() => setIsJustinModalOpen(false)}
+        ownedStudents={students}
+        filteredOwnedStudents={filteredOwnedStudents}
       />
     </div>
   );

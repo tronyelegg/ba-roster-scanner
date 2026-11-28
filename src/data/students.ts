@@ -98,6 +98,29 @@ const LOOKUP_MAP: Map<string, StudentPreset> = (() => {
   return map;
 })();
 
+const KNOWN_SCHALE_IDS = new Set<number>(STUDENT_PRESETS.map((p) => Number(p.schaleId)));
+
+/**
+ * 런타임에 SchaleDB에서 감지된 신규 출시 학생 프리셋을 기존 순서를 유지한 채 동적 병합합니다.
+ */
+export function mergeDynamicPresets(addedPresets: StudentPreset[]): number {
+  let count = 0;
+  for (const preset of addedPresets) {
+    if (!preset || KNOWN_SCHALE_IDS.has(Number(preset.schaleId))) continue;
+    KNOWN_SCHALE_IDS.add(Number(preset.schaleId));
+    STUDENT_PRESETS.push(preset);
+
+    const krKey = normalizeStudentKey(preset.name);
+    const enKey = normalizeStudentKey(preset.enName);
+    const idKey = preset.id.toLowerCase();
+    if (krKey && !LOOKUP_MAP.has(krKey)) LOOKUP_MAP.set(krKey, preset);
+    if (enKey && !LOOKUP_MAP.has(enKey)) LOOKUP_MAP.set(enKey, preset);
+    if (idKey && !LOOKUP_MAP.has(idKey)) LOOKUP_MAP.set(idKey, preset);
+    count++;
+  }
+  return count;
+}
+
 /**
  * 한국어 이름, 영어 이름(예: "Haruka (Dress)", "Maki"), 또는 ID로 공식 학생 프리셋을 정확히 조회합니다.
  * 부분 문자열(includes) 매칭을 사용하지 않으므로 '히나'와 '히나(드레스)'가 절대 혼동되지 않습니다.

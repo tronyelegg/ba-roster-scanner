@@ -9,7 +9,8 @@ import {
   getStudentTalent,
   hasAnyTalent,
 } from '@/lib/labels';
-import { ImageDown, Copy, Check, X, Sparkles, RefreshCw } from 'lucide-react';
+import { matchesStudentQuery } from '@/lib/search';
+import { ImageDown, Copy, Check, X, Sparkles, RefreshCw, Search, Users } from 'lucide-react';
 
 export interface RosterCardEntry {
   student: StudentData;
@@ -21,9 +22,11 @@ interface RosterPngModalProps {
   onClose: () => void;
   ownedStudents: StudentData[];
   filteredEntries: RosterCardEntry[];
+  initialSelectedIds?: string[];
+  openInSelectedMode?: boolean;
 }
 
-type ScopeMode = 'filtered' | 'owned_all' | 'unowned_only' | 'collection_all';
+type ScopeMode = 'filtered' | 'owned_all' | 'selected' | 'unowned_only' | 'collection_all';
 type GroupMode = 'attack' | 'role' | 'none';
 
 const IMAGE_CACHE = new Map<string, HTMLImageElement>();
@@ -129,12 +132,32 @@ export default function RosterPngModal({
   onClose,
   ownedStudents,
   filteredEntries,
+  initialSelectedIds,
+  openInSelectedMode = false,
 }: RosterPngModalProps) {
   const [title, setTitle] = useState<string>('샬레 학생 육성 현황판');
   const [memo, setMemo] = useState<string>('');
-  const [scope, setScope] = useState<ScopeMode>('filtered');
+  const [scope, setScope] = useState<ScopeMode>(() =>
+    openInSelectedMode && initialSelectedIds && initialSelectedIds.length > 0 ? 'selected' : 'filtered'
+  );
   const [groupMode, setGroupMode] = useState<GroupMode>('attack');
   const [columns, setColumns] = useState<number>(10);
+
+  // PNG 전용 학생 개별 선택 상태 (마운트 시 초기값 계산으로 불필요한 effect 렌더링 방지)
+  const [customSelectedIds, setCustomSelectedIds] = useState<Set<string>>(() => {
+    if (openInSelectedMode && initialSelectedIds && initialSelectedIds.length > 0) {
+      return new Set(initialSelectedIds);
+    }
+    const filteredOwned = filteredEntries.filter((e) => e.owned).map((e) => e.student.id);
+    if (filteredOwned.length > 0) return new Set(filteredOwned);
+    return new Set(ownedStudents.map((s) => s.id));
+  });
+  const [isPickerExpanded, setIsPickerExpanded] = useState<boolean>(() =>
+    Boolean(openInSelectedMode && initialSelectedIds && initialSelectedIds.length > 0)
+  );
+  const [pickerQuery, setPickerQuery] = useState<string>('');
+  const [pickerPool, setPickerPool] = useState<'owned' | 'all'>('owned');
+  const [pickerAttack, setPickerAttack] = useState<AttackType | 'ALL'>('ALL');
 
   const [isRendering, setIsRendering] = useState<boolean>(false);
   const [loadProgress, setLoadProgress] = useState<{ loaded: number; total: number }>({ loaded: 0, total: 0 });
@@ -149,7 +172,73 @@ export default function RosterPngModal({
     return m;
   }, [ownedStudents]);
 
+  // 선택 패널에 표시할 후보 학생 엔트리
+  const allCandidateEntries = useMemo<RosterCardEntry[]>(() => {
+    const presetIds = new Set(STUDENT_PRESETS.map((p) => p.id));
+    const customOwned: RosterCardEntry[] = ownedStudents
+      .filter((s) => !presetIds.has(s.id))
+      .map((s) => ({ student: s, owned: true }));
+    const fromDb: RosterCardEntry[] = STUDENT_PRESETS.map((p) => {
+      const owned = ownedMap.get(p.id);
+      return owned ? { student: owned, owned: true } : { student: presetToUnownedStudent(p), owned: false };
+    });
+    const combined = [...customOwned, ...fromDb];
+    return combined.sort((a, b) => {
+      if (a.owned !== b.owned) return a.owned ? -1 : 1;
+      if (a.owned && b.owned) {
+        return b.student.level - a.student.level || b.student.weaponStar - a.student.weaponStar;
+      }
+      return a.student.name.localeCompare(b.student.name, 'ko');
+    });
+  }, [ownedStudents, ownedMap]);
+
+  const pickerVisibleEntries = useMemo<RosterCardEntry[]>(() => {
+    return allCandidateEntries.filter((entry) => {
+      if (pickerPool === 'owned' && !entry.owned) return false;
+      if (pickerAttack !== 'ALL' && entry.student.attackType !== pickerAttack) return false;
+      return matchesStudentQuery(entry.student, pickerQuery);
+    });
+  }, [allCandidateEntries, pickerPool, pickerAttack, pickerQuery]);
+
+  const togglePngStudent = (id: string) => {
+    setCustomSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+    if (scope !== 'selected') {
+      setScope('selected');
+    }
+  };
+
+  const addVisibleToSelection = () => {
+    setCustomSelectedIds((prev) => {
+      const next = new Set(prev);
+      for (const e of pickerVisibleEntries) next.add(e.student.id);
+      return next;
+    });
+    setScope('selected');
+  };
+
+  const removeVisibleFromSelection = () => {
+    setCustomSelectedIds((prev) => {
+      const next = new Set(prev);
+      for (const e of pickerVisibleEntries) next.delete(e.student.id);
+      return next;
+    });
+    setScope('selected');
+  };
+
+  const selectOnlyUe4 = () => {
+    setCustomSelectedIds(new Set(ownedStudents.filter((s) => s.weaponStar >= 4).map((s) => s.id)));
+    setScope('selected');
+  };
+
   const targetEntries = useMemo<RosterCardEntry[]>(() => {
+    if (scope === 'selected') {
+      return allCandidateEntries.filter((e) => customSelectedIds.has(e.student.id));
+    }
     if (scope === 'filtered') {
       return filteredEntries;
     }
@@ -163,19 +252,9 @@ export default function RosterPngModal({
         .sort((a, b) => a.name.localeCompare(b.name, 'ko'))
         .map((p) => ({ student: presetToUnownedStudent(p), owned: false }));
     }
-    // collection_all: 보유 학생 먼저(레벨순) 또는 전체 가나다순 중 한눈에 보기 좋게 보유 우선 정렬
-    const all: RosterCardEntry[] = STUDENT_PRESETS.map((p) => {
-      const owned = ownedMap.get(p.id);
-      return owned ? { student: owned, owned: true } : { student: presetToUnownedStudent(p), owned: false };
-    });
-    return all.sort((a, b) => {
-      if (a.owned !== b.owned) return a.owned ? -1 : 1;
-      if (a.owned && b.owned) {
-        return b.student.level - a.student.level || b.student.weaponStar - a.student.weaponStar;
-      }
-      return a.student.name.localeCompare(b.student.name, 'ko');
-    });
-  }, [scope, filteredEntries, ownedStudents, ownedMap]);
+    // collection_all: 보유 학생 먼저(레벨순) 배치
+    return allCandidateEntries;
+  }, [scope, allCandidateEntries, customSelectedIds, filteredEntries, ownedStudents, ownedMap]);
 
   const groupedSections = useMemo(() => {
     if (groupMode === 'none') {
@@ -348,19 +427,22 @@ export default function RosterPngModal({
     ctx.font = `900 24px ${fontSans}`;
     ctx.fillText(title.trim() || '샬레 학생 육성 현황판', padX + 52, 61);
 
-    // 우측 통계 배지들
+    // 우측 통계 배지들 (전용무기는 4성만 집계)
     const totalDb = STUDENT_PRESETS.length;
     const ownedCount = ownedStudents.length;
     const ratePct = totalDb > 0 ? ((ownedCount / totalDb) * 100).toFixed(1) : '0.0';
-    const ue3Count = ownedStudents.filter((s) => s.weaponStar >= 3).length;
-    const mmmmCount = ownedStudents.filter(
+    const statPool = scope === 'selected' ? targetEntries.filter((e) => e.owned).map((e) => e.student) : ownedStudents;
+    const ue4Count = statPool.filter((s) => s.weaponStar >= 4).length;
+    const mmmmCount = statPool.filter(
       (s) => s.skills.ex === 5 && s.skills.basic === 10 && s.skills.enhanced === 10 && s.skills.sub === 10
     ).length;
     const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
 
     const chips = [
-      { label: '수집률', val: `${ownedCount}/${totalDb} (${ratePct}%)`, bg: '#13263B', fg: '#5AD2FF' },
-      { label: '전3 이상', val: `${ue3Count}명`, bg: '#13263B', fg: '#7CE0FF' },
+      scope === 'selected'
+        ? { label: '선택 학생', val: `${targetEntries.length}명`, bg: '#13263B', fg: '#5AD2FF' }
+        : { label: '수집률', val: `${ownedCount}/${totalDb} (${ratePct}%)`, bg: '#13263B', fg: '#5AD2FF' },
+      { label: '전용무기 4성', val: `${ue4Count}명`, bg: '#13263B', fg: '#7CE0FF' },
       { label: '퍼펙트(MMMM)', val: `${mmmmCount}명`, bg: '#13263B', fg: '#FFE033' },
       { label: '기준일', val: todayStr, bg: '#13263B', fg: '#CBDCEB' },
     ];
@@ -468,10 +550,10 @@ export default function RosterPngModal({
         ctx.fillStyle = isOwned ? '#FFFFFF' : '#F1F5F9';
         ctx.fill();
 
-        ctx.lineWidth = isMMMM && s.weaponStar >= 3 ? 1.8 : 1;
+        ctx.lineWidth = isMMMM && s.weaponStar >= 4 ? 1.8 : 1;
         ctx.strokeStyle = !isOwned
           ? '#CBD5E1'
-          : isMMMM && s.weaponStar >= 3
+          : isMMMM && s.weaponStar >= 4
           ? '#F2B824'
           : '#CBDCEB';
         ctx.stroke();
@@ -659,7 +741,7 @@ export default function RosterPngModal({
       console.error('PNG 미리보기 생성 실패:', e);
     }
     setIsRendering(false);
-  }, [isOpen, targetEntries, columns, memo, groupedSections, title, ownedStudents]);
+  }, [isOpen, scope, targetEntries, columns, memo, groupedSections, title, ownedStudents]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -757,10 +839,17 @@ export default function RosterPngModal({
               <div className="grid grid-cols-3 gap-2 mt-2">
                 <select
                   value={scope}
-                  onChange={(e) => setScope(e.target.value as ScopeMode)}
+                  onChange={(e) => {
+                    const nextScope = e.target.value as ScopeMode;
+                    setScope(nextScope);
+                    if (nextScope === 'selected') {
+                      setIsPickerExpanded(true);
+                    }
+                  }}
                   className="bg-white border border-[#CBDCEB] rounded-lg px-2 py-1.5 font-bold text-[#1E2D40] focus:outline-none focus:border-[#128AFA]"
                 >
                   <option value="filtered">현재 화면 목록 ({filteredEntries.length}명)</option>
+                  <option value="selected">학생 직접 선택 ({customSelectedIds.size}명)</option>
                   <option value="owned_all">보유 학생 전체 ({ownedStudents.length}명)</option>
                   <option value="unowned_only">
                     미보유만 ({STUDENT_PRESETS.length - ownedStudents.length}명 · 선택권용)
@@ -789,6 +878,198 @@ export default function RosterPngModal({
                 </select>
               </div>
             </div>
+          </div>
+
+          {/* 학생 직접 선택 토글 & 선택 패널 */}
+          <div className="pt-1 border-t border-[#E1ECF7]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const nextOpen = !isPickerExpanded;
+                  setIsPickerExpanded(nextOpen);
+                  if (nextOpen && scope !== 'selected') {
+                    setScope('selected');
+                  }
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border flex items-center gap-1.5 transition cursor-pointer ${
+                  scope === 'selected' || isPickerExpanded
+                    ? 'bg-[#128AFA] text-white border-[#128AFA] shadow-xs'
+                    : 'bg-white text-[#1E2D40] border-[#CBDCEB] hover:border-[#128AFA]'
+                }`}
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span>
+                  {isPickerExpanded
+                    ? `학생 선택 창 접기 (현재 ${customSelectedIds.size}명 선택됨)`
+                    : `원하는 학생만 골라서 만들기 (${customSelectedIds.size}명 선택됨)`}
+                </span>
+              </button>
+
+              {scope === 'selected' && (
+                <span className="text-[11px] text-[#0E74D8] font-bold">
+                  체크한 {customSelectedIds.size}명의 학생만 PNG 한 장으로 생성됩니다.
+                </span>
+              )}
+            </div>
+
+            {isPickerExpanded && (
+              <div className="mt-2.5 p-3 rounded-2xl bg-white border border-[#CBDCEB] space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="relative flex-1 min-w-[200px]">
+                    <Search className="w-3.5 h-3.5 text-[#829AB1] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={pickerQuery}
+                      onChange={(e) => setPickerQuery(e.target.value)}
+                      placeholder="초성·별명·이름 검색 (예: 드히나, ㅁㄹㅅ, 폭발)"
+                      className="w-full bg-[#F2F7FC] border border-[#CBDCEB] rounded-xl pl-8 pr-7 py-1.5 text-xs font-medium text-[#1E2D40] focus:outline-none focus:border-[#128AFA]"
+                    />
+                    {pickerQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setPickerQuery('')}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#829AB1] hover:text-[#1E2D40] cursor-pointer"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="inline-flex bg-[#E8F1FA] p-0.5 rounded-lg border border-[#CBDCEB] text-[11px] font-extrabold">
+                    <button
+                      type="button"
+                      onClick={() => setPickerPool('owned')}
+                      className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
+                        pickerPool === 'owned' ? 'bg-[#128AFA] text-white' : 'text-[#486581]'
+                      }`}
+                    >
+                      보유만 ({ownedStudents.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPickerPool('all')}
+                      className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
+                        pickerPool === 'all' ? 'bg-[#128AFA] text-white' : 'text-[#486581]'
+                      }`}
+                    >
+                      미보유 포함 ({allCandidateEntries.length})
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-1 flex-wrap">
+                    {(
+                      [
+                        { id: 'ALL', label: '전체' },
+                        { id: 'Explosive', label: '폭발' },
+                        { id: 'Piercing', label: '관통' },
+                        { id: 'Mystic', label: '신비' },
+                        { id: 'Sonic', label: '진동' },
+                      ] as const
+                    ).map((atk) => (
+                      <button
+                        key={atk.id}
+                        type="button"
+                        onClick={() => setPickerAttack(atk.id)}
+                        className={`px-2 py-1 rounded-md text-[11px] font-bold border transition cursor-pointer ${
+                          pickerAttack === atk.id
+                            ? 'bg-[#1E3148] text-white border-[#1E3148]'
+                            : 'bg-white text-[#536F8E] border-[#CBDCEB] hover:border-[#128AFA]'
+                        }`}
+                      >
+                        {atk.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span className="text-[#627D98] font-bold">
+                    표시 중 {pickerVisibleEntries.length}명 · 선택됨{' '}
+                    <strong className="text-[#128AFA]">{customSelectedIds.size}명</strong>
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={addVisibleToSelection}
+                      className="px-2.5 py-1 rounded-lg bg-[#EEF7FF] hover:bg-[#DCEEFF] text-[#0B77E0] border border-[#BEE1FF] font-extrabold cursor-pointer"
+                    >
+                      현재 목록 전체 추가
+                    </button>
+                    <button
+                      type="button"
+                      onClick={removeVisibleFromSelection}
+                      className="px-2.5 py-1 rounded-lg bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#486581] border border-[#CBDCEB] font-bold cursor-pointer"
+                    >
+                      현재 목록 해제
+                    </button>
+                    <button
+                      type="button"
+                      onClick={selectOnlyUe4}
+                      className="px-2.5 py-1 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] font-extrabold cursor-pointer"
+                    >
+                      전4만 선택
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCustomSelectedIds(new Set());
+                        setScope('selected');
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-[#FFF1F2] hover:bg-[#FFE4E6] text-[#E11D48] border border-[#FECDD3] font-bold cursor-pointer"
+                    >
+                      전체 비우기
+                    </button>
+                  </div>
+                </div>
+
+                <div className="max-h-44 overflow-y-auto pr-1 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-1.5">
+                  {pickerVisibleEntries.map((entry) => {
+                    const s = entry.student;
+                    const checked = customSelectedIds.has(s.id);
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => togglePngStudent(s.id)}
+                        className={`flex items-center gap-2 p-1.5 rounded-xl border text-left transition cursor-pointer ${
+                          checked
+                            ? 'bg-[#EEF7FF] border-[#128AFA] ring-1 ring-[#128AFA]/40'
+                            : 'bg-[#F8FAFC] border-[#E2E8F0] opacity-75 hover:opacity-100 hover:border-[#94AFC9]'
+                        }`}
+                      >
+                        <div className="relative flex-shrink-0">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={s.thumbnailUrl || 'https://schaledb.com/images/student/icon/10059.webp'}
+                            alt={s.name}
+                            referrerPolicy="no-referrer"
+                            className={`w-8 h-8 rounded-lg object-cover border border-[#CBDCEB] ${
+                              !entry.owned ? 'grayscale opacity-60' : ''
+                            }`}
+                          />
+                          {checked && (
+                            <span className="absolute -top-1 -left-1 w-4 h-4 rounded-full bg-[#128AFA] text-white flex items-center justify-center shadow">
+                              <Check className="w-2.5 h-2.5 stroke-[3.5]" />
+                            </span>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[11px] font-extrabold text-[#1E2D40] truncate leading-tight">
+                            {s.name}
+                          </div>
+                          <div className="text-[10px] text-[#627D98] font-bold leading-tight">
+                            {entry.owned
+                              ? `Lv.${s.level} · ${s.weaponStar > 0 ? `전${s.weaponStar}` : `${s.star}★`}`
+                              : '미보유'}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

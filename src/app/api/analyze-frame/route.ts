@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { findPresetByName } from '@/data/students';
+import { ensureLatestSchalePresets } from '@/lib/schaleDelta';
 
 // 블루아카이브 인게임 화면 분석 전문 프롬프트 (한국어 & 영어 클라이언트 동시 완벽 지원 + 능력개방 지원)
 const SYSTEM_PROMPT = `
@@ -361,7 +362,12 @@ export async function POST(req: NextRequest) {
     }
 
     const rawName = String(parsed.name).trim();
-    const preset = findPresetByName(rawName);
+    let preset = findPresetByName(rawName);
+    if (!preset) {
+      // 정적 DB에 아직 없는 신규 출시 캐릭터일 경우 실시간 SchaleDB 델타 동기화 후 재조회
+      await ensureLatestSchalePresets();
+      preset = findPresetByName(rawName);
+    }
 
     let attackType = preset?.attackType || parsed.attackType || 'Explosive';
     if (attackType === '폭발' || attackType === 'Explosion') attackType = 'Explosive';
