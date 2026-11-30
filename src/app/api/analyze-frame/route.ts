@@ -14,11 +14,13 @@ const SYSTEM_PROMPT = `
   "name": "화면 좌측 하단 이름 텍스트 그대로 정확히 읽기 (예: 'Maki', 'Asuna', 'Midori', 'Haruka (Dress)', 'Chiaki (Swimsuit)', '히나(드레스)', '마리(아이돌)', '아리스(무장)' 등 괄호 포함 원문 그대로 출력)",
   "level": 숫자 (화면 좌측 하단 이름 아래 'Lv.90', 'Lv.75', 'Lv.1' 같은 학생 레벨 숫자 1~90),
   "star": 숫자 (기본 별 개수 1~5. 화면 좌측 하단 이름 옆 노란색 별 개수. 만약 별이 파란색/하늘색이거나 무기가 해금되어 있으면 5),
-  "isWeaponLocked": boolean (우측 중앙 무기/총기 칸이 어두운 회색으로 덮여 있고 중앙에 자물쇠 아이콘(🔒)과 노란색 '★5'가 보이면 true! 무기가 밝게 열려 있고 'Lv.30', 'Lv.40', 'Lv.50', 'Lv.60' 등이 보이면 false),
-  "hasEnhancedPlus": boolean (3번째 스킬 칸 상단 제목이 '강화 스킬+' 또는 'Enhanced Skill+' 처럼 끝에 '+' 기호가 붙어있고 스킬 육각형 아이콘 우측 상단에 작은 '+' 동그라미 마크가 있으면 true! '+' 없이 그냥 '강화 스킬' 또는 'Enhanced Skill'이면 false),
-  "weaponStarsDetail": "우측 중앙 무기 박스 우측 하단 모서리의 하늘색 별 아이콘 관찰 (오른쪽 끝 마지막 별은 밝은 배경 때문에 연하고 흐릿하게 보임! 실제 보이는 별 도형 총 개수를 세어 'locked', '1 star', '2 stars', '3 stars', '4 stars' 중 하나로 표기. 예: 진한 하늘색 3개 + 연한 하늘색 1개면 '4 stars')",
-  "weaponStar": 숫자 0, 1, 2, 3, 4 (전용무기 별 개수! isWeaponLocked가 true면 0, 해금 시 1~4),
-  "weaponLevel": 숫자 (isWeaponLocked가 true면 무조건 0! 해금된 경우 MG/AR/SR/SG/HG/SMG/MT/GL/RL/RG 무기 종류 글자 바로 오른쪽 칸 좌측 상단의 'Lv.30', 'Lv.40', 'Lv.50', 'Lv.60' 숫자만 읽으세요! 아래쪽 장비 슬롯의 'Lv.70', 'Lv.50'과 절대 혼동 금지!),
+  "weaponSlotBg": "dark_locked" 또는 "bright_unlocked" (우측 중앙 총기 칸의 배경 상태 판별! 칸 전체가 어두운 회색/검정색으로 덮여 있고 총기 한가운데에 흰색 자물쇠 아이콘(🔒)과 노란색 '★5'가 있으며 바로 오른쪽 [무기 성장 / Weapon] 버튼이 회색 비활성이면 "dark_locked"! 반대로 총기 칸 배경이 밝은 흰색이고 컬러 총기 그림과 좌측 하단 주황/노란색 작은 사각 아이콘이 보이며 바로 오른쪽 [무기 성장 / Weapon] 버튼이 위아래 [스킬 성장]·[장비 성장]과 똑같은 밝은 하늘색이면 레벨이 Lv.1로 흐릿하더라도 무조건 "bright_unlocked"! 주의: 왼쪽의 동그란 '심장개화 🔒'나 우측 상단 '능력 개방 🔒' 자물쇠와 절대 혼동하지 마세요!),
+  "isWeaponLocked": boolean (weaponSlotBg가 "dark_locked"일 때만 true! "bright_unlocked"이면 전무 1성 1레벨(Lv.1)이라도 무조건 false!),
+  "skill3Title": "4개의 스킬 칸 중 왼쪽에서 3번째 칸(1번째=EX, 2번째=기본, 3번째=강화, 4번째=서브)의 상단 제목 텍스트 그대로 읽기 (예: '강화 스킬', '강화 스킬+', 'Enhanced Skill', 'Enhanced Skill+'. 매우 중요: 애용품 T2 때문에 2번째 칸이 '기본 스킬+' / 'Basic Skill+'로 되어 있더라도 절대 속지 말고 오직 3번째 칸 제목만 정확히 적으세요!)",
+  "hasEnhancedPlus": boolean (오직 3번째 칸 skill3Title 끝에 '+' 기호가 붙어 '강화 스킬+' 또는 'Enhanced Skill+'일 때만 true! 2번째 칸 '기본 스킬+'는 무관하며, 3번째 칸이 '+' 없는 '강화 스킬'이면 무조건 false),
+  "weaponStarsDetail": "weaponSlotBg가 'dark_locked'이면 'locked'. 'bright_unlocked'이면 우측 중앙 무기 박스 우측 하단 모서리([무기 성장] 버튼 왼쪽 아래)의 하늘색 별 도형 총 개수를 세어 '1 star', '2 stars', '3 stars', '4 stars' 중 하나로 표기 (전무 1성 Lv.1~30은 작은 하늘색 별 1개가 밝은 배경 위에 있어 흐릿할 수 있으나 해금된 상태라면 최소 '1 star'입니다)",
+  "weaponStar": 숫자 0, 1, 2, 3, 4 (전용무기 별 개수! isWeaponLocked가 true면 0, 해금 시 최소 1 ~ 최대 4),
+  "weaponLevel": 숫자 (isWeaponLocked가 true면 무조건 0! 해금된 경우("bright_unlocked") 무기 종류(MG/AR/SR/SG/HG/SMG/MT/GL/RL/RG) 바로 오른쪽 밝은 총기 칸 좌측 상단의 'Lv.1' ~ 'Lv.60' 숫자를 읽으세요! 매우 중요: 전무 1성 1레벨('Lv.1')은 밝은 흰 배경 위에 흰 글씨로 적혀 있어 매우 흐릿하거나 잘 안 보일 수 있습니다. 무기가 해금("bright_unlocked")되어 있는데 숫자가 흐릿하거나 'Lv.1'이면 절대 0으로 쓰지 말고 반드시 1을 반환하세요! 아래쪽 장비 슬롯의 'Lv.45', 'Lv.20'과 절대 혼동 금지!),
   "skills": {
     "ex": 숫자 또는 문자열 (EX 스킬 / EX Skill 하단: 'MAX'이면 5, 'Lv.4'면 4 등 1~5),
     "basic": 숫자 또는 문자열 (기본 스킬 / Basic Skill 하단: 'MAX'이면 10, 'Lv.8'이면 8 등 1~10),
@@ -398,40 +400,79 @@ export async function POST(req: NextRequest) {
       studentLevel < 20 ? 0 : parseEquipTier(rawEquip[2]),
     ];
 
-    let weaponLevel = typeof parsed.weaponLevel === 'number' ? parsed.weaponLevel : parseInt(String(parsed.weaponLevel || 0), 10);
-    let weaponStar = typeof parsed.weaponStar === 'number' ? parsed.weaponStar : 0;
+    let weaponLevel =
+      typeof parsed.weaponLevel === 'number'
+        ? parsed.weaponLevel
+        : parseInt(String(parsed.weaponLevel || 0), 10);
+    if (Number.isNaN(weaponLevel) || weaponLevel < 0) weaponLevel = 0;
 
-    if (parsed.isWeaponLocked === true) {
+    let weaponStar =
+      typeof parsed.weaponStar === 'number'
+        ? parsed.weaponStar
+        : parseInt(String(parsed.weaponStar || 0), 10);
+    if (Number.isNaN(weaponStar) || weaponStar < 0) weaponStar = 0;
+
+    const rawStar =
+      typeof parsed.star === 'number' ? parsed.star : parseInt(String(parsed.star || 3), 10);
+    const parsedStar = Number.isNaN(rawStar) ? 3 : Math.max(1, Math.min(5, rawStar));
+
+    const slotBg = String(parsed.weaponSlotBg || '').toLowerCase();
+    const detailStr = String(parsed.weaponStarsDetail || '').toLowerCase();
+    const totalMatch =
+      detailStr.match(/=\s*(\d+)\s*star/) ||
+      detailStr.match(/(\d+)\s*stars?/) ||
+      detailStr.match(/^(\d+)$/);
+    const detailCount = totalMatch ? parseInt(totalMatch[1], 10) : 0;
+
+    const hasExplicitUnlock =
+      slotBg === 'bright_unlocked' ||
+      parsed.isWeaponLocked === false ||
+      weaponLevel >= 1 ||
+      weaponStar >= 1 ||
+      (detailCount >= 1 && detailCount <= 4);
+
+    const isLocked =
+      (parsedStar <= 4 && slotBg !== 'bright_unlocked' && weaponLevel === 0 && weaponStar === 0) ||
+      (slotBg === 'dark_locked' && weaponLevel === 0 && weaponStar === 0) ||
+      (!hasExplicitUnlock && parsed.isWeaponLocked === true);
+
+    if (isLocked) {
       weaponStar = 0;
       weaponLevel = 0;
-    } else if (parsed.hasEnhancedPlus === false) {
-      // 무기가 해금되어 있으나 강화 스킬+ 가 아직 열리지 않았다면 블루아카이브 시스템상 무조건 전무 1성!
-      weaponStar = 1;
     } else {
-      const detailStr = String(parsed.weaponStarsDetail || '').toLowerCase();
-      const totalMatch =
-        detailStr.match(/=\s*(\d+)\s*star/) ||
-        detailStr.match(/(\d+)\s*stars?/) ||
-        detailStr.match(/^(\d+)$/);
-      if (totalMatch) {
-        const detailCount = parseInt(totalMatch[1], 10);
+      // 무기가 밝게 해금된 상태인데 흰 배경 위 흰 글씨('Lv.1')가 흐릿해 0으로 읽힌 경우 최소 Lv.1로 보정
+      if (weaponLevel < 1 || weaponLevel > 60) {
+        weaponLevel = 1;
+      }
+
+      // 3번째 스킬 칸 제목('강화 스킬' vs '강화 스킬+')을 우선 검사하여 애용품 T2의 '기본 스킬+' 오인식 차단
+      const skill3Title = String(parsed.skill3Title || '').trim();
+      const hasEnhancedPlus =
+        skill3Title.length > 0 ? skill3Title.includes('+') : parsed.hasEnhancedPlus === true;
+
+      if (!hasEnhancedPlus && weaponLevel <= 30) {
+        // 강화 스킬+ 가 아직 열리지 않았고 무기 레벨이 30 이하이면 블루아카이브 시스템상 무조건 전무 1성!
+        weaponStar = 1;
+      } else {
         if (detailCount >= 1 && detailCount <= 4) {
           weaponStar = Math.max(weaponStar, detailCount);
         }
-      }
 
-      // 블루아카이브 전용무기 레벨 상한 법칙 교차 보정:
-      // - Lv.51~60: 무조건 전무 4성
-      // - Lv.41~50: 최소 전무 3성 (별이 4개로 관찰된 경우는 4성 유지!)
-      // - Lv.1~40 + 강화 스킬+: 최소 전무 2성
-      if (weaponLevel >= 51 && weaponLevel <= 60) {
-        weaponStar = 4;
-      } else if (weaponLevel >= 41 && weaponLevel <= 50) {
-        weaponStar = Math.max(weaponStar, 3);
-      } else {
-        weaponStar = Math.max(weaponStar, 2);
+        // 블루아카이브 전용무기 레벨 상한 법칙 교차 보정:
+        // - Lv.51~60: 무조건 전무 4성
+        // - Lv.41~50: 최소 전무 3성 (별이 4개로 관찰된 경우는 4성 유지!)
+        // - Lv.31~40 또는 강화 스킬+ 보유: 최소 전무 2성
+        if (weaponLevel >= 51) {
+          weaponStar = 4;
+        } else if (weaponLevel >= 41) {
+          weaponStar = Math.max(weaponStar, 3);
+        } else if (weaponLevel >= 31 || hasEnhancedPlus) {
+          weaponStar = Math.max(weaponStar, 2);
+        } else {
+          weaponStar = Math.max(weaponStar, 1);
+        }
+        weaponStar = Math.max(1, Math.min(4, weaponStar));
       }
-      weaponStar = Math.max(0, Math.min(4, weaponStar));
     }
 
     const talent = {

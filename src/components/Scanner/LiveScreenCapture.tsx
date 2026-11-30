@@ -208,10 +208,10 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
       const video = videoRef.current;
       const canvas = fullCanvasRef.current;
 
-      // 비전 AI 최적화: 가로 1280px 기준으로 리사이징하여 전송 용량을 80% 줄이고 속도를 대폭 향상
+      // 비전 AI 최적화: 흰 배경 위 흐릿한 'Lv.1' 및 하늘색 별 1개 식별력을 높이기 위해 최대 1600px · 고화질(0.88) 전송
       const origWidth = video.videoWidth || 1280;
       const origHeight = video.videoHeight || 720;
-      const targetWidth = Math.min(origWidth, 1280);
+      const targetWidth = Math.min(origWidth, 1600);
       const scale = targetWidth / origWidth;
       const targetHeight = Math.round(origHeight * scale);
 
@@ -221,7 +221,7 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
       if (!ctx) return;
 
       ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
-      const base64Image = canvas.toDataURL('image/jpeg', 0.78);
+      const base64Image = canvas.toDataURL('image/jpeg', 0.88);
 
       const generation = ++captureGenerationRef.current;
       if (activeAbortControllerRef.current) {
@@ -346,7 +346,7 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
     [onStudentDetected, userApiKey, onRequireApiKey, setProcessingState, updateStatus]
   );
 
-  // 이미지 파일을 가로 최대 1280px JPEG Base64로 리사이징
+  // 이미지 파일을 가로 최대 1600px 고화질 JPEG Base64로 리사이징 ('Lv.1' 및 작은 별 식별력 확보)
   const resizeImageFile = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -354,7 +354,7 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const targetWidth = Math.min(img.width, 1280);
+          const targetWidth = Math.min(img.width, 1600);
           const scale = targetWidth / img.width;
           const targetHeight = Math.round(img.height * scale);
           canvas.width = targetWidth;
@@ -365,7 +365,7 @@ export default function LiveScreenCapture({ onStudentDetected, userApiKey, onReq
             return;
           }
           ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
-          resolve(canvas.toDataURL('image/jpeg', 0.78));
+          resolve(canvas.toDataURL('image/jpeg', 0.88));
         };
         img.onerror = reject;
         img.src = e.target?.result as string;
